@@ -1,0 +1,15 @@
+// Lo que comparten el creador y el veterinario.
+import { PERSONAJES } from "./diseno.js";
+export const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+export const lee = (k, x) => { try { return JSON.parse(localStorage.getItem(k)) ?? x; } catch { return x; } };
+export const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
+const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const quienEs = d => d.nombre || Object.keys(PERSONAJES).find(n => { const p = PERSONAJES[n]; return p.cascaron === d.cascaron && JSON.stringify(Object.entries(p.piezas).sort()) === JSON.stringify(Object.entries(d.piezas).sort()); }) || "Tu Amigovo";
+export function corazones(x, y, n = 6) {
+  if (quieto()) return;
+  for (let i = 0; i < n; i++) { const h = document.createElement("i"); h.className = "corazon"; h.style.cssText = `left:${x}px;top:${y}px;--x:${(Math.random() - .5) * 130}px;--r:${(Math.random() - .5) * 60}deg;--e:${.6 + Math.random() * .8};animation-delay:${i * 70}ms`; document.body.append(h); setTimeout(() => h.remove(), 1900); }
+}
+export function confeti(en, colores) {
+  if (quieto()) return;
+  for (let i = 0; i < 34; i++) { const c = document.createElement("i"); c.className = "trozo"; c.style.cssText = `left:${Math.random() * 100}%;background:${colores[i % colores.length]};--d:${2.2 + Math.random() * 1.8}s;--r:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * .7}s`; en.append(c); setTimeout(() => c.remove(), 5200); }
+}

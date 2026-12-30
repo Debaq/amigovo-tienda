@@ -13,7 +13,7 @@ export const CATALOGO = {
   base: { soporte:"Soporte", nido:"Nido" },
 };
 // Pares de piezas que se tocan: [encaje, pieza, encaje, pieza]
-const CRUCES = [["arriba_centro","brote","arriba_derecha","brote"],["arriba_centro","brote","arriba_izquierda","brote"],["arriba_centro","brote","arriba_derecha","chispa"],["arriba_centro","brote","arriba_derecha","tuerca"],["arriba_centro","brote","arriba_izquierda","tuerca"],["arriba_centro","tuerca","arriba_derecha","brote"],["arriba_centro","tuerca","arriba_izquierda","brote"]];
+const CRUCES = [["arriba_centro","brote","arriba_derecha","brote"],["arriba_centro","brote","arriba_izquierda","brote"],["arriba_centro","brote","arriba_derecha","chispa"],["arriba_centro","brote","arriba_izquierda","chispa"],["arriba_centro","brote","arriba_derecha","tuerca"],["arriba_centro","brote","arriba_izquierda","tuerca"],["arriba_centro","tuerca","arriba_derecha","brote"],["arriba_centro","tuerca","arriba_izquierda","brote"]];
 const SENTIDOS = ["botones","mpu","toque","vibrador","buzzer","ldr"];
 
 export const color = n => COLORES.find(c => c[0] === n)[1];
@@ -50,6 +50,12 @@ export function emparejar(p, tocado) {
     else { delete p.abajo_derecha; delete p.abajo_izquierda; }
   }
   return p;
+}
+// Al poner una pieza, saca las que se tocan con ella. Devuelve los nombres de las que sacó.
+export function despejar(p, puesto) {
+  const fuera = [];
+  for (const [a, x, b, y] of CRUCES) if (p[a] === x && p[b] === y && (a === puesto || b === puesto)) { const o = a === puesto ? b : a; fuera.push(nombrePieza(o, p[o])); delete p[o]; }
+  return fuera;
 }
 export function choque(p) {
   for (const [a, x, b, y] of CRUCES) if (p[a] === x && p[b] === y)

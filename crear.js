@@ -1,11 +1,10 @@
 import { FORMATOS, EXTRAS, ENTREGAS, DESTINO, MAX_UNIDADES, pesos, cuenta } from "./precios.js";
+import { esc, lee, guarda, corazones, confeti, quienEs } from "./comun.js";
 import { voz, suena, alternarSonido } from "./sonido.js";
-import { COLORES, OJOS, ENCAJES, CARAS, CASCARONES, CATALOGO, PERSONAJES, nuevo, copia, tipo, nombrePieza, nombreColor, colorDe, emparejar, choque, azar, codificar, decodificar } from "./diseno.js";
+import { COLORES, OJOS, ENCAJES, CARAS, CASCARONES, CATALOGO, PERSONAJES, nuevo, copia, tipo, nombrePieza, nombreColor, colorDe, emparejar, despejar, choque, azar, codificar, decodificar } from "./diseno.js";
 
-const $ = s => document.querySelector(s), esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const $ = s => document.querySelector(s);
 const PASOS = [["personaje", "Personaje"], ["caracter", "Carácter"], ["cascaron", "Cascarón"], ["piezas", "Piezas"], ["color", "Color"], ["formato", "Formato"], ["orden", "Orden"]];
-const lee = (k, x) => { try { return JSON.parse(localStorage.getItem(k)) ?? x; } catch { return x; } };
-const guarda = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } };
 
 const q = new URLSearchParams(location.search);
 const deEnlace = decodificar(location.hash.slice(1)), deAntes = lee("amigovo.diseno", ""), alAzar = Object.keys(PERSONAJES)[Math.floor(Math.random() * 4)];
@@ -17,9 +16,9 @@ if (FORMATOS[q.get("formato")]) compra.formato = q.get("formato");
 if (!FORMATOS[compra.formato]) compra.formato = "listo"; if (!ENTREGAS[compra.entrega]) compra.entrega = "retiro"; if (!CASCARONES[compra.repuesto]) compra.repuesto = "brote";
 compra.cantidad = Math.min(MAX_UNIDADES, Math.max(1, compra.cantidad | 0));
 const contacto = { nombre: "", contacto: "", comuna: "", nota: "" };
-let paso = 0, encaje = "arriba_centro", parte = "cuerpo", errores = {}, esc3d = null, abierto = false;
+let saque = "", paso = 0, encaje = "arriba_centro", parte = "cuerpo", errores = {}, esc3d = null, abierto = false;
 
-const quien = () => d.nombre || Object.keys(PERSONAJES).find(n => { const p = PERSONAJES[n]; return p.cascaron === d.cascaron && JSON.stringify(Object.entries(p.piezas).sort()) === JSON.stringify(Object.entries(d.piezas).sort()); }) || "Tu Amigovo";
+const quien = () => quienEs(d);
 const el = () => esc(d.nombre) || "tu Amigovo";
 const op = (grupo, k, img, txt, on, cls = "") => `<button class="op ${cls}" data-${grupo}="${k}" aria-pressed="${on}">${img ? `<img src="img/${img}.webp" alt="" ${grupo === "cara" ? 'class="pan"' : ""}>` : '<span class="nada"></span>'}<span>${txt}</span></button>`;
 const barra = (k, n, a, b) => `<label class="des"><b>${n}</b><input type="range" min="0" max="100" value="${d.gen[k]}" data-gen="${k}"><span><i>${a}</i><i>${b}</i></span></label>`;
@@ -36,7 +35,7 @@ const VISTA = {
   cascaron: () => `<h2>El cascarón de ${el()}</h2><p>Todavía lleva puesto un pedazo del huevo.</p><div class="rej d">${Object.entries(CASCARONES).map(([k, n]) => op("casc", k, "op/cascaron-" + k, n, d.cascaron === k)).join("")}</div>`,
   piezas() {
     const t = tipo(encaje), x = d.piezas[encaje], ch = choque(d.piezas);
-    return `<h2>¿Qué lo hace único?</h2><p>También puedes tocar el lugar en el muñeco.</p><div class="mapa">${Object.entries(ENCAJES).map(([l, n]) => `<button data-enc="${l}" class="${d.piezas[l] ? "lleno" : ""}" aria-pressed="${l === encaje}">${n}</button>`).join("")}</div>${ch ? `<p class="ojo" role="alert">${ch}</p>` : ""}
+    return `<h2>¿Qué lo hace único?</h2><p>También puedes tocar el lugar en el muñeco.</p><div class="mapa">${Object.entries(ENCAJES).map(([l, n]) => `<button data-enc="${l}" class="${d.piezas[l] ? "lleno" : ""}" aria-pressed="${l === encaje}">${n}</button>`).join("")}</div>${ch || saque ? `<p class="ojo ${ch ? "" : "suave"}" role="alert">${ch || saque}</p>` : ""}
 <h2>${ENCAJES[encaje]}</h2><p>${NOTA[t]}</p><div class="rej">${op("pieza", "", "", { mano: "Sin manitos", pie: "Sin patitas" }[t] || "Nada", !x)}${Object.entries(CATALOGO[t]).map(([k, n]) => op("pieza", k, `op/${t}-${k}`, n, x === k)).join("")}</div>`;
   },
   color() {
@@ -74,12 +73,9 @@ function pintar(foco) {
 }
 function salvar() { const c = codificar(d); guarda("amigovo.diseno", c); guarda("amigovo.compra", compra); history.replaceState(null, "", location.pathname + "#" + c); }
 const cambio = (foco, siente = true) => { esc3d?.poner(d); if (siente) { esc3d?.sentir(Math.random() < .3 ? "sorpresa" : "feliz", 1100); voz("feliz"); } pintar(foco); };
-function corazones(x, y, n = 6) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (let i = 0; i < n; i++) { const h = document.createElement("i"); h.className = "corazon"; h.style.cssText = `left:${x}px;top:${y}px;--x:${(Math.random() - .5) * 130}px;--r:${(Math.random() - .5) * 60}deg;--e:${.6 + Math.random() * .8};animation-delay:${i * 70}ms`; document.body.append(h); setTimeout(() => h.remove(), 1900); }
-}
 function mimo(x, y) { esc3d?.sentir("amor", 1700); voz("amor"); corazones(x, y); }
 function ir(i) {
+  saque = "";
   paso = Math.max(0, Math.min(PASOS.length - 1, i)); const k = PASOS[paso][0]; if (abierto) alternar();
   $("#panel").scrollTop = 0; pintar(); if (!naciendo) voz("tic"); esc3d?.marcar(k === "piezas" ? encaje : null); esc3d?.mirar("frente");
   document.querySelectorAll("#pasos button")[paso].scrollIntoView({ inline: "center", block: "nearest" });
@@ -99,8 +95,8 @@ $("#panel").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const [k, v] = Object.entries(b.dataset)[0] || []; const f = `[data-${k}="${v}"]`;
   const hacer = {
     per() { d = { ...d, ...copia(PERSONAJES[v]) }; cambio(f); }, casc() { d.cascaron = v; cambio(f); }, cara() { d.cara = v; cambio(f, false); voz("feliz"); },
-    enc() { encaje = v; voz("tic"); esc3d?.marcar(v); esc3d?.mirar(v); pintar(f); },
-    pieza() { const p = d.piezas; if (v) p[encaje] = v; else delete p[encaje]; emparejar(p, encaje); const c = d.col.lado_derecha || d.col.abajo_derecha || "#EE9A2B"; for (const l in p) d.col[l] ||= c; cambio(f); },
+    enc() { encaje = v; saque = ""; voz("tic"); esc3d?.marcar(v); esc3d?.mirar(v); pintar(f); },
+    pieza() { const p = d.piezas; if (v) p[encaje] = v; else delete p[encaje]; emparejar(p, encaje); const f0 = d.piezas[encaje] ? despejar(p, encaje) : []; saque = f0.length ? `Saqué ${[...new Set(f0)].join(" y ")}${f0.length > 1 ? " × " + f0.length : ""}: se tocaba con ${nombrePieza(encaje, v)}.` : ""; const c = d.col.lado_derecha || d.col.abajo_derecha || "#EE9A2B"; for (const l in p) d.col[l] ||= c; cambio(f); },
     parte() { parte = v; voz("tic"); pintar(f); }, col() { d.col[parte] = v; if (ENCAJES[parte] && enPar(parte)) d.col[parte.replace("derecha", "izquierda")] = v; cambio(f); },
     formato() { compra.formato = v; voz("tic"); pintar(f); }, extra() { compra.extras[v] = !compra.extras[v]; voz(compra.extras[v] ? "feliz" : "tic"); if (v === "oido") { d.elec.mod = d.elec.mod.filter(m => m !== "microfono"); if (compra.extras.oido) d.elec.mod.push("microfono"); esc3d?.poner(d, false); } pintar(f); },
     rep() { compra.repuesto = v; pintar(f); }, mano() { d.mano = v; cambio(f); esc3d?.mirar(v === "d" ? "der" : "izq"); },
@@ -151,7 +147,7 @@ ${tablaCuenta(o.compra)}<h2>Entrega</h2>${dl(datosDe(o))}<h2>${esc(o.quien)}</h2
 <div class="acc"><h1 tabindex="-1">${recien ? `${esc(o.quien)} te está esperando` : "Tu orden"}</h1><p>Envíanos la orden para empezar a hacerlo: todavía no sale de este navegador. No se cobra nada.</p>
 <a class="boton f" href="${esc(wa)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="boton b" href="${esc(ma)}">Enviar por correo</a><button class="boton b" data-a="copiar">Copiar la orden</button><button class="boton b" data-a="imprimir">Imprimir o guardar PDF</button><button class="boton b" data-a="ficha">Descargar ficha de taller</button><p role="status"></p><button class="enlace" data-a="cerrar">Volver al creador</button></div></div>`;
   s.hidden = false; s.scrollTop = 0; document.querySelectorAll(".crear>header,#escena,.lado").forEach(n => n.inert = true); s.querySelector("h1").focus();
-  if (recien && !matchMedia("(prefers-reduced-motion: reduce)").matches) for (let i = 0; i < 34; i++) { const c = document.createElement("i"); c.className = "trozo"; c.style.cssText = `left:${Math.random() * 100}%;background:${[colorDe(x, "cascaron"), colorDe(x, "cuerpo"), colorDe(x, "marco"), colorDe(x, "lado_derecha")][i % 4]};--d:${2.2 + Math.random() * 1.8}s;--r:${Math.random() * 900 - 450}deg;animation-delay:${Math.random() * .7}s`; s.append(c); setTimeout(() => c.remove(), 5200); }
+  if (recien) confeti(s, [colorDe(x, "cascaron"), colorDe(x, "cuerpo"), colorDe(x, "marco"), colorDe(x, "lado_derecha")]);
   s.onclick = async e => {
     const a = e.target.closest("[data-a]")?.dataset.a, av = m => s.querySelector("[role=status]").textContent = m;
     if (a === "cerrar") cerrar();

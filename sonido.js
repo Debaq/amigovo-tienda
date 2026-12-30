@@ -16,6 +16,8 @@ const VOZ = {
   tic: () => nota(720, 0, .06, { a: 880, vol: .045 }),
   feliz: () => { nota(784, 0, .09, { a: 988 }); nota(1175, .09, .13, { a: 1319 }); },
   amor: () => { for (let i = 0; i < 7; i++) nota(150 + (i % 2) * 18, i * .075, .08, { vol: .1 }); nota(660, .3, .22, { a: 990, vol: .06 }); },
+  latido: () => { nota(95, 0, .11, { a: 60, tipo: "sine", vol: .4 }); nota(82, .2, .13, { a: 52, tipo: "sine", vol: .3 }); },
+  ronroneo: () => { for (let i = 0; i < 6; i++) nota(140 + (i % 2) * 16, i * .11, .1, { vol: .07 }); },
   mareo: () => nota(900, 0, .55, { a: 220 }),
   crac: crujido,
   nace: () => [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, .15 + i * .1, .18)),

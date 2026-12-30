@@ -43,6 +43,12 @@ export function dibujarCara(r, cara, tinte, abre = 1, mx = 0, my = 0, guino = 0)
     for (const s of [-1, 1]) { const x = s * 104; r.beginPath(); r.moveTo(x, 34); r.bezierCurveTo(x - 92, -28, x - 58, -104, x, -62); r.bezierCurveTo(x + 58, -104, x + 92, -28, x, 34); r.fill(); }
     r.strokeStyle = tinte; arco(0, 62, 30, .3, P - .3, 15);
   }
+  if (cara === "enfermo") {
+    r.lineWidth = 17;
+    for (const s of [-1, 1]) { const x = s * 104, k = 36; r.beginPath(); r.moveTo(x - k, -30 - k); r.lineTo(x + k, -30 + k); r.moveTo(x + k, -30 - k); r.lineTo(x - k, -30 + k); r.stroke(); }
+    r.lineWidth = 12; r.beginPath(); for (let i = -3; i <= 3; i++) r.lineTo(i * 14, 82 + (i % 2 ? -8 : 8)); r.stroke();
+    r.save(); r.translate(36, 84); r.rotate(.45); r.fillStyle = "#F7F8FA"; r.beginPath(); r.roundRect(0, -11, 128, 22, 11); r.fill(); r.fillStyle = "#F2645A"; r.beginPath(); r.roundRect(14, -4, 74, 8, 4); r.fill(); r.restore(); r.fillStyle = tinte;
+  }
   if (cara === "mareo") {
     r.lineWidth = 12;
     for (const s of [-1, 1]) { r.beginPath(); for (let a = 0; a < 15; a += .2) { const q = a * 3.9, g = a * s + performance.now() / 160; r.lineTo(s * 104 + Math.cos(g) * q, -30 + Math.sin(g) * q); } r.stroke(); }
@@ -82,7 +88,7 @@ const CABLE = { pantalla:"#F59BB6", bateria:"#D63A3A", mpu:"#74B4EC", vibrador:"
 const VISTAS = { frente:[-190,80,430], tres:[-300,150,320], der:[400,90,170], izq:[-400,90,170], atras:[230,150,-390], arriba:[-120,190,380], abajo:[-170,-14,430], lado_derecha:[380,70,230], lado_izquierda:[-380,70,230], espalda:[-190,120,-400] };
 
 // opciones: zoom (rueda), alMarcar(parte, encaje) al tocar el muñeco, margen (aire alrededor)
-export async function montar(lienzo, diseno, { zoom = true, alMarcar, alMarearse, margen = 1 } = {}) {
+export async function montar(lienzo, diseno, { zoom = true, girar = true, alMarcar, alMarearse, margen = 1 } = {}) {
   const G = await cargar();
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const R = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -98,14 +104,14 @@ export async function montar(lienzo, diseno, { zoom = true, alMarcar, alMarearse
   piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; mundo.add(piso);
   const giro = new T.Group(), cuerpo = new T.Group(); cuerpo.rotation.x = -Math.PI / 2; giro.add(cuerpo); mundo.add(giro);
   const ctl = new T.OrbitControls(cam, lienzo);
-  Object.assign(ctl, { enableDamping: true, enablePan: false, enableZoom: zoom, minDistance: 190, maxDistance: 900, maxPolarAngle: 1.62 }); ctl.target.set(0, 50, 0);
+  Object.assign(ctl, { enableDamping: true, enablePan: false, enableZoom: zoom, enableRotate: girar, minDistance: 190, maxDistance: 900, maxPolarAngle: 1.62 }); ctl.target.set(0, 50, 0);
   lienzo.style.touchAction = "pan-y"; // el dedo vertical sigue moviendo la página
 
   const cv = document.createElement("canvas"); cv.width = cv.height = 512; const cx = cv.getContext("2d");
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
   const aro = new T.Mesh(new T.TorusGeometry(7.6, .7, 12, 48), new T.MeshBasicMaterial({ color: "#E4572E" }));
 
-  let d = diseno, g = {}, base = 0, enc = { y: 50, d: 300 }, abierto = false, rayos = false, encaje = null, salto = 0, viaje = 0, meta = new T.Vector3(), raton = [0, 0], primera = true, emo = null, hasta = 0, huevo = null;
+  let d = diseno, g = {}, base = 0, enc = { y: 50, d: 300 }, abierto = 0, rayos = false, encaje = null, salto = 0, viaje = 0, meta = new T.Vector3(), raton = [0, 0], primera = true, emo = null, hasta = 0, huevo = null;
 
   const grupo = (k, sal, op = {}) => { const n = new T.Group(); (op.en || cuerpo).add(n); g[k] = { n, sal: new T.Vector3(...sal), e: g[k]?.e || 0, ...op }; return n; };
   const pone = (en, k, parte, c) => { const m = sombra(new T.Mesh(malla(G, k), material(c || colorDe(d, parte)))); m.userData = { parte }; en.add(m); return m; };
@@ -212,7 +218,7 @@ export async function montar(lienzo, diseno, { zoom = true, alMarcar, alMarearse
     if (!alMarcar || !baja || Math.hypot(e.clientX - baja[0], e.clientY - baja[1]) > 6) return;
     const r = lienzo.getBoundingClientRect();
     rayo.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
-    const parte = rayo.intersectObject(cuerpo, true).find(o => o.object.userData.parte)?.object.userData.parte;
+    const toca = rayo.intersectObject(cuerpo, true), parte = toca.find(o => o.object.userData.parte)?.object.userData.parte;
     if (huevo) return alMarcar("huevo", null, e);
     let cerca = null, dist = 40;
     for (const l in ENCAJES) {
@@ -221,7 +227,8 @@ export async function montar(lienzo, diseno, { zoom = true, alMarcar, alMarearse
       q.project(cam); const h = Math.hypot((q.x + 1) / 2 * r.width + r.left - e.clientX, (1 - q.y) / 2 * r.height + r.top - e.clientY);
       if (h < dist) { dist = h; cerca = l; }
     }
-    alMarcar(parte, ENCAJES[parte] ? parte : cerca, e);
+    let clave = null; for (let o = toca[0]?.object; o && !clave; o = o.parent) clave = Object.keys(g).find(k => g[k].n === o);
+    alMarcar(parte, ENCAJES[parte] ? parte : cerca, e, clave);
   });
 
   function medir() {
@@ -237,7 +244,7 @@ export async function montar(lienzo, diseno, { zoom = true, alMarcar, alMarearse
     if (!vivo) return; requestAnimationFrame(cuadro); if (!visible || document.hidden) return;
     const p = quieto || primera ? 1 : .12; let e = 0;
     for (const k in g) {
-      const q = g[k]; q.e += ((abierto ? 1 : 0) - q.e) * p; e = Math.max(e, q.e); q.n.position.copy(q.sal).multiplyScalar(q.e);
+      const q = g[k]; q.e += (abierto - q.e) * p; e = Math.max(e, q.e); q.n.position.copy(q.sal).multiplyScalar(q.e);
       const ver = q.cable && abierto ? 0 : q.comp && k !== "c_pantalla" && !rayos && !abierto ? 0 : rayos && q.casco ? 1 - q.casco * .84 : 1;
       q.o = q.o === undefined ? ver : q.o + (ver - q.o) * (quieto ? 1 : .16); q.n.visible = q.o > .03;
       const trans = q.o < .97;
@@ -275,7 +282,7 @@ export async function montar(lienzo, diseno, { zoom = true, alMarcar, alMarearse
       if (n >= 3) setTimeout(() => { if (huevo) { huevo.nace = performance.now(); sentir("sorpresa", 1300, false); setTimeout(() => sentir("feliz", 2600), 1300); } }, quieto ? 0 : 650);
       return n;
     },
-    abrir(v) { abierto = v; if (v) mirar("tres"); },
+    abrir(v) { abierto = +v; if (v === true) mirar("tres"); }, // true/false, o de 0 a 1 para dejarlo a medias,
     rayos(v) { rayos = v; },
     // retrato de frente, siempre cerrado, sin importar cómo esté la vista
     retrato(w = 640, h = 720) {

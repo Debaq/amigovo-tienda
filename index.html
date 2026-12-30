@@ -5,7 +5,7 @@
 <meta property="og:title" content="Amigovo, una mascota que aprende de ti"><meta property="og:description" content="Sale de un huevo, aprende de cómo lo tratas y crece durante tres años. Diseña el tuyo en 3D."><meta property="og:image" content="https://debaq.github.io/amigovo-tienda/img/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icono.png"><link rel="stylesheet" href="estilo.css"></head>
 <body>
-<header class="cab"><div class="ancho"><a class="logo" href="#inicio">Amigovo</a><nav aria-label="Secciones"><a href="#trato">Cómo reacciona</a><a href="#vida">Su vida</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a></nav><a class="boton f" data-crear href="crear.html">Crear el mío</a></div></header>
+<header class="cab"><div class="ancho"><a class="logo" href="#inicio">Amigovo</a><nav aria-label="Secciones"><a href="#trato">Cómo reacciona</a><a href="#vida">Su vida</a><a href="#precios">Precios</a><a href="veterinario.html">Veterinario</a></nav><a class="boton f" data-crear href="crear.html">Crear el mío</a></div></header>
 <main id="inicio">
 <section class="heroe"><div class="ancho">
 <div><h1>Sale de un huevo y aprende de ti.</h1><p class="baj">Amigovo es una mascota de unos 9 cm que cabe en tu mano. Su personalidad depende de cómo lo tratas, y crece durante tres años.</p>
@@ -18,7 +18,7 @@
 <div class="gestos" role="group" aria-label="Gestos"><button data-g="caricia" data-alt="Ojos de corazón" aria-pressed="true">Acariciarlo <span>Ronronea</span></button><button data-g="chocala" data-alt="Ojos felices" aria-pressed="false">Chocarle la mano <span>Dos notas y una palmada</span></button><button data-g="sacudida" data-alt="Ojos en espiral, mareado" aria-pressed="false">Sacudirlo <span>Se marea y confía menos en ti</span></button><button data-g="triste" data-alt="Ojos caídos con una lágrima" aria-pressed="false">Dejarlo solo <span>A veces se le cae una lágrima</span></button><button data-g="hambre" data-alt="Ojos ansiosos color naranja" aria-pressed="false">Olvidar cargarlo <span>Su batería es su hambre</span></button></div></div>
 <div class="pantalla"><img class="px" id="reaccion" src="img/pantalla/caricia.gif" width="252" height="252" alt="Ojos de corazón"></div></div></section>
 
-<section class="sec noche" id="vida"><div class="ancho"><h2>Tres años juntos</h2><p class="intro">No basta con que pase el tiempo: para crecer necesita cariño, unas 20 interacciones al día. Si lo descuidas se pone triste o se enferma, pero no se muere.</p>
+<section class="sec noche" id="vida"><div class="ancho"><h2>Tres años juntos</h2><p class="intro">No basta con que pase el tiempo: para crecer necesita cariño, unas 20 interacciones al día. Una vez al mes le toca <a href="veterinario.html">veterinario</a>. No te avisa: si se te olvida se resfría, pero no se muere.</p>
 <ol class="vida">
 <li><img class="px" loading="lazy" src="img/pantalla/huevo.gif" width="252" height="252" alt=""><b>Huevo</b><time>Al llegar</time><p>Se rompe con tres gestos de cariño.</p></li>
 <li><img class="px" loading="lazy" src="img/pantalla/bebe.gif" width="252" height="252" alt=""><b>Bebé</b><time>Primer día</time><p>Duerme, pide comida y pide mimos.</p></li>
@@ -36,7 +36,8 @@
 <div><img class="px" loading="lazy" src="img/pantalla/respira_conmigo.gif" width="252" height="252" alt="Ojos que guían la respiración"><h3>Respirar juntos</h3><p>Guía tu respiración con los ojos y una vibración suave.</p></div>
 </div></div></section>
 
-<section class="sec dentro"><div class="ancho"><img loading="lazy" src="img/abierto.webp" alt="Amigovo desarmado: tapa, marco, cascarón, patitas y electrónica"><div><h2>Se arma, se abre y se cambia de ropa</h2><p class="intro">Las piezas entran a presión. Puedes cambiarle el cascarón, las patitas o los cuernos cuando quieras.</p>
+<section class="sec dentro"><div class="ancho"><div class="desarma"><div class="muneco"><img loading="lazy" src="img/abierto.webp" alt="Amigovo desarmado: tapa, marco, cascarón, patitas y electrónica"><canvas aria-label="Amigovo desarmado en 3D. Arrastra para girarlo, toca una pieza para saber qué es."></canvas></div>
+<p id="pieza" role="status">Gíralo y toca sus piezas.</p><label><span>Cerrado</span><input type="range" id="separar" min="0" max="100" value="100" aria-label="Separar las piezas"><span>Abierto</span></label></div><div><h2>Se arma, se abre y se cambia de ropa</h2><p class="intro">Las piezas entran a presión. Puedes cambiarle el cascarón, las patitas o los cuernos cuando quieras.</p>
 <dl><div><dt>Siente</dt><dd>Caricias en la cabeza y en la manito, movimiento y luz</dd></div><div><dt>Se expresa</dt><dd>Pantalla a color, luz, sonido y vibración</dd></div><div><dt>Se carga</dt><dd>Por USB-C</dd></div><div><dt>Recuerda</dt><dd>Todo queda guardado en él, sin cuenta ni nube</dd></div></dl></div></div></section>
 
 <section class="sec" id="precios"><div class="ancho"><h2>Elige cómo lo recibes</h2><div class="precios" id="lista"></div><p class="bajo" id="extras"></p></div></section>
@@ -50,5 +51,5 @@
 
 <section class="final"><div class="ancho"><h2>Tu huevo todavía no existe. Diséñalo.</h2><a class="boton f" data-crear href="crear.html">Crear el mío</a></div></section>
 </main>
-<footer><div class="ancho"><span>Amigovo</span><span>Tienda de prueba. Las órdenes no se cobran.</span></div></footer>
+<footer><div class="ancho"><span>Amigovo</span><a href="veterinario.html">Veterinario</a><span>Tienda de prueba. Las órdenes no se cobran.</span></div></footer>
 <script type="module" src="portada.js"></script></body></html>

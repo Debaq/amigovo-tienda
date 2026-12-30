@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veterinario de Amigovos</title><meta name="description" content="Trae a tu Amigovo a su control: escúchale el corazón, revísale los ojos y ponle su vacuna.">
+<link rel="icon" href="img/icono.png"><link rel="stylesheet" href="estilo.css"></head>
+<body class="crear naciendo vet">
+<a class="logo" href="index.html">Amigovo</a>
+<main id="escena"><h1 class="oculto">Veterinario</h1><canvas id="vista" aria-label="El paciente en 3D"></canvas>
+<svg id="pulso" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d="M0 30H60l8-8 8 8h12l6-26 10 50 8-24h20l8-7 8 7H200h60l8-8 8 8h12l6-26 10 50 8-24h20l8-7 8 7h60"/></svg>
+<div id="luz" hidden></div>
+<button id="sonido" aria-pressed="true">Sonido</button><div id="nacer"></div></main>
+<section class="orden" id="alta" hidden aria-label="Alta"></section>
+<noscript>Para la consulta necesitas activar JavaScript.</noscript>
+<script type="module" src="veterinario.js"></script></body></html>
