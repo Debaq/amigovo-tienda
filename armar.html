@@ -5,7 +5,10 @@
 <body class="crear manual">
 <header><a class="logo" href="index.html">Amigovo</a><ol id="pasos" aria-label="Pasos"></ol></header>
 <main id="escena"><h1 class="oculto">Cómo armar tu Amigovo</h1><p id="espera" role="status">Sacando las piezas de la caja…</p>
-<canvas id="vista" aria-label="El paso en 3D. Arrastra para girarlo, toca una pieza para saber qué es."></canvas><p id="nombre"></p><div class="lupa"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="todo">Ver todo</button></div><p id="dice" role="status"></p></main>
+<canvas id="vista" aria-label="El paso en 3D. Arrastra para girarlo, toca una pieza para saber qué es."></canvas><p id="nombre"></p><div class="lupa"><button id="mas" aria-label="Acercar">+</button><button id="menos" aria-label="Alejar">−</button><button id="todo">Ver todo</button></div>
+<div class="herr"><p id="dice" role="status"></p><div id="toca" hidden></div>
+<div id="lista" hidden><h2>Piezas a la vista</h2><ul></ul></div>
+<div class="barra"><label>Separar<input type="range" id="separar" min="0" max="100" value="0" aria-label="Separar las piezas"></label><button id="verlista" aria-expanded="false" aria-controls="lista">Piezas</button><button id="todas" hidden>Mostrar todas</button></div></div></main>
 <aside class="lado" aria-label="Instrucciones"><div id="panel" tabindex="-1"></div>
 <div class="pie"><button class="boton b" id="ant">Atrás</button><button class="boton f" id="sig"></button></div></aside>
 <noscript>Para ver el manual necesitas activar JavaScript.</noscript>

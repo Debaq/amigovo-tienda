@@ -59,6 +59,32 @@ function hacerPasos() {
 }
 let P = hacerPasos();
 
+// ---- Separar, ocultar y ver una sola pieza ----
+const FIJO = { frente: "Frente del cuerpo", atras: "Tapa trasera", marco: "Marco de la pantalla", cascaron: "Cascarón", eje: "Eje de los brazos", palanca: "Palanca del eje", soporte: "Soporte de la energía",
+  p_principal: "Placa principal", p_siesta: "Placa del USB-C", p_cabeza: "Placa de la cabeza", p_manos: "Placa de los botones", c_pantalla: "Pantalla", c_bateria: "Batería", c_equilibrio: "Sensor de equilibrio", c_vibrador: "Vibrador", c_corazon: "Sensor de pulso", c_iman: "Imán de la panza", c_oido: "Micrófono", c_sentido: "Radar",
+  t_placa: "Tornillos de la placa", t_soporte: "Tornillos del soporte", t_tapa: "Tornillos de la tapa", tope_derecha: "Tope derecho", tope_izquierda: "Tope izquierdo",
+  siesta: "del USB-C", cabeza: "de la cabeza", manos: "de los botones", corazon: "del pulso", ronroneo: "del vibrador", bateria: "de la batería", sentido: "del radar" };
+const nombreDe = k => /^[hs]_/.test(k) ? (k === "s_ronroneo" ? "Vibrador con su cable" : "Cable " + FIJO[k.slice(2)]) : k.startsWith("panel_") ? (k.endsWith(d.mano === "d" ? "derecha" : "izquierda") ? "Panel de los botones" : "Panel del pulso")
+  : FIJO[k] || (ENCAJES[k] ? (d.piezas[k] ? nombrePieza(k, d.piezas[k]) : "Tapa del encaje") + ", " + ENCAJES[k].toLowerCase() : k);
+let elegida = null, sola = null; const ocultas = new Set();
+function herramientas() { // deja los botones como está el dibujo
+  const hay = m3 ? m3.partes() : [], bot = k => `<button data-solo="${k}" aria-pressed="${sola === k}">Ver solo</button><button data-oculta="${k}" aria-pressed="${ocultas.has(k)}">${ocultas.has(k) ? "Mostrar" : "Ocultar"}</button>`;
+  if (!hay.includes(elegida)) elegida = null;
+  $("#toca").hidden = !elegida; $("#toca").innerHTML = elegida ? `<b>${esc(nombreDe(elegida))}</b>${bot(elegida)}` : "";
+  const foco = document.activeElement?.closest?.("#lista") && document.activeElement.dataset, y = $("#lista ul").scrollTop;
+  $("#lista ul").innerHTML = hay.map(k => `<li class="${ocultas.has(k) || sola && sola !== k ? "no" : ""}"><span>${esc(nombreDe(k))}</span>${bot(k)}</li>`).join(""); $("#lista ul").scrollTop = y;
+  if (foco) (foco.solo ? $(`#lista [data-solo="${foco.solo}"]`) : $(`#lista [data-oculta="${foco.oculta}"]`))?.focus();
+  $("#todas").hidden = !sola && !hay.some(k => ocultas.has(k));
+}
+function verSolo(k) { sola = k; if (k) ocultas.delete(k); m3?.ocultar(ocultas); m3?.solo(k); herramientas(); }
+function alternarPieza(k) { if (ocultas.has(k)) ocultas.delete(k); else ocultas.add(k); const volver = sola && true; sola = null; m3?.ocultar(ocultas); if (volver) m3?.solo(null); if (elegida === k && ocultas.has(k)) { elegida = null; $("#dice").textContent = ""; } herramientas(); }
+function mostrarTodas() { ocultas.clear(); m3?.ocultar(ocultas); if (sola) verSolo(null); else herramientas(); }
+$(".herr").addEventListener("click", e => { const b = e.target.closest("[data-solo],[data-oculta]"); if (!b) return; if (b.dataset.solo) verSolo(sola === b.dataset.solo ? null : b.dataset.solo); else alternarPieza(b.dataset.oculta); });
+let deLado = false; // al empezar a separar se mira de costado, para que se vean todas
+$("#separar").oninput = e => { if (sola) verSolo(null); const v = e.target.value / 100, p = P[paso]; m3?.separar(v, v && !deLado && !p.caja ? "separado" : !v && !p.caja ? p.fin ? "frente" : p.v : undefined); deLado = v > 0; };
+$("#todas").onclick = mostrarTodas;
+$("#verlista").onclick = () => { const v = $("#lista").hidden; $("#lista").hidden = !v; $("#verlista").setAttribute("aria-expanded", v); };
+
 const laCaja = () => {
   const n = grupos(), f = (c, t) => `<li><i style="background:${c}"></i>${t}</li>`, cu = colorDe(d, "cuerpo"), de = t => colorDe(d, Object.keys(ENCAJES).find(l => tipo(l) === t && d.piezas[l]));
   return `<h3>Su cuerpo</h3><ul class="caja3">${f(cu, "Frente, tapa trasera y dos paneles")}${f(colorDe(d, "cascaron"), `Cascarón ${CASCARONES[d.cascaron].toLowerCase()}`)}${f(colorDe(d, "marco"), "Marco de la pantalla")}${["cabeza", "mano", "pie", "base", "espalda"].filter(t => n[t]).map(t => f(de(t), mayus(n[t].replace(/^(las|los|la|el) /, "")))).join("")}</ul>
@@ -74,18 +100,19 @@ function pintar(foco) {
   $("#nombre").textContent = `${paso + 1} de ${P.length}`; $("#dice").textContent = ""; $("#ant").disabled = !paso; $("#sig").textContent = p.fin ? "Empezar de nuevo" : paso ? "Listo, seguir" : "Empezar";
   if (foco) $("#panel h2").focus({ preventScroll: true });
   if (!m3) return;
-  if (p.caja || p.fin) { m3.guiar(null); m3.abrir(p.caja ? 1 : 0); encuadrar(); if (p.fin) { m3.sentir("feliz", 5000); if (foco) confeti($("#escena"), [colorDe(d, "cascaron"), colorDe(d, "cuerpo"), "#FFC247", "#FF7A5C"]); } return; }
+  elegida = sola = null; deLado = false; m3.solo(null); for (const k of p.n) ocultas.delete(k); m3.ocultar(ocultas); $("#separar").value = p.caja ? 100 : 0;
+  if (p.caja || p.fin) { m3.guiar(null); m3.abrir(p.caja ? 1 : 0); encuadrar(); if (p.fin) { m3.sentir("feliz", 5000); if (foco) confeti($("#escena"), [colorDe(d, "cascaron"), colorDe(d, "cuerpo"), "#FFC247", "#FF7A5C"]); } herramientas(); return; }
   // lo de los pasos anteriores ya está puesto, menos los cables sueltos que ya se enchufaron y lo que tapa la vista
   const antes = P.slice(1, paso).flatMap(s => [...(s.base || []), ...s.n, ...(s.mas || [])]).filter(k => !p.n.includes(k) && !P.slice(1, paso + 1).some(s => s.saca?.includes(k)));
-  const puestas = p.base || antes; m3.abrir(0); m3.guiar({ puestas, nuevas: p.n.filter(k => !p.sin?.includes(k)), desde: p.desde || {}, vidrio: p.vidrio, tarde: p.tarde, foco: p.foco, aire: p.aire, vista: p.v });
+  const puestas = p.base || antes; m3.abrir(0); m3.guiar({ puestas, nuevas: p.n.filter(k => !p.sin?.includes(k)), desde: p.desde || {}, vidrio: p.vidrio, tarde: p.tarde, foco: p.foco, aire: p.aire, vista: p.v }); herramientas();
 }
-const encuadrar = () => { const p = P[paso]; m3?.todo(p.caja ? "tres" : p.fin ? "frente" : p.v, !!p.caja); };
+const encuadrar = () => { const p = P[paso]; if (sola) return m3?.reencuadrar(); if (+$("#separar").value) return m3?.reencuadrar(p.caja ? "tres" : "separado"); m3?.todo(p.fin ? "frente" : p.caja ? "tres" : p.v); };
 $("#mas").onclick = () => m3?.acercar(1.5); $("#menos").onclick = () => m3?.acercar(1 / 1.5); $("#todo").onclick = encuadrar;
 const clave = () => "amigovo.armado." + codificar(d);
 function ir(i) { paso = Math.max(0, Math.min(P.length - 1, i)); guarda(clave(), paso); pintar(true); }
 $("#ant").onclick = () => ir(paso - 1); $("#sig").onclick = () => ir(P[paso].fin ? 0 : paso + 1);
 $("#pasos").onclick = e => { const b = e.target.closest("button"); if (b) ir(+b.dataset.i); };
-addEventListener("keydown", e => { if (e.key === "ArrowRight" && paso < P.length - 1) ir(paso + 1); if (e.key === "ArrowLeft" && paso) ir(paso - 1); if (e.key === "+") m3?.acercar(1.5); if (e.key === "-") m3?.acercar(1 / 1.5); });
+addEventListener("keydown", e => { if (e.target.type === "range") return; if (e.key === "Escape") { if (!$("#lista").hidden) $("#verlista").click(); else if (sola) verSolo(null); } if (e.key === "ArrowRight" && paso < P.length - 1) ir(paso + 1); if (e.key === "ArrowLeft" && paso) ir(paso - 1); if (e.key === "+") m3?.acercar(1.5); if (e.key === "-") m3?.acercar(1 / 1.5); });
 $("#panel").addEventListener("click", e => {
   const b = e.target.closest("[data-orden]"); if (!b) return; const o = ordenes[+b.dataset.orden], n = decodificar(o.codigo); if (!n) return;
   d = n; equipo = { placa: PLACAS[o.compra.placa] ? o.compra.placa : "morada", sentido: !!o.compra.extras?.sentido }; P = hacerPasos(); history.replaceState(null, "", `?placa=${equipo.placa}${equipo.sentido ? "&sentido=1" : ""}#${o.codigo}`); m3?.poner(d, false); m3?.equipar(equipo); ir(0);
@@ -93,4 +120,4 @@ $("#panel").addEventListener("click", e => {
 addEventListener("hashchange", () => location.reload());
 
 paso = Math.min(P.length - 1, lee(clave(), 0) | 0); pintar(); // sigue donde quedó
-import("./motor.js").then(m => m.montar($("#vista"), d, { libre: true, conEquipo: equipo, alMarcar(p, l, e, k, dentro) { $("#dice").textContent = dentro ? `${dentro[0]}. ${dentro[1]}` : PIEZAS[k] || ""; } })).then(x => { m3 = x; $("#espera").remove(); pintar(); }).catch(e => { console.error(e); $("#espera").textContent = "No se pudo abrir el 3D. Las instrucciones sirven igual."; });
+import("./motor.js").then(m => m.montar($("#vista"), d, { libre: true, conEquipo: equipo, alMarcar(p, l, e, k, dentro) { $("#dice").textContent = dentro ? `${dentro[0]}. ${dentro[1]}` : PIEZAS[k] || ""; elegida = k || null; herramientas(); } })).then(x => { m3 = x; $("#espera").remove(); pintar(); }).catch(e => { console.error(e); $("#espera").textContent = "No se pudo abrir el 3D. Las instrucciones sirven igual."; });

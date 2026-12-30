@@ -118,8 +118,10 @@ const CABLE = {
 };
 // Los diez tornillos son iguales: 2 x 8 mm. [x, y, z] de la cabeza; los de la placa van en el marco de la placa.
 const TORNILLOS = { t_placa: { sal: [0,14,0], en: "principal", p: [[-15.8,-18.75],[15.8,-18.75],[-18.1,13.75],[18.1,13.75]].map(([x, y]) => [x, y, -.8]) }, t_soporte: { sal: [0,46,0], p: [[21,16.4,21],[21,16.4,51],[-21,16.4,21],[-21,16.4,51]] }, t_tapa: { sal: [0,92,0], p: [[20.9,27.6,28],[-20.9,27.6,28]] } };
+// En el manual las piezas se separan más, para que ninguna tape a otra.
+const LEJOS = { frente: [0,-135,0], marco: [0,-165,0], c_pantalla: [0,-62,0], c_iman: [0,-100,-10], c_equilibrio: [0,20,0], c_vibrador: [20,0,0], t_placa: [0,34,0], eje: [0,48,0], palanca: [0,48,0], soporte: [0,80,0], t_soporte: [0,104,0], c_sentido: [34,48,0], p_siesta: [0,112,34], c_bateria: [0,122,0], atras: [0,170,0], t_tapa: [0,194,0], espalda: [0,215,0], cascaron: [0,0,-70], p_cabeza: [0,0,34], c_oido: [0,0,46] };
 const HILO = ["#D63A3A", "#22222A", "#F2C230", "#3A8FD6", "#4FA86B", "#F2872E", "#F4F1EA", "#9A6BD0", "#8B5A33"];
-const VISTAS = { dentro_nido:[-150,110,-390], dentro_der:[-330,130,-190], dentro_izq:[330,130,-190], techo:[150,-150,-330], dentro:[210,190,-370], costado:[330,120,-290], debajo:[-230,40,400], frente:[-190,80,430], tres:[-400,150,235], der:[400,90,170], izq:[-400,90,170], atras:[230,150,-390], arriba:[-120,190,380], abajo:[-170,-14,430], lado_derecha:[380,70,230], lado_izquierda:[-380,70,230], espalda:[-190,120,-400] };
+const VISTAS = { separado:[-400,150,-215], dentro_nido:[-150,110,-390], dentro_der:[-330,130,-190], dentro_izq:[330,130,-190], techo:[150,-150,-330], dentro:[210,190,-370], costado:[330,120,-290], debajo:[-230,40,400], frente:[-190,80,430], tres:[-400,150,235], der:[400,90,170], izq:[-400,90,170], atras:[230,150,-390], arriba:[-120,190,380], abajo:[-170,-14,430], lado_derecha:[380,70,230], lado_izquierda:[-380,70,230], espalda:[-190,120,-400] };
 
 function dibujarTermometro(r, fiebre) { // 0..1: cuánto sube la raya
   r.save(); r.setTransform(1, 0, 0, 1, 268, 338); r.rotate(.42); r.fillStyle = "#F7F8FA"; r.beginPath(); r.roundRect(0, -17, 200, 34, 17); r.fill();
@@ -161,6 +163,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
   const grupo = (k, sal, op = {}) => { const n = new T.Group(); (op.en || cuerpo).add(n); g[k] = { n, sal: new T.Vector3(...sal), e: g[k]?.e || 0, ...op }; return n; };
   const pone = (en, k, parte, c) => { const m = sombra(new T.Mesh(malla(G, k), material(c || colorDe(d, parte)))); m.userData = { parte }; en.add(m); return m; };
 
+  let sep = 0, sola = null; const ocultas = new Set(); // manual: separar las piezas, ver una sola, ocultar
   let guia = null, desdeT = 0; // paso del manual: { puestas, nuevas, desde, z }
   let equipo = { placa: "morada", sentido: false, ...conEquipo };
   function adentro(s) { // s: 1 si los botones van a la derecha
@@ -248,6 +251,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
         else if (t === "base") pone(grupo(l, sal, { casco: 1 }), "tapon_abajo", "cascaron");
       }
     }
+    for (const k in g) g[k].lej = !libre ? g[k].sal : LEJOS[k] ? new T.Vector3(...LEJOS[k]) : g[k].sal.clone().multiplyScalar(/^abajo_/.test(k) ? 1.7 : 1.4);
     // encuadre con todo en su lugar
     giro.position.set(0, 0, 0); giro.scale.setScalar(1); giro.updateMatrixWorld(true);
     const c = new T.Box3().setFromObject(cuerpo), alto = c.max.y - c.min.y, ancho = c.max.x - c.min.x, angosto = cam.aspect < 1.05;
@@ -290,10 +294,16 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
   function volar(c, d, vista) {
     const [, a, b] = esf(vista ? new T.Vector3(...VISTAS[vista]) : cam.position.clone().sub(ctl.target)); vuelo = { c: c.clone(), d: Math.max(ctl.minDistance, Math.min(ctl.maxDistance, d)), a, b, n: 0 };
   }
-  function cabe(ks, aire = 16) { // esfera que envuelve esas partes ya puestas
+  function cabe(ks, aire = 16, v = 0) { // esfera que envuelve esas partes ya puestas, o separadas en v
     const caja = new T.Box3(), y = giro.position.y; giro.position.y = base + .4;
-    for (const k of ks) if (g[k]) { const p = g[k].n.position.clone(); g[k].n.position.set(0, 0, 0); g[k].n.updateWorldMatrix(true, true); caja.expandByObject(g[k].n); g[k].n.position.copy(p); }
+    for (const k of ks) if (g[k]) { const p = g[k].n.position.clone(); g[k].n.position.copy(g[k].lej).multiplyScalar(v); g[k].n.updateWorldMatrix(true, true); caja.expandByObject(g[k].n); g[k].n.position.copy(p); }
     giro.position.y = y; const c = caja.getCenter(new T.Vector3()), radio = caja.getSize(new T.Vector3()).length() / 2, f = Math.sin(cam.fov * Math.PI / 360) * Math.min(1, cam.aspect); return [c, (radio + aire) / f];
+  }
+  const partes = () => Object.keys(g).filter(k => guia ? guia.puestas.includes(k) || guia.nuevas.includes(k) : !g[k].suelto && !g[k].cable);
+  function reencuadrar(vista) { // sin vista, no cambia el lado desde el que se mira
+    const v = guia ? sep : abierto; let q;
+    if (sola) q = cabe([sola], 6); else if (guia && !v) q = cabe(guia.foco || guia.nuevas, guia.aire); else q = cabe(partes().filter(k => !ocultas.has(k)), 8, v);
+    if (isFinite(q[1]) && q[1] > 0) volar(...q, vista);
   }
   function avanzar() {
     const v = vuelo, k = quieto || primera ? 1 : .1; const o = esf(cam.position.clone().sub(ctl.target)); let da = v.a - o[1]; da -= Math.round(da / (Math.PI * 2)) * Math.PI * 2;
@@ -352,15 +362,18 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     const p = quieto || primera ? 1 : .12; let e = 0;
     for (const k in g) {
       const q = g[k], nueva = guia?.nuevas.includes(k);
-      if (guia) { // las nuevas llegan una y otra vez; el cable aparece cuando ya están en su lugar
+      if (guia && (sep || sola)) { // quietas: separadas a mano, o una sola en su lugar
+        q.e += ((sola ? 0 : sep) - q.e) * p; e = Math.max(e, q.e); q.n.position.copy(q.lej).multiplyScalar(q.e);
+        q.o = (q.cable || q.suelto) ? 0 : guia.puestas.includes(k) || nueva ? 1 : 0;
+      } else if (guia) { // las nuevas llegan una y otra vez; el cable aparece cuando ya están en su lugar
         // primero llega lo principal; lo de `tarde` (los tornillos) espera a que eso esté puesto
         const s = guia.desde[k] || [q.sal.x, q.sal.y, q.sal.z], ruta = s[0]?.length ? s : [s], c = (t - desdeT) % (4200 + (guia.tarde ? 1900 : 0)), tarde = guia.tarde?.includes(k), ini = tarde ? 2200 : 500, x = quieto ? tarde ? 1 : .45 : Math.min(1, Math.max(0, (c - ini) / 1300)), falta = nueva ? (1 - x) ** 2 * (1 + x) : 0;
         const tr = falta * ruta.length, n = Math.min(ruta.length - 1, Math.floor(ruta.length - tr)), f = tr - (ruta.length - 1 - n), a = ruta[n], b = ruta[n + 1] || [0, 0, 0]; // en qué tramo va
         q.e = 0; e = guia.z; q.n.position.set(...a.map((v, i) => b[i] + (v - b[i]) * f)); q.o = guia.puestas.includes(k) || nueva && (tarde ? quieto || c > ini - 250 : !q.cable || x === 1) ? guia.vidrio?.includes(k) ? .22 : 1 : 0;
         if (nueva && k.startsWith("c_")) q.n.traverse(m => { if (m.material?.emissive) { m.material.emissive.set("#FF9F1C"); m.material.emissiveIntensity = quieto ? .2 : .12 + .12 * Math.sin(t / 180); } });
-      } else { q.e += (abierto - q.e) * p; e = Math.max(e, q.e); q.n.position.copy(q.sal).multiplyScalar(q.e); }
-      const ver = guia ? q.o : q.suelto || q.cable && abierto ? 0 : q.comp && k !== "c_pantalla" && !rayos && !abierto ? 0 : rayos && q.casco ? 1 - q.casco * .84 : 1;
-      q.o = q.o === undefined ? ver : q.o + (ver - q.o) * (quieto ? 1 : .16); q.n.visible = q.o > .03;
+      } else { q.e += ((sola ? 0 : abierto) - q.e) * p; e = Math.max(e, q.e); q.n.position.copy(q.lej).multiplyScalar(q.e); }
+      const ver = sola ? +(k === sola) : ocultas.has(k) ? 0 : guia ? q.o : q.suelto || q.cable && abierto ? 0 : q.comp && k !== "c_pantalla" && !rayos && !abierto ? 0 : rayos && q.casco ? 1 - q.casco * .84 : 1;
+      q.o = guia || q.o === undefined ? ver : q.o + (ver - q.o) * (quieto ? 1 : .16); q.n.visible = q.o > .03;
       const trans = q.o < .97;
       q.n.traverse(m => { if (!m.isMesh || m === aro || m.userData.parte === "cara") return; if (m.material.transparent !== trans) { m.material.transparent = trans; m.material.depthWrite = !trans; m.material.needsUpdate = true; } m.material.opacity = trans ? q.o : 1; m.castShadow = !trans; m.renderOrder = trans ? 5 : 0; });
     }
@@ -404,10 +417,14 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     rayos(v) { rayos = v; },
     // Un paso del manual, o null para salir. `foco` son las partes a las que se acerca.
     guiar(v) {
-      if (guia) construir(); guia = v && { desde: {}, z: 0, ...v }; desdeT = performance.now();
+      if (guia) construir(); guia = v && { desde: {}, z: 0, ...v }; desdeT = performance.now(); sep = 0; sola = null;
       if (v) { const [c, r] = cabe(v.foco || v.nuevas, v.aire); volar(c, r, v.vista); }
     },
     todo(vista, abre) { const s = abre ? new T.Vector3(0, enc.y + 14, 0) : new T.Vector3(0, enc.y, 0); volar(s, enc.d * (abre ? 2.35 : 1), vista); },
+    partes, reencuadrar,
+    separar(v, vista) { if (guia) { if (!v && sep) desdeT = performance.now(); sep = v; } else abierto = v; reencuadrar(vista); }, // de 0 a 1
+    solo(k) { sola = k && g[k] ? k : null; if (!sola) desdeT = performance.now(); reencuadrar(); },
+    ocultar(l) { ocultas.clear(); for (const k of l) ocultas.add(k); },
     acercar(f) { const d = vuelo?.d || cam.position.distanceTo(ctl.target); volar(vuelo?.c || ctl.target, d / f); },
     // retrato de frente, siempre cerrado, sin importar cómo esté la vista
     retrato(w = 640, h = 720) {
