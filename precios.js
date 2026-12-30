@@ -4,12 +4,12 @@ export const FORMATOS = {
   listo: {
     nombre: "Armado y listo", precio: 89990,
     resumen: "Lo recibes armado, probado y todavía en su huevo.",
-    trae: ["Tu diseño impreso y armado", "Electrónica soldada y probada", "Programa instalado", "Batería recargable adentro"],
+    trae: ["Tu diseño impreso y armado", "Electrónica armada y probada", "Programa instalado", "Batería recargable adentro"],
   },
   kit: {
     nombre: "Kit para armar", precio: 59990,
-    resumen: "Recibes todas las piezas y lo armas tú. Hay que soldar.",
-    trae: ["Tu diseño impreso, sin armar", "Todos los componentes y cables", "Guía de conexiones y armado", "Programa para instalar por USB"],
+    resumen: "Recibes todas las piezas y lo armas tú. Sin soldar nada.",
+    trae: ["Tu diseño impreso, sin armar", "Placa lista, con el programa puesto", "Cables que se enchufan", "Guía de armado paso a paso"],
   },
 };
 
