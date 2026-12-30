@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Piezas sueltas de Amigovo</title><meta name="description" content="Todo lo que lleva un Amigovo, por separado: plásticos, placas, batería, componentes y tornillos.">
+<title>La Desarmaduría de Amigovo</title><meta name="description" content="Un Amigovo desarmado sobre el mesón. Toca la pieza que necesitas y llévatela, hasta los tornillos.">
 <link rel="icon" href="img/icono.png"><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="piezas.css"><link rel="modulepreload" href="lib/three.js"></head>
-<body>
-<header class="cab"><div class="ancho"><a class="logo" href="index.html">Amigovo</a><nav aria-label="Sitio"><a href="armar.html">Manual de armado</a><a href="veterinario.html">Veterinario</a></nav><a class="boton f" href="crear.html">Crear el mío</a></div></header>
-<main>
-<section class="intro-p"><div class="ancho"><div><h1>Todo por separado, hasta los tornillos.</h1><p>Para reparar el tuyo, cambiarle una parte o armar uno desde cero.</p></div>
-<div class="compara"><h2 id="deque"></h2><dl id="cuentas"></dl><p id="ahorro"></p><div><a class="boton f" href="crear.html?formato=kit">Quiero el kit</a><button class="boton b" id="todo-junto">Agregar pieza por pieza</button></div></div></div></section>
-<nav class="indice" aria-label="Secciones"><div class="ancho" id="indice"></div></nav>
-<div class="ancho reparto"><div id="piezas"><p role="status">Sacando las piezas de sus cajones…</p></div>
-<aside class="bolsa" id="bolsa" aria-label="Tu pedido"></aside></div>
-</main>
-<footer><div class="ancho"><a href="index.html">Amigovo</a><a href="armar.html">Manual de armado</a><span>Tienda de prueba. Las órdenes no se cobran.</span></div></footer>
-<a class="barra-p" id="barra" href="#bolsa" hidden></a>
+<body class="crear desarma-p">
+<header><a class="logo" href="index.html">Amigovo</a><h1>La Desarmaduría</h1><button id="sonido"></button></header>
+<main id="escena"><p id="espera" role="status">Desarmando con cuidado…</p>
+<canvas id="vista" aria-label="Amigovo desarmado en 3D. Toca una pieza para llevártela. También están todas en los cajones."></canvas>
+<div class="marcador"><b id="quien"></b><span id="van"></span><i><i id="raya"></i></i></div>
+<div id="reto" hidden></div>
+<div class="abajo"><div id="cartel" role="status"></div>
+<div class="mandos"><div class="turno" id="turno" role="group" aria-label="Quién está en el mesón"></div><label class="junta">Juntar<input type="range" id="separar" min="0" max="100" value="100" aria-label="Separar las piezas">Separar</label></div></div></main>
+<aside class="lado" aria-label="Encargos, cajones y tu caja"><div class="pestanas" role="tablist" id="pestanas"></div><div id="panel" role="tabpanel" tabindex="-1"></div>
+<div class="pie"><div><b id="suma"></b><small id="cuantas"></small></div><button class="boton f" id="sigue"></button></div></aside>
 <dialog id="ver" aria-labelledby="ver-n"><button class="cierra" id="ver-x" aria-label="Cerrar">×</button><canvas aria-label="La pieza en 3D. Arrastra para girarla."></canvas><div id="ver-t"></div></dialog>
 <section class="orden" id="orden" hidden></section>
 <p class="oculto" role="status" id="aviso"></p>
-<noscript>Para ver las piezas necesitas activar JavaScript.</noscript>
+<noscript>Para entrar necesitas activar JavaScript.</noscript>
 <script type="module" src="piezas.js"></script></body></html>

@@ -20,7 +20,16 @@ const caja = c => { const m = new T.Mesh(new T.BoxGeometry(c[3], c[4], c[5]), ma
 const material = c => new T.MeshStandardMaterial({ color: c, roughness: .55 });
 const sombra = m => { m.castShadow = m.receiveShadow = true; return m; };
 
-export function dibujarCara(r, cara, tinte, abre = 1, mx = 0, my = 0, guino = 0) {
+const picoDe = d => d.cascaron === "pinguino" ? colorDe(d, "pico") : "";
+function dibujarPico(r, c, cara) { // el pico hace de boca: se abre según lo que siente
+  const a = { feliz: 30, amor: 16, sorpresa: 40, travieso: 10, sueno: 20, enfermo: 8 }[cara] || 0, baja = cara === "triste" ? 8 : 0;
+  r.fillStyle = "#14112A"; r.fillRect(-104, 35, 208, 125); r.translate(0, 62); r.scale(1.35, 1.35); r.translate(0, -58);
+  if (a) { r.fillStyle = "#8E2F3A"; r.beginPath(); r.moveTo(-40, 60); r.quadraticCurveTo(0, 74 + a * 1.7, 40, 60); r.fill(); }
+  r.fillStyle = c; r.beginPath(); r.moveTo(-32, 66 + a * .55); r.quadraticCurveTo(0, 84 + a * .5, 32, 66 + a * .55); r.quadraticCurveTo(16, 104 + a, 0, 106 + a); r.quadraticCurveTo(-16, 104 + a, -32, 66 + a * .55); r.fill();
+  r.beginPath(); r.moveTo(-54, 58 + baja); r.quadraticCurveTo(-26, 22, 0, 22); r.quadraticCurveTo(26, 22, 54, 58 + baja); r.quadraticCurveTo(24, 70, 0, 88); r.quadraticCurveTo(-24, 70, -54, 58 + baja); r.fill();
+  r.strokeStyle = "#14112A"; r.lineWidth = 7; r.beginPath(); r.moveTo(-54, 58 + baja); r.quadraticCurveTo(-24, 70, 0, 88); r.quadraticCurveTo(24, 70, 54, 58 + baja); r.stroke();
+}
+export function dibujarCara(r, cara, tinte, abre = 1, mx = 0, my = 0, guino = 0, pico = "") {
   r.setTransform(1, 0, 0, 1, 0, 0); r.fillStyle = "#14112A"; r.fillRect(0, 0, 512, 512); r.translate(256 + mx * 18, 250 + my * 13);
   r.fillStyle = r.strokeStyle = tinte; r.lineCap = r.lineJoin = "round";
   const ov = (x, y, a, b) => { r.beginPath(); r.ellipse(x, y, a, Math.max(3, b), 0, 0, 7); r.fill(); };
@@ -70,6 +79,7 @@ export function dibujarCara(r, cara, tinte, abre = 1, mx = 0, my = 0, guino = 0)
   if (cara === "sorpresa") ov(0, 84, 24, 32);
   if (cara === "robot") { r.fillRect(-60, 76, 120, 16); for (const x of [-52, 0, 52]) r.fillRect(x - 8, 62, 16, 44); }
   if (cara === "travieso") { arco(8, 18, 66, .35, 2.2, 15); r.fillStyle = "#fff"; r.beginPath(); r.moveTo(24, 82); r.lineTo(54, 74); r.lineTo(46, 116); r.fill(); }
+  if (pico) dibujarPico(r, pico, cara);
 }
 
 // El huevo: una cáscara que envuelve al cuerpo, partida en zigzag en dos mitades.
@@ -141,7 +151,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
   sol.shadow.mapSize.set(libre ? 4096 : 2048, libre ? 4096 : 2048); Object.assign(sol.shadow.camera, { left: -150, right: 150, top: 170, bottom: -150, near: 50, far: 800 });
   sol.shadow.bias = -.0022; sol.shadow.normalBias = 1.2; mundo.add(sol);
   const relleno = new T.DirectionalLight("#dfe6ff", .7); relleno.position.set(220, 90, -160); mundo.add(relleno);
-  const piso = new T.Mesh(new T.PlaneGeometry(900, 900), new T.ShadowMaterial({ color: "#2B2640", opacity: .16 }));
+  const piso = new T.Mesh(new T.PlaneGeometry(900, 900), new T.ShadowMaterial({ depthWrite: false,  color: "#2B2640", opacity: .16 }));
   piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; if (!mesa) mundo.add(piso);
   const muebles = new T.Group(); mundo.add(muebles);
   if (mesa) {
@@ -161,7 +171,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
   let d = diseno, g = {}, base = 0, enc = { y: 50, d: 300 }, abierto = 0, rayos = false, encaje = null, salto = 0, viaje = 0, meta = new T.Vector3(), raton = [0, 0], primera = true, emo = null, hasta = 0, huevo = null, fiebre = null;
 
   const grupo = (k, sal, op = {}) => { const n = new T.Group(); (op.en || cuerpo).add(n); g[k] = { n, sal: new T.Vector3(...sal), e: g[k]?.e || 0, ...op }; return n; };
-  const pone = (en, k, parte, c) => { const m = sombra(new T.Mesh(malla(G, k), material(c || colorDe(d, parte)))); m.userData = { parte }; en.add(m); return m; };
+  const pone = (en, k, parte, c) => { const m = sombra(new T.Mesh(malla(G, k), material(c || colorDe(d, parte)))); m.userData = { parte, malla: k }; en.add(m); return m; };
 
   let sep = 0, sola = null; const ocultas = new Set(); // manual: separar las piezas, ver una sola, ocultar
   let guia = null, desdeT = 0; // paso del manual: { puestas, nuevas, desde, z }
@@ -225,7 +235,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     pone(grupo("frente", [0,-78,0], { casco: 1 }), "frente", "cuerpo");
     pone(grupo("atras", [0,74,0], { casco: 1 }), "atras", "cuerpo");
     pone(grupo("marco", [0,-98,0], { casco: 1 }), "marco", "marco");
-    pone(grupo("cascaron", [0,0,-34], { casco: 1 }), "cascaron_" + d.cascaron, "cascaron"); if (d.cascaron === "pinguino") pone(g.cascaron.n, "pico", "pico");
+    pone(grupo("cascaron", [0,0,-34], { casco: 1 }), "cascaron_" + d.cascaron, "cascaron"); 
     for (const l of ["derecha", "izquierda"]) {
       const t = l === lado ? "botones" : "liso", s = l === "derecha" ? 1 : -1;
       const n = grupo("panel_" + l, [s * (manos ? 22 : 34), 0, 0], { casco: t === "liso" ? 1 : .55 });
@@ -257,7 +267,21 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     const c = new T.Box3().setFromObject(cuerpo), alto = c.max.y - c.min.y, ancho = c.max.x - c.min.x, angosto = cam.aspect < 1.05;
     base = -c.min.y; enc = { y: alto / 2 - 1, d: Math.max(300, alto * 3, ancho * 2.8) * (angosto ? 1.12 : 1) * margen };
     for (const k in g) if (antes[k]) { g[k].e = antes[k].e; g[k].o = antes[k].o; g[k].n.position.copy(antes[k].n.position); }
-    marcar(encaje);
+    marcar(encaje); llenar();
+  }
+
+  // Mesón de La Desarmaduría: cada pieza se ve de vidrio hasta que la persona la tiene. estado(grupo, malla) -> { lleno, brilla }
+  let estado = null;
+  function llenar() {
+    for (const k in g) g[k].n.traverse(m => { if (!m.isMesh || m === aro) return; const e = estado?.(k, m.userData.malla) || { lleno: 1 }; if (m.userData.brilla && !e.brilla) m.material.emissive?.set(0); m.userData.vacia = !e.lleno; m.userData.brilla = e.brilla; });
+  }
+  function tocada(x, y) { // qué pieza hay bajo el dedo; si no cae justo, busca alrededor
+    const r = lienzo.getBoundingClientRect();
+    for (const d of [0, 9, 18]) for (let i = 0; i < (d ? 6 : 1); i++) {
+      rayo.setFromCamera(new T.Vector2((x + d * Math.cos(i * Math.PI / 3) - r.left) / r.width * 2 - 1, 1 - (y + d * Math.sin(i * Math.PI / 3) - r.top) / r.height * 2), cam);
+      const o = rayo.intersectObject(cuerpo, true).find(aLaVista)?.object; for (let q = o; q; q = q.parent) { const k = Object.keys(g).find(c => g[c].n === q); if (k) return { k, malla: o.userData.malla }; }
+    }
+    return null;
   }
 
   function ponerHuevo() {
@@ -374,8 +398,9 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
       } else { q.e += ((sola ? 0 : abierto) - q.e) * p; e = Math.max(e, q.e); q.n.position.copy(q.lej).multiplyScalar(q.e); }
       const ver = sola ? +(k === sola) : ocultas.has(k) ? 0 : guia ? q.o : q.suelto || q.cable && abierto ? 0 : q.comp && k !== "c_pantalla" && !rayos && !abierto ? 0 : rayos && q.casco ? 1 - q.casco * .84 : 1;
       q.o = guia || q.o === undefined ? ver : q.o + (ver - q.o) * (quieto ? 1 : .16); q.n.visible = q.o > .03;
-      const trans = q.o < .97;
-      q.n.traverse(m => { if (!m.isMesh || m === aro || m.userData.parte === "cara") return; if (m.material.transparent !== trans) { m.material.transparent = trans; m.material.depthWrite = !trans; m.material.needsUpdate = true; } m.material.opacity = trans ? q.o : 1; m.castShadow = !trans; m.renderOrder = trans ? 5 : 0; });
+      q.n.traverse(m => { if (!m.isMesh || m === aro || m.userData.parte === "cara") return; const op = q.o * (m.userData.vacia ? .42 : 1), trans = op < .97;
+        if (m.userData.brilla && m.material.emissive) { m.material.emissive.set("#FF9F1C"); m.material.emissiveIntensity = quieto ? .6 : .45 + .4 * Math.sin(t / 190); }
+        if (m.material.transparent !== trans) { m.material.transparent = trans; m.material.depthWrite = !trans; m.material.needsUpdate = true; } m.material.opacity = trans ? op : 1; m.castShadow = !trans; m.renderOrder = trans ? 5 : 0; });
     }
     if (huevo) moverHuevo(t);
     if (salto > .01) { salto *= .87; const s = Math.sin(salto * 9) * .035 * salto; giro.scale.set(1 - s, 1 + s, 1 - s); } else giro.scale.setScalar(1);
@@ -393,7 +418,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
       if (d.gen.travesura > 45) { if (t > guinada + 520) guinada = t + 2200 + Math.random() * (9000 - d.gen.travesura * 60); else if (t > guinada) gui = Math.sin((t - guinada) / 520 * Math.PI); }
     }
     const a = 1 - d.gen.timidez / 50;
-    dibujarCara(cx, t < hasta ? emo : d.cara, colorDe(d, "cara"), t < hasta ? 1 : abre, quieto ? 0 : raton[0] * a, quieto ? 0 : a < 0 ? .5 : raton[1] * a, t < hasta ? 0 : gui); if (fiebre !== null) dibujarTermometro(cx, fiebre); tex.needsUpdate = true;
+    dibujarCara(cx, t < hasta ? emo : d.cara, colorDe(d, "cara"), t < hasta ? 1 : abre, quieto ? 0 : raton[0] * a, quieto ? 0 : a < 0 ? .5 : raton[1] * a, t < hasta ? 0 : gui, picoDe(d)); if (fiebre !== null) dibujarTermometro(cx, fiebre); tex.needsUpdate = true;
     ctl.update(); R.render(mundo, cam); primera = false;
   }
   medir(); construir(); cam.position.set(...VISTAS.frente).normalize().multiplyScalar(enc.d).add(new T.Vector3(0, enc.y, 0)); ctl.target.y = enc.y;
@@ -421,7 +446,9 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
       if (v) { const [c, r] = cabe(v.foco || v.nuevas, v.aire); volar(c, r, v.vista); }
     },
     todo(vista, abre) { const s = abre ? new T.Vector3(0, enc.y + 14, 0) : new T.Vector3(0, enc.y, 0); volar(s, enc.d * (abre ? 2.35 : 1), vista); },
-    partes, reencuadrar,
+    partes, reencuadrar, tocada,
+    llenar(f) { estado = f; llenar(); },
+    casillas() { const l = []; for (const k in g) if (!g[k].suelto) g[k].n.traverse(m => { if (m.isMesh && m !== aro) l.push([k, m.userData.malla]); }); return l; },
     separar(v, vista) { if (guia) { if (!v && sep) desdeT = performance.now(); sep = v; } else abierto = v; reencuadrar(vista); }, // de 0 a 1
     solo(k) { sola = k && g[k] ? k : null; if (!sola) desdeT = performance.now(); reencuadrar(); },
     ocultar(l) { ocultas.clear(); for (const k of l) ocultas.add(k); },
@@ -432,7 +459,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
       muebles.visible = false; marcar(null);
       for (const k in g) { est.push([g[k], g[k].e, g[k].o]); g[k].n.position.set(0, 0, 0); g[k].n.visible = !g[k].comp || k === "c_pantalla"; g[k].n.traverse(m => { if (m.isMesh && m.userData.parte !== "cara") { m.material.transparent = false; m.material.opacity = 1; m.material.depthWrite = true; m.material.needsUpdate = true; m.castShadow = true; } }); }
       giro.scale.setScalar(1); giro.position.y = base; giro.updateMatrixWorld(true);
-      dibujarCara(cx, d.cara, colorDe(d, "cara")); tex.needsUpdate = true;
+      dibujarCara(cx, d.cara, colorDe(d, "cara"), 1, 0, 0, 0, picoDe(d)); tex.needsUpdate = true;
       const alto = new T.Box3().setFromObject(cuerpo), y = (alto.max.y + alto.min.y) / 2;
       R.setPixelRatio(1); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = 27; cam.updateProjectionMatrix();
       cam.position.set(...VISTAS.frente).normalize().multiplyScalar(Math.max(300, (alto.max.y - alto.min.y) * 2.75, (alto.max.x - alto.min.x) * 2.7 * h / w)).add(new T.Vector3(0, y, 0)); cam.lookAt(0, y, 0);

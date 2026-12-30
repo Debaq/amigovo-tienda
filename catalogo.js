@@ -7,9 +7,9 @@ import { cargarPlacas, hacerPlaca, pieza, disco } from "./placas.js";
 
 export const SECCIONES = [
   ["cuerpo", "El cuerpo", "Impreso en el color que elijas. Se imprime al recibir tu orden."],
-  ["ropa", "Su ropa", "Entra a presión, sin herramientas. Las manos y las patas van de a dos."],
+  ["ropa", "Su ropa", "Entra a presión, sin herramientas. Las manos vienen de a una, para que las mezcles."],
   ["adentro", "Lo de adentro", "Probado y listo para enchufar. No hay que soldar nada."],
-  ["fijar", "Tornillos e imanes", "Por unidad, para que lleves justo los que perdiste."],
+  ["fijar", "Tornillos e imanes", "En packs, con lo justo para un Amigovo completo."],
   ["soldar", "Para soldar", "Los componentes de las placas, para reparar o armar la tuya desde cero. Aquí sí se usa cautín."],
 ];
 const P = [], pon = (cat, id, n, q, dibujo, o = {}) => P.push({ cat, id, n, q, dibujo, ...o, precio: SUELTAS[o.precio || id] });
@@ -30,11 +30,10 @@ pon("cuerpo", "tapon_espalda_arriba", "Tapón alto de la espalda", "Cuando no ll
 pon("cuerpo", "tapon_espalda_abajo", "Tapón bajo de la espalda", "Cuando no lleva rabo ni cola.", ["tapon_espalda_abajo"], { ...PL, v: ESPALDA });
 pon("cuerpo", "tapon_abajo", "Tapón de la base", "Cuando se para en sus patas.", ["tapon_abajo"], { ...PL, v: [-190, -300, -200] });
 
-const NOMBRES = { mano: { yema: "Manos", brote: "Manos de hoja", chispa: "Alas", tuerca: "Pinzas", pinguino: "Aletas" }, pie: { yema: "Patas", brote: "Raíces", chispa: "Garras", tuerca: "Botas", pinguino: "Patas palmeadas" } };
-for (const k in CASCARONES) pon("ropa", "cascaron_" + k, "Cascarón de " + { yema: "borde roto", brote: "ondas", chispa: "escamas", tuerca: "metal", pinguino: "pingüino" }[k], k === "pinguino" ? "La panza. El pico se elige aparte." : "Medio huevo que lleva puesto.", ["cascaron_" + k], { ...PL, precio: "cascaron" });
-pon("ropa", "pico", "Pico", "Se desliza en el cascarón de pingüino, bajo la pantalla.", ["pico"], PL);
+const NOMBRES = { mano: { yema: "Mano", brote: "Hoja", chispa: "Ala", tuerca: "Pinza", pinguino: "Aleta" }, pie: { yema: "Patas", brote: "Raíces", chispa: "Garras", tuerca: "Botas", pinguino: "Patas palmeadas" } };
+for (const k in CASCARONES) pon("ropa", "cascaron_" + k, "Cascarón de " + { yema: "borde roto", brote: "ondas", chispa: "escamas", tuerca: "metal", pinguino: "pingüino" }[k], k === "pinguino" ? "La panza blanca. El pico aparece en su pantalla." : "Medio huevo que lleva puesto.", ["cascaron_" + k], { ...PL, precio: "cascaron" });
 for (const k in CATALOGO.cabeza) pon("ropa", "cabeza_" + k, CATALOGO.cabeza[k], "Adorno para la cabeza. Viene uno.", ["cabeza_" + k], { ...PL, precio: "cabeza" });
-for (const k in NOMBRES.mano) pon("ropa", "mano_" + k, NOMBRES.mano[k], "El par.", [`mano_${k}_derecha`, `mano_${k}_izquierda`], { ...PL, precio: "mano" });
+for (const k in NOMBRES.mano) for (const l of ["derecha", "izquierda"]) pon("ropa", `mano_${k}_${l}`, NOMBRES.mano[k] + " " + l, "Viene una. Puedes mezclarla con otra distinta.", [`mano_${k}_${l}`], { ...PL, precio: "mano" });
 for (const k in NOMBRES.pie) pon("ropa", "pie_" + k, NOMBRES.pie[k], "El par.", [`pie_${k}_derecha`, `pie_${k}_izquierda`], { ...PL, precio: "pie" });
 for (const k in CATALOGO.espalda) pon("ropa", "espalda_" + k, CATALOGO.espalda[k], "Para la espalda.", ["espalda_" + k], { ...PL, precio: "espalda", v: ESPALDA });
 pon("ropa", "base_soporte", "Pedestal", "Reemplaza a las patas.", ["base_soporte"], PL);
@@ -65,8 +64,8 @@ const bateria = h => () => junta([[34, 10, 48, 0, "#C9CDD8"], [34, 10, 2, 25, "#
 pon("adentro", "bateria1000", "Batería de 1000 mAh", "Se enchufa. La de siempre.", bateria(.6));
 pon("adentro", "bateria2000", "Batería de 2000 mAh", "Se enchufa. El doble de energía entre siestas.", bateria(1));
 
-pon("fijar", "tornillo", "Tornillo de 2 × 8 mm", "Muerde directo en el plástico. Un Amigovo usa diez.", () => { const m = junta([[1.9, 1.3, -.65, "#AEB4BF"], [1.25, .06, -1.31, "#4B505A"], [.95, 8, 4, "#C9CDD6"], ...Array.from({ length: 9 }, (_, i) => [1.05, .22, .9 + i * .8, "#AEB4BF"])].map(([r, h, z, c]) => { const b = redondo(r, h, c); b.position.z = z; return b; })); m.rotation.x = Math.PI; return m; }, { v: [-300, -330, 190] });
-pon("fijar", "iman", "Imán de 6 × 2 mm", "Para su comida, o para la panza si se le perdió.", () => redondo(3, 2, "#D9DDE5"));
+pon("fijar", "tornillo", "Pack de 10 tornillos", "De 2 × 8 mm. Vienen 12: los diez que usa y dos de repuesto.", () => { const m = junta([[1.9, 1.3, -.65, "#AEB4BF"], [1.25, .06, -1.31, "#4B505A"], [.95, 8, 4, "#C9CDD6"], ...Array.from({ length: 9 }, (_, i) => [1.05, .22, .9 + i * .8, "#AEB4BF"])].map(([r, h, z, c]) => { const b = redondo(r, h, c); b.position.z = z; return b; })); m.rotation.x = Math.PI; return m; }, { v: [-300, -330, 190] });
+pon("fijar", "iman", "Pack de 5 imanes", "De 6 × 2 mm. Uno para la panza y cuatro para su comida.", () => redondo(3, 2, "#D9DDE5"));
 
 const S1 = { v: "frente" };
 pon("soldar", "cerebro", "Cerebro ESP32-S3 N16R8", "Viene sin programa.", chip("principal", "ESP32-S3-WROOM-1-N16R8"), S1);
@@ -99,18 +98,19 @@ pon("soldar", "peladas", "Las cuatro placas sin componentes", "Solo las placas, 
 export const PRODUCTOS = P, producto = id => P.find(p => p.id === id);
 
 // Lo que lleva un amigovo completo, con el diseño y los colores de cada persona: [id, color, lado, cantidad]
-export function completo(d, tonoPlaca = "morada") {
+export function completo(d, tonoPlaca = "morada", { sentido, bateria = 1000 } = {}) {
   const l = [], lado = d.mano === "d" ? "derecha" : "izquierda", c = k => colorDe(d, k), va = (id, col = "", n = 1, la = "") => l.push([id, col, la, n]), x = d.piezas, oido = d.elec.mod.includes("microfono");
   va("frente", c("cuerpo")); va("atras", c("cuerpo")); va("marco", c("marco")); va("soporte"); va("panel_botones", c("panel"), 1, lado); va("botones", c("botones"), 1, lado); va("panel_pulso", c("cuerpo"), 1, lado);
   if (x.lado_derecha) { va("eje", c("lado_derecha")); va("palanca", c("lado_derecha")); } else va("topes", c("cuerpo"));
-  va("cascaron_" + d.cascaron, c("cascaron")); if (d.cascaron === "pinguino") va("pico", c("pico"));
+  va("cascaron_" + d.cascaron, c("cascaron"));
   for (const e in ENCAJES) { const t = tipo(e), p = x[e];
     if (t === "cabeza") va(p ? "cabeza_" + p : "tapon_cabeza", p ? c(e) : c("cuerpo"));
     else if (t === "espalda") { if (p) va("espalda_" + p, c(e)); if (!/yema|chispa|pinguino/.test(p)) va("tapon_espalda_abajo", c("cuerpo")); if (!/brote|chispa|tuerca/.test(p)) va("tapon_espalda_arriba", c("cuerpo")); }
     else if (t === "base") va(p ? "base_" + p : "tapon_abajo", p ? c(e) : c("cascaron"));
+    else if (p && t === "mano") va(`mano_${p}_${e.split("_")[1]}`, c(e));
     else if (p && /derecha/.test(e)) va(`${t}_${p}`, c(e)); }
-  for (const k of ["principal", "siesta", "manos", oido ? "cabeza_oido" : "cabeza_placa"]) va(k, tonoPlaca);
-  va("pantalla"); va("pulso"); va("bateria1000"); va("tornillo", "", 10); va("iman", "", 5); return l;
+  for (const k of ["principal", sentido ? "siesta_sentido" : "siesta", "manos", oido ? "cabeza_oido" : "cabeza_placa"]) va(k, tonoPlaca);
+  va("pantalla"); va("pulso"); va("bateria" + bateria); va("tornillo"); va("iman"); return l;
 }
 
 // ---- Dibujo ----

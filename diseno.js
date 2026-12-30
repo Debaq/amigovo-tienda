@@ -33,17 +33,18 @@ export const PERSONAJES = {
   Brote: personaje("brote","feliz",{arriba_centro:"brote",...par("lado","brote"),...par("abajo","yema")},"Menta","Crema","Verde hoja","#C9F77A"),
   Chispa: personaje("chispa","travieso",{...par("arriba","chispa"),...par("lado","chispa"),...par("abajo","chispa"),espalda:"chispa"},"Lila","Durazno","Coral","#FFC65A"),
   Tuerca: personaje("tuerca","robot",{arriba_centro:"tuerca",...par("lado","tuerca"),...par("abajo","tuerca")},"Celeste","Gris","Rojo","#8BE9FF"),
-  Pingo: (() => { const p = personaje("pinguino","tierno",{arriba_centro:"pinguino",...par("lado","pinguino"),...par("abajo","pinguino"),espalda:"pinguino"},"Grafito","Blanco","Grafito","#8BE9FF"); for (const l of ["abajo_derecha","abajo_izquierda","pico"]) p.col[l] = color("Naranjo"); return p; })(),
+  Pingu: (() => { const p = personaje("pinguino","tierno",{arriba_centro:"pinguino",...par("lado","pinguino"),...par("abajo","pinguino"),espalda:"pinguino"},"Grafito","Blanco","Grafito","#8BE9FF"); for (const l of ["abajo_derecha","abajo_izquierda","pico"]) p.col[l] = color("Naranjo"); return p; })(),
 };
 export const nuevo = (p = "Yema") => ({ v: 5, nombre: "", elec: { placa: "s3", mod: [...SENTIDOS] }, mano: "d", gen: { energia: 60, timidez: 30, travesura: 40 }, ...copia(PERSONAJES[p]) });
 
 export const colorDe = (d, k) => d.col[k] || (k === "botones" ? colorDe(d, "marco") : k === "panel" ? colorDe(d, "cuerpo") : ENCAJES[k] || k === "pico" ? color("Naranjo") : { cuerpo: color("Yema"), cascaron: color("Crema"), marco: color("Grafito"), cara: "#7CF0E0" }[k]);
 
-// Las manos y patas van de a dos; el soporte reemplaza a las patas.
+// Las patas van de a dos e iguales. Las manos también van de a dos, pero cada una puede ser distinta. El soporte reemplaza a las patas.
 export function emparejar(p, tocado) {
   for (const a of ["lado", "abajo"]) {
     const d = a + "_derecha", i = a + "_izquierda";
-    if (tocado === d || tocado === i) { const otro = tocado === d ? i : d; if (p[tocado]) p[otro] = p[tocado]; else delete p[otro]; }
+    if (tocado === d || tocado === i) { const otro = tocado === d ? i : d; if (!p[tocado]) delete p[otro]; else if (a === "abajo" || !p[otro]) p[otro] = p[tocado]; }
+    else if (a === "lado" && (p[d] || p[i])) { p[d] ||= p[i]; p[i] ||= p[d]; }
     else if (p[d]) p[i] = p[d]; else delete p[i];
   }
   if (p.abajo_centro && p.abajo_derecha) {
@@ -75,7 +76,7 @@ export function azar(d) {
     if (!p.arriba_derecha || Math.random() < .4) p.arriba_centro = uno(t);
   } while (choque(p) && n++ < 40);
   if (choque(p)) delete p.arriba_centro;
-  Object.assign(p, par("lado", uno(t)), Math.random() < .2 ? { abajo_centro: uno(["soporte", "nido"]) } : par("abajo", uno(t)));
+  Object.assign(p, par("lado", uno(t)), Math.random() < .3 ? { lado_izquierda: uno(t) } : {}, Math.random() < .2 ? { abajo_centro: uno(["soporte", "nido"]) } : par("abajo", uno(t)));
   if (Math.random() < .6) p.espalda = uno(t);
   const col = { cuerpo, cascaron: color(uno(["Crema", "Durazno", "Gris", "Blanco"])), marco: color("Grafito"), cara: uno(OJOS)[1] };
   for (const l in ENCAJES) col[l] = pieza;
