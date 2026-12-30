@@ -7,9 +7,9 @@ export const CARAS = { tierno:"Tierno", feliz:"Feliz", travieso:"Travieso", robo
 export const CASCARONES = { yema:"Roto", brote:"Ondas", chispa:"Escamas", tuerca:"Metal" };
 export const CATALOGO = {
   cabeza: { yema:"Copete", brote:"Hojas", chispa:"Cuerno", tuerca:"Antena" },
-  mano: { yema:"Manito", brote:"Hoja", chispa:"Ala", tuerca:"Pinza" },
-  pie: { yema:"Patita", brote:"Raíz", chispa:"Garra", tuerca:"Bota" },
-  espalda: { yema:"Colita", brote:"Brote", chispa:"Cola", tuerca:"Llave" },
+  mano: { yema:"Mano", brote:"Hoja", chispa:"Ala", tuerca:"Pinza" },
+  pie: { yema:"Pata", brote:"Raíz", chispa:"Garra", tuerca:"Bota" },
+  espalda: { yema:"Rabo", brote:"Brote", chispa:"Cola", tuerca:"Llave" },
   base: { soporte:"Soporte", nido:"Nido" },
 };
 // Pares de piezas que se tocan: [encaje, pieza, encaje, pieza]
@@ -38,7 +38,7 @@ export const nuevo = (p = "Yema") => ({ v: 5, nombre: "", elec: { placa: "s3", m
 
 export const colorDe = (d, k) => d.col[k] || (k === "botones" ? colorDe(d, "marco") : k === "panel" ? colorDe(d, "cuerpo") : ENCAJES[k] ? color("Naranjo") : { cuerpo: color("Yema"), cascaron: color("Crema"), marco: color("Grafito"), cara: "#7CF0E0" }[k]);
 
-// Las manitos y patitas van de a dos; el soporte reemplaza a las patitas.
+// Las manos y patas van de a dos; el soporte reemplaza a las patas.
 export function emparejar(p, tocado) {
   for (const a of ["lado", "abajo"]) {
     const d = a + "_derecha", i = a + "_izquierda";

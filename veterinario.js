@@ -13,9 +13,9 @@ const UTILES = {
   corazon: { n: "Estetoscopio", rotulo: "Corazón", svg: svg('<path d="M14 6v14a11 11 0 0 0 22 0V6M25 31v9a11 11 0 0 0 22 0v-5"/><circle cx="47" cy="28" r="8" fill="#F2645A"/><path d="M10 6h8M32 6h8"/>') },
   fiebre: { n: "Termómetro", rotulo: "Temperatura", svg: svg('<path d="M39 8a7 7 0 0 1 14 0v26a13 13 0 1 1-14 0Z" transform="rotate(38 32 32) translate(-14 2)" fill="#fff"/><path d="M46 14v26" transform="rotate(38 32 32) translate(-14 2)" stroke="#E4572E" stroke-width="5"/><circle cx="46" cy="44" r="5" transform="rotate(38 32 32) translate(-14 2)" fill="#E4572E" stroke="none"/>') },
   ojos: { n: "Linterna", rotulo: "Ojos", svg: svg('<path d="m8 24 16-16 8 14 20 20a7 7 0 0 1-10 10L22 32Z" fill="#7DB3E8"/><path d="m8 24 16-16" stroke="#FFC247" stroke-width="7"/><path d="m36 34 4 4"/>') },
-  guatita: { n: "Tu mano", rotulo: "Guatita", svg: svg('<path d="M20 34V15a4 4 0 0 1 8 0v13-18a4 4 0 0 1 8 0v18-15a4 4 0 0 1 8 0v17-10a4 4 0 0 1 8 0v18c0 12-7 18-17 18-9 0-13-4-17-11l-7-11c-3-5 3-9 7-5Z" fill="#F7C9A8"/>') },
+  guatita: { n: "Tu mano", rotulo: "Panza", svg: svg('<path d="M20 34V15a4 4 0 0 1 8 0v13-18a4 4 0 0 1 8 0v18-15a4 4 0 0 1 8 0v17-10a4 4 0 0 1 8 0v18c0 12-7 18-17 18-9 0-13-4-17-11l-7-11c-3-5 3-9 7-5Z" fill="#F7C9A8"/>') },
 };
-const NORMAL = { corazon: "72, tranquilo", fiebre: "36,5 °C, normal", ojos: "Brillantes, siguen la luz", guatita: "Blandita" };
+const NORMAL = { corazon: "72, tranquilo", fiebre: "36,5 °C, normal", ojos: "Brillantes, siguen la luz", guatita: "Blanda" };
 const MALES = {
   resfrio: { n: "Resfrío", llega: x => `${x} no para de estornudar`, cara: "enfermo", tic: "achis", pistas: { fiebre: "38,9 °C, tiene fiebre", ojos: "Llorosos" }, remedio: "jarabe", ppm: 88 },
   empacho: { n: "Empacho", llega: x => `${x} tiene hipo`, cara: "sorpresa", tic: "hipo", pistas: { guatita: "Dura, y suena mucho", corazon: "80, normal" }, remedio: "agua", ppm: 80 },
@@ -25,13 +25,13 @@ const MALES = {
 };
 const REMEDIOS = {
   jarabe: { n: "Jarabe", hace: "Se lo tomó todo y puso cara de asco.", svg: svg('<path d="M24 8h16v10H24z" fill="#F7F8FA"/><path d="M22 18h20l6 10v26a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V28Z" fill="#F2645A"/><path d="M16 36h32v12H16z" fill="#fff"/>') },
-  agua: { n: "Agüita de hierbas", hace: "Se la tomó calentita y se le soltó la guatita.", svg: svg('<path d="M10 26h36v16a14 14 0 0 1-14 14h-8a14 14 0 0 1-14-14Z" fill="#8FD6A6"/><path d="M46 30h4a7 7 0 0 1 0 14h-4M20 8c-4 5 4 6 0 11M32 8c-4 5 4 6 0 11"/>') },
+  agua: { n: "Agua de hierbas", hace: "Se la tomó caliente y se le soltó la panza.", svg: svg('<path d="M10 26h36v16a14 14 0 0 1-14 14h-8a14 14 0 0 1-14-14Z" fill="#8FD6A6"/><path d="M46 30h4a7 7 0 0 1 0 14h-4M20 8c-4 5 4 6 0 11M32 8c-4 5 4 6 0 11"/>') },
   siesta: { n: "Una siesta", hace: "Durmió como un tronco y despertó otro.", svg: svg('<path d="M46 38A21 21 0 1 1 28 10a17 17 0 0 0 18 28Z" fill="#FFC247"/><path d="M42 10h12L42 22h12"/>') },
   mimos: { n: "Muchos mimos", hace: "Ronroneó tanto que tembló la camilla.", svg: svg('<path d="M32 54C16 42 8 34 8 23a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 11-8 19-24 31Z" fill="#FF6F91"/>') },
   manito: { n: "Darle la mano", hace: "Te apretó fuerte y dejó de tiritar.", svg: svg('<path d="m6 26 12-12 14 6 14-6 12 12-10 12-16 14L14 38Z" fill="#F7C9A8"/><path d="M32 20 22 30c3 5 8 3 11-1l13 12"/>') },
 };
 const JERINGA = svg('<path d="m12 40 24-24 12 12-24 24H12Z" fill="#8BE9FF"/><path d="M6 58l8-8M32 12l20 20M42 22l10-10M46 6l12 12"/>');
-const NOMBRES = ["Pancho", "Mota", "Canela", "Rulo", "Pepa", "Tito", "Lenteja", "Merengue", "Chispita", "Bruno", "Aceituna", "Pelusa", "Cuesco", "Lola", "Poroto"];
+const NOMBRES = ["Pancho", "Mota", "Canela", "Rulo", "Pepa", "Tito", "Lenteja", "Merengue", "Chispa", "Bruno", "Aceituna", "Pelusa", "Cuesco", "Lola", "Poroto"];
 
 let v3 = null, d, nombre, mal, visto, util = null, usando = false, fase = "", vez = 0, bicho = null, real = null, parche = null, propio = true, fallo = 0;
 const di = (h, p = "") => { $("#dice h2").textContent = h; $("#dice p").textContent = p; };
@@ -61,7 +61,7 @@ function tomar(k) {
   if (util === k) return usar(...centro()); // segunda vez, o Enter: lo usa directamente
   util = k; document.querySelectorAll("[data-util]").forEach(b => b.setAttribute("aria-pressed", b.dataset.util === k)); voz("tic");
   const m = $("#enmano"); m.innerHTML = UTILES[k].svg; m.className = k === "ojos" ? "luz" : ""; m.hidden = false; $("#consulta").classList.add("teniendo");
-  $("#dice p").textContent = { corazon: "Pónselo en el pecho.", fiebre: "Pónselo en la boca.", ojos: "Alúmbrale los ojos.", guatita: "Tócale la guatita." }[k];
+  $("#dice p").textContent = { corazon: "Pónselo en el pecho.", fiebre: "Pónselo en la boca.", ojos: "Alúmbrale los ojos.", guatita: "Tócale la panza." }[k];
 }
 function soltar() { util = null; $("#enmano").hidden = true; $("#consulta").classList.remove("teniendo"); document.querySelectorAll("[data-util]").forEach(b => b.setAttribute("aria-pressed", false)); }
 const lleva = (x, y) => { $("#enmano").style.left = x + "px"; $("#enmano").style.top = y + "px"; };
@@ -96,7 +96,7 @@ function opinar(k, b) {
 }
 async function dar(k, b) {
   if (usando) return;
-  if (k !== mal.remedio) { fallo++; voz("no"); b.classList.add("no"); $("#dice p").textContent = { jarabe: "No tiene fiebre: guárdalo para un resfrío.", agua: "Su guatita está bien.", siesta: "No tiene sueño.", mimos: "Le gustan, pero no lo van a mejorar.", manito: "No está asustado." }[k]; return; }
+  if (k !== mal.remedio) { fallo++; voz("no"); b.classList.add("no"); $("#dice p").textContent = { jarabe: "No tiene fiebre: guárdalo para un resfrío.", agua: "Su panza está bien.", siesta: "No tiene sueño.", mimos: "Le gustan, pero no lo van a mejorar.", manito: "No está asustado." }[k]; return; }
   usando = true; const esta = vez; $("#bandeja").innerHTML = ""; di(REMEDIOS[k].n, "");
   if (k === "siesta") { v3?.sentir("calma", 2600, false); voz("bostezo"); await espera(2600); }
   else { v3?.sentir(k === "jarabe" ? "mareo" : "amor", 2200); voz(k === "agua" ? "guatita" : "amor"); if (k !== "jarabe") corazones(...centro(), 8); await espera(2300); }

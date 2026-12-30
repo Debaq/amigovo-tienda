@@ -46,7 +46,7 @@ function pieza(p) {
     g.add(en(caja(w, h, 1.4, c), 0, 0, .7), en(caja(w, .6, z, c), 0, h / 2 - .3, z / 2), en(caja(w, .6, z, c), 0, .3 - h / 2, z / 2), en(caja(.7, h, z, c), w / 2 - .35, 0, z / 2), en(caja(.7, h, z, c), .35 - w / 2, 0, z / 2));
     for (let i = 0; i < p.p; i++) g.add(en(caja(.5, .5, z - 1.6, ORO, .35, .6), (i - (p.p - 1) / 2) * 2, 0, z / 2));
   } else if (p.f === "hilos") { // donde va soldado un cable
-    const L = w > h; for (let i = 0; i < p.p; i++) { const t = (i - (p.p - 1) / 2) * (Math.max(w, h) > 14 && p.p === 6 ? 2.54 : 2); g.add(en(cilindro(.62, 0, .7, PLATA, .3, .5), L ? t : 0, L ? 0 : t, 0)); }
+    const L = w > h; for (let i = 0; i < p.p; i++) { const t = (i - (p.p - 1) / 2) * (Math.max(w, h) > 14 && p.p === 6 ? 2.54 : 2); g.add(en(cilindro(.62, 0, .2, PLATA, .3, .5), L ? t : 0, L ? 0 : t, 0)); }
   } else if (p.f === "boca") { // sensor de tres patas, de pie
     for (const i of [-1, 0, 1]) g.add(en(caja(.45, .4, 6.4, PLATA, .3, .5), i * 1.27, 0, 3.2)); g.add(en(caja(4.1, 1.55, 3.2, c), 0, 0, 7.8));
   } else if (p.f === "cerebro") {

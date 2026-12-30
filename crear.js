@@ -39,7 +39,7 @@ const enPar = l => /izquierda|derecha/.test(l) && d.piezas[PAR(l)] && d.piezas[P
 const parteDe = l => ENCAJES[l] && enPar(l) ? PAR(l) : l;
 const partes = () => { const r = { cuerpo: "Cuerpo", cascaron: "Cascarón", marco: "Marco", botones: "Botones", panel: "Panel de botones", cara: "Ojos" }; for (const l in ENCAJES) if (d.piezas[l] && parteDe(l) === l) r[l] = nombrePieza(l, d.piezas[l]) + (enPar(l) ? " × 2" : "") + (/arriba/.test(l) && !enPar(l) ? ", " + ENCAJES[l].toLowerCase() : ""); return r; };
 const tablaCuenta = o => { const c = cuenta(o); return `<table class="cuenta">${c.lineas.map(l => `<tr><td>${l.nombre}</td><td>${pesos(l.precio)}</td></tr>`).join("")}${o.cantidad > 1 ? `<tr><td>${o.cantidad} unidades a ${pesos(c.unidad)}</td><td>${pesos(c.unidad * o.cantidad)}</td></tr>` : ""}<tr><td>${ENTREGAS[o.entrega].nombre}</td><td>${ENTREGAS[o.entrega].nota}</td></tr><tr><td>Total</td><td>${pesos(c.total)}</td></tr></table>`; };
-const NOTA = { cabeza: "Las cuatro entran en cualquiera de los tres encajes de arriba.", mano: "Las dos manitos van juntas.", pie: "Las patitas van de a dos.", base: "El soporte y el nido reemplazan a las patitas.", espalda: "Entra a presión en la tapa trasera." };
+const NOTA = { cabeza: "Las cuatro entran en cualquiera de los tres encajes de arriba.", mano: "Las dos manos van juntas.", pie: "Las patas van de a dos.", base: "El soporte y el nido reemplazan a las patas.", espalda: "Entra a presión en la tapa trasera." };
 
 const VISTA = {
   personaje: () => `<h2>¿Se parece al que imaginabas?</h2><p>Parte desde cualquiera. Después le cambias todo.</p><div class="rej d">${Object.keys(PERSONAJES).map(n => op("per", n, "per-" + n.toLowerCase(), n, quien() === n, "per")).join("")}</div>`,
@@ -47,7 +47,7 @@ const VISTA = {
   piezas() {
     const t = tipo(encaje), x = d.piezas[encaje], ch = choque(d.piezas);
     return `<h2>¿Qué lo hace único?</h2><p>También puedes tocar el lugar en el muñeco.</p><div class="mapa">${Object.entries(ENCAJES).map(([l, n]) => `<button data-enc="${l}" class="${d.piezas[l] ? "lleno" : ""}" aria-pressed="${l === encaje}">${n}</button>`).join("")}</div>${ch || saque ? `<p class="ojo ${ch ? "" : "suave"}" role="alert">${ch || saque}</p>` : ""}
-<h2>${ENCAJES[encaje]}</h2><p>${NOTA[t]}</p><div class="rej">${op("pieza", "", "", { mano: "Sin manitos", pie: "Sin patitas" }[t] || "Nada", !x)}${Object.entries(CATALOGO[t]).map(([k, n]) => op("pieza", k, `op/${t}-${k}`, n, x === k)).join("")}</div>`;
+<h2>${ENCAJES[encaje]}</h2><p>${NOTA[t]}</p><div class="rej">${op("pieza", "", "", { mano: "Sin manos", pie: "Sin patas" }[t] || "Nada", !x)}${Object.entries(CATALOGO[t]).map(([k, n]) => op("pieza", k, `op/${t}-${k}`, n, x === k)).join("")}</div>`;
   },
   color() {
     const ps = partes(); if (!ps[parte]) parte = "cuerpo"; const c = colorDe(d, parte).toUpperCase(), lista = parte === "cara" ? OJOS : COLORES;

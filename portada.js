@@ -39,7 +39,7 @@ $("#separar").oninput = e => desarmado?.abrir(e.target.value / 100);
 
 // Las placas de cerca
 let visor = null, cual = "principal", turno = -1;
-const RESUMEN = { principal: ["La placa principal", "Aquí está su cerebro, y aquí se enchufa todo lo demás."], siesta: ["La placa de la siesta", "Tiene el USB-C con el que recupera energía."], manitos: ["La placa de las manitos", "Sus tres botones y el contacto de las caricias."], cabecita: ["La placa de la cabecita", "Nota la luz y las caricias. Aquí va su oído, si se lo agregas."] };
+const RESUMEN = { principal: ["La placa principal", "Aquí está su cerebro, y aquí se enchufa todo lo demás."], siesta: ["La placa de la siesta", "Tiene el USB-C con el que recupera energía."], manos: ["La placa de las manos", "Sus tres botones y el contacto de las caricias."], cabeza: ["La placa de la cabeza", "Nota la luz y las caricias. Aquí va su oído, si se lo agregas."] };
 const chip = p => { const t = p ? [p.n, p.q] : RESUMEN[cual]; $("#chip").innerHTML = `<b>${t[0]}</b><p>${t[1]}</p>`; };
 const pintarTonos = s => { $("#tono").innerHTML = Object.entries(PLACAS).map(([k, c]) => `<button data-tono="${k}" aria-pressed="${k === colorPlaca}"><i style="--c:var(--p-${k})"></i>${c.nombre}${s?.placa?.[k] === 0 ? "<small>Agotada</small>" : ""}</button>`).join(""); };
 chip(); pintarTonos(); leerStock().then(pintarTonos);
