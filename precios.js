@@ -15,8 +15,8 @@ export const FORMATOS = {
 
 // La batería que trae y lo que cuesta llevar otra de recambio.
 export const BATERIAS = {
-  1000: { nombre: "1000 mAh", precio: 0, recambio: 7990, detalle: "La de siempre." },
-  2000: { nombre: "2000 mAh", precio: 4990, recambio: 11990, detalle: "El doble de energía entre siestas." },
+  1000: { nombre: "1000 mAh", precio: 0, recambio: 8990, detalle: "La de siempre." },
+  2000: { nombre: "2000 mAh", precio: 5990, recambio: 13990, detalle: "El doble de energía entre siestas." },
 };
 
 // El color de la placa, su parte de adentro.

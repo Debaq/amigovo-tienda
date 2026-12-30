@@ -128,6 +128,7 @@ $("#panel").addEventListener("input", e => {
 });
 
 // ---- La orden ----
+const manualDe = o => `armar.html?placa=${o.compra.placa || "morada"}${o.compra.extras.sentido ? "&sentido=1" : ""}#${o.codigo}`;
 const enlaceDe = c => location.origin + location.pathname + "#" + c;
 const ajustar = () => { compra.cantidad = Math.max(1, Math.min(compra.cantidad, alcanza(compra))); };
 async function generar() {
@@ -152,7 +153,7 @@ function ficha(x) {
 const extrasDe = o => [...(o.compra.bateria ? [["Batería", BATERIAS[o.compra.bateria].nombre + (o.compra.extras.recambio ? " y otra igual de recambio" : "")]] : []), ...(o.compra.placa ? [["Placa", PLACAS[o.compra.placa].nombre]] : []), ...(o.compra.extras.repuesto ? [["Segundo cascarón", CASCARONES[o.compra.repuesto]]] : [])];
 const datosDe = o => [["Nombre", o.contacto.nombre], ["Contacto", o.contacto.contacto], ["Entrega", ENTREGAS[o.compra.entrega].nombre + (o.contacto.comuna ? `: ${o.contacto.comuna}` : "")], ...(o.contacto.nota ? [["Nota", o.contacto.nota]] : [])];
 function texto(o) {
-  return [`ORDEN ${o.numero}`, `Amigovo: ${o.quien}`, "", ...o.lineas.map(l => `${l.nombre}: ${pesos(l.precio)}`), ...(o.compra.cantidad > 1 ? [`Cantidad: ${o.compra.cantidad}`] : []), `TOTAL: ${pesos(o.total)}`, "", ...datosDe(o).map(([a, b]) => `${a}: ${b}`), "", ...[...ficha(decodificar(o.codigo)), ...extrasDe(o)].map(([a, b]) => `${a}: ${b}`), "", `Verlo en 3D: ${enlaceDe(o.codigo)}`, "(Orden de prueba, sin cobro)"].join("\n");
+  return [`ORDEN ${o.numero}`, `Amigovo: ${o.quien}`, "", ...o.lineas.map(l => `${l.nombre}: ${pesos(l.precio)}`), ...(o.compra.cantidad > 1 ? [`Cantidad: ${o.compra.cantidad}`] : []), `TOTAL: ${pesos(o.total)}`, "", ...datosDe(o).map(([a, b]) => `${a}: ${b}`), "", ...[...ficha(decodificar(o.codigo)), ...extrasDe(o)].map(([a, b]) => `${a}: ${b}`), "", `Verlo en 3D: ${enlaceDe(o.codigo)}`, `Cómo se arma: ${new URL(manualDe(o), location.href)}`, "(Orden de prueba, sin cobro)"].join("\n");
 }
 function mostrar(o, recien) {
   const x = decodificar(o.codigo), s = $("#orden"), dl = f => `<dl>${f.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>`, t = texto(o);
@@ -162,7 +163,7 @@ function mostrar(o, recien) {
   s.innerHTML = `<div class="caja"><article class="boleta"><div class="top"><div><p class="num">${esc(o.quien)}</p><p>${o.contacto.nombre ? `Imaginado por ${esc(o.contacto.nombre)} el ` : ""}${new Date(o.fecha).toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" })}</p><p class="cod">Orden de prueba <b>${o.numero}</b></p></div><img src="${foto}" alt="${esc(o.quien)}"></div>
 ${tablaCuenta(o.compra)}<h2>Entrega</h2>${dl(datosDe(o))}<h2>${esc(o.quien)}</h2>${dl([...ficha(x), ...extrasDe(o)])}</article>
 <div class="acc"><h1 tabindex="-1">${recien ? `${esc(o.quien)} te está esperando` : "Tu orden"}</h1><p>Envíanos la orden para empezar a hacerlo: todavía no sale de este navegador. No se cobra nada.</p>
-<a class="boton f" href="${esc(wa)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="boton b" href="${esc(ma)}">Enviar por correo</a><button class="boton b" data-a="copiar">Copiar la orden</button><button class="boton b" data-a="imprimir">Imprimir o guardar PDF</button><button class="boton b" data-a="ficha">Descargar ficha de taller</button><p role="status"></p><button class="enlace" data-a="cerrar">Volver al creador</button></div></div>`;
+<a class="boton f" href="${esc(wa)}" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="boton b" href="${esc(ma)}">Enviar por correo</a><a class="boton b" href="${esc(manualDe(o))}">Ver cómo se arma</a><button class="boton b" data-a="copiar">Copiar la orden</button><button class="boton b" data-a="imprimir">Imprimir o guardar PDF</button><button class="boton b" data-a="ficha">Descargar ficha de taller</button><p role="status"></p><button class="enlace" data-a="cerrar">Volver al creador</button></div></div>`;
   s.hidden = false; s.scrollTop = 0; document.querySelectorAll(".crear>header,#escena,.lado").forEach(n => n.inert = true); s.querySelector("h1").focus();
   if (recien) confeti(s, [colorDe(x, "cascaron"), colorDe(x, "cuerpo"), colorDe(x, "marco"), colorDe(x, "lado_derecha")]);
   s.onclick = async e => {

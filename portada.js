@@ -1,5 +1,6 @@
 import { FORMATOS, EXTRAS, ENTREGAS, PLACAS, precioExtra, leerStock, pesos, desde } from "./precios.js";
 import { nuevo, decodificar } from "./diseno.js";
+import { PIEZAS } from "./comun.js";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
 $$("[data-desde]").forEach(n => n.textContent = pesos(desde));
@@ -28,7 +29,6 @@ try { const mio = decodificar(JSON.parse(localStorage.getItem("amigovo.diseno"))
 if (!navigator.connection?.saveData) (window.requestIdleCallback || setTimeout)(() => import("./motor.js").then(m => m.montar($(".heroe canvas"), nuevo(quien), { zoom: false, margen: .8, alMarcar(p) { if (p) { motor.sentir("amor", 1800); } } })).then(m => { motor = m; m.poner(nuevo(quien), false); $(".heroe .muneco").classList.add("vivo"); }).catch(e => console.error(e)));
 
 // Desarmado: se gira, se abre a gusto y cada pieza dice qué es. Carga recién al acercarse.
-const PIEZAS = { frente: "El frente del cuerpo", atras: "La tapa trasera", marco: "El marco de la pantalla", cascaron: "Su cascarón, se cambia sin herramientas", eje: "El eje que une las manitos", palanca: "La palanca del eje", panel_derecha: "Los tres botones: sí, tal vez y no", panel_izquierda: "El costado liso, para usarlo con la otra mano", espalda: "Lo que lleva en la espalda", lado_derecha: "Una manito", lado_izquierda: "Una manito", abajo_derecha: "Una patita", abajo_izquierda: "Una patita", arriba_centro: "Su adorno de la cabeza", arriba_derecha: "Un encaje de la cabeza", arriba_izquierda: "Un encaje de la cabeza", abajo_centro: "La tapita de abajo" };
 const caja = $(".desarma .muneco");
 new IntersectionObserver((e, o) => {
   if (!e[0].isIntersecting) return; o.disconnect();

@@ -5,11 +5,16 @@ let datos; const texturas = new Map(), G = 1.6; // grosor de la placa
 export const cargarPlacas = () => datos ||= fetch(new URL("./datos/placas.json", import.meta.url)).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
 export const TONO = { morada: "#3A1B5C", verde: "#1F5A3A", azul: "#2B4FB0", roja: "#C22F2F", negra: "#1B1A1E", blanca: "#EDEAE2" };
 
-function textura(n, c, lado) {
-  const k = `${n}-${c}-${lado}`; if (texturas.has(k)) return texturas.get(k);
+function textura(n, c, lado, hd) {
+  const k = `${n}-${c}-${lado}`; if (hd) return texturaHD(k, textura(n, c, lado)); if (texturas.has(k)) return texturas.get(k);
   const i = new Image(), t = new T.CanvasTexture(i); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.version = 0; // se sube cuando llega la imagen
  
-  i.onload = () => { t.needsUpdate = true; }; i.src = new URL(`./img/placas/${k}.webp`, import.meta.url); texturas.set(k, t); return t;
+  i.onload = () => { if (t.image === i) t.needsUpdate = true; }; i.src = new URL(`./img/placas/${k}.webp`, import.meta.url); texturas.set(k, t); return t;
+}
+const finas = new Set();
+function texturaHD(k, t) { // primero se ve la liviana y la fina la reemplaza al llegar
+  if (finas.has(k)) return t; finas.add(k); const i = new Image();
+  i.onload = () => { t.dispose(); t.image = i; t.needsUpdate = true; }; i.onerror = () => finas.delete(k); i.src = new URL(`./img/placas/${k}-hd.webp`, import.meta.url); return t;
 }
 const mat = (c, r = .5, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 // Prisma de base convexa entre z0 y z1. Con `solo` hace una sola tapa, con su dibujo.
@@ -59,11 +64,11 @@ function pieza(p) {
 }
 
 // Placa completa: x a la derecha, y hacia arriba, la cara de adelante mira a +z y el centro queda en 0.
-export function hacerPlaca(D, nombre, color = "morada", titulo = "") {
+export function hacerPlaca(D, nombre, color = "morada", titulo = "", hd = false) {
   const b = D[nombre], g = new T.Group(), que = titulo ? [titulo, "Tócale una pieza para saber qué es."] : null;
   const canto = new T.Mesh(prisma(b.borde, -G / 2, G / 2, "lados"), mat(TONO[color]));
-  const f = new T.Mesh(prisma(b.borde, -G / 2, G / 2, "frente"), new T.MeshStandardMaterial({ map: textura(nombre, color, "f"), roughness: .45 }));
-  const a = new T.Mesh(prisma(b.borde, -G / 2, G / 2, "atras"), new T.MeshStandardMaterial({ map: textura(nombre, color, "a"), roughness: .45 }));
+  const f = new T.Mesh(prisma(b.borde, -G / 2, G / 2, "frente"), new T.MeshStandardMaterial({ map: textura(nombre, color, "f", hd), roughness: .45 }));
+  const a = new T.Mesh(prisma(b.borde, -G / 2, G / 2, "atras"), new T.MeshStandardMaterial({ map: textura(nombre, color, "a", hd), roughness: .45 }));
   for (const m of [canto, f, a]) { m.castShadow = m.receiveShadow = true; m.userData = { k: 1, pieza: que }; g.add(m); }
   for (const p of b.piezas) {
     const m = pieza(p.a ? { ...p, dx: -p.dx } : p), c = new T.Group(); c.add(m); c.position.set(p.x, p.y, p.a ? -G / 2 : G / 2); if (p.a) c.rotation.y = Math.PI; g.add(c);
