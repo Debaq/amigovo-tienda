@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s);
 const PASOS = [["personaje", "Personaje"], ["caracter", "Carácter"], ["cascaron", "Cascarón"], ["piezas", "Piezas"], ["color", "Color"], ["formato", "Formato"], ["orden", "Orden"]];
 
 const q = new URLSearchParams(location.search);
-const deEnlace = decodificar(location.hash.slice(1)), deAntes = lee("amigovo.diseno", ""), alAzar = Object.keys(PERSONAJES)[Math.floor(Math.random() * 4)];
+const deEnlace = decodificar(location.hash.slice(1)), deAntes = lee("amigovo.diseno", ""), alAzar = Object.keys(PERSONAJES)[Math.floor(Math.random() * Object.keys(PERSONAJES).length)];
 let naciendo = !deEnlace && (!!PERSONAJES[q.get("de")] || !decodificar(deAntes)); // quien vuelve a su diseño ya lo vio nacer
 let d = deEnlace || (PERSONAJES[q.get("de")] && nuevo(q.get("de"))) || decodificar(deAntes) || nuevo(alAzar);
 const previo = lee("amigovo.compra", {});
@@ -37,9 +37,9 @@ const campo = (k, n, extra, tag = "input") => `<label class="campo"><b>${n}</b><
 const PAR = l => l.replace("izquierda", "derecha");
 const enPar = l => /izquierda|derecha/.test(l) && d.piezas[PAR(l)] && d.piezas[PAR(l)] === d.piezas[l.replace("derecha", "izquierda")];
 const parteDe = l => ENCAJES[l] && enPar(l) ? PAR(l) : l;
-const partes = () => { const r = { cuerpo: "Cuerpo", cascaron: "Cascarón", marco: "Marco", botones: "Botones", panel: "Panel de botones", cara: "Ojos" }; for (const l in ENCAJES) if (d.piezas[l] && parteDe(l) === l) r[l] = nombrePieza(l, d.piezas[l]) + (enPar(l) ? " × 2" : "") + (/arriba/.test(l) && !enPar(l) ? ", " + ENCAJES[l].toLowerCase() : ""); return r; };
+const partes = () => { const r = { cuerpo: "Cuerpo", cascaron: "Cascarón", marco: "Marco", botones: "Botones", panel: "Panel de botones", cara: "Ojos" }; if (d.cascaron === "pinguino") r.pico = "Pico"; for (const l in ENCAJES) if (d.piezas[l] && parteDe(l) === l) r[l] = nombrePieza(l, d.piezas[l]) + (enPar(l) ? " × 2" : "") + (/arriba/.test(l) && !enPar(l) ? ", " + ENCAJES[l].toLowerCase() : ""); return r; };
 const tablaCuenta = o => { const c = cuenta(o); return `<table class="cuenta">${c.lineas.map(l => `<tr><td>${l.nombre}</td><td>${pesos(l.precio)}</td></tr>`).join("")}${o.cantidad > 1 ? `<tr><td>${o.cantidad} unidades a ${pesos(c.unidad)}</td><td>${pesos(c.unidad * o.cantidad)}</td></tr>` : ""}<tr><td>${ENTREGAS[o.entrega].nombre}</td><td>${ENTREGAS[o.entrega].nota}</td></tr><tr><td>Total</td><td>${pesos(c.total)}</td></tr></table>`; };
-const NOTA = { cabeza: "Las cuatro entran en cualquiera de los tres encajes de arriba.", mano: "Las dos manos van juntas.", pie: "Las patas van de a dos.", base: "El soporte y el nido reemplazan a las patas.", espalda: "Entra a presión en la tapa trasera." };
+const NOTA = { cabeza: "Todas entran en cualquiera de los tres encajes de arriba.", mano: "Las dos manos van juntas.", pie: "Las patas van de a dos.", base: "El soporte y el nido reemplazan a las patas.", espalda: "Entra a presión en la tapa trasera." };
 
 const VISTA = {
   personaje: () => `<h2>¿Se parece al que imaginabas?</h2><p>Parte desde cualquiera. Después le cambias todo.</p><div class="rej d">${Object.keys(PERSONAJES).map(n => op("per", n, "per-" + n.toLowerCase(), n, quien() === n, "per")).join("")}</div>`,
@@ -146,7 +146,7 @@ async function generar() {
   guarda("amigovo.ordenes", [o, ...lee("amigovo.ordenes", [])].slice(0, 20)); pintar(); mostrar(o, true); voz("orden");
 }
 function ficha(x) {
-  const r = [["Cascarón", `${CASCARONES[x.cascaron]}, ${nombreColor(colorDe(x, "cascaron"))}`], ["Cuerpo", nombreColor(colorDe(x, "cuerpo"))], ["Marco y botones", `${nombreColor(colorDe(x, "marco"))} / ${nombreColor(colorDe(x, "botones"))}`], ["Panel", nombreColor(colorDe(x, "panel"))]];
+  const r = [["Cascarón", `${CASCARONES[x.cascaron]}, ${nombreColor(colorDe(x, "cascaron"))}`], ["Cuerpo", nombreColor(colorDe(x, "cuerpo"))], ["Marco y botones", `${nombreColor(colorDe(x, "marco"))} / ${nombreColor(colorDe(x, "botones"))}`], ["Panel", nombreColor(colorDe(x, "panel"))], ...(x.cascaron === "pinguino" ? [["Pico", nombreColor(colorDe(x, "pico"))]] : [])];
   for (const l in ENCAJES) if (x.piezas[l]) r.push([ENCAJES[l], `${nombrePieza(l, x.piezas[l])}, ${nombreColor(colorDe(x, l))}`]);
   r.push(["Ojos", `${CARAS[x.cara]}, ${nombreColor(colorDe(x, "cara"))}`], ["Carácter", `Energía ${x.gen.energia}, timidez ${x.gen.timidez}, travesura ${x.gen.travesura}`], ["Botones", x.mano === "d" ? "Mano derecha" : "Mano izquierda"]); return r;
 }
@@ -158,7 +158,7 @@ function texto(o) {
 function mostrar(o, recien) {
   const x = decodificar(o.codigo), s = $("#orden"), dl = f => `<dl>${f.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl>`, t = texto(o);
   let foto = "img/per-yema.webp"; if (esc3d) { esc3d.poner(x, false); foto = esc3d.retrato(450, 504); esc3d.poner(d, false); }
-  s.style.background = colorDe(x, "cuerpo");
+  const tono = colorDe(x, "cuerpo"), [R, G, B] = [1, 3, 5].map(i => parseInt(tono.slice(i, i + 2), 16)); s.style.background = R * .3 + G * .59 + B * .11 < 140 ? `color-mix(in srgb, ${tono} 28%, #FBF6EE)` : tono; // que el texto se lea también con cuerpos oscuros
   const wa = `https://wa.me/${DESTINO.whatsapp}?text=${encodeURIComponent(t)}`, ma = `mailto:${DESTINO.correo}?subject=${encodeURIComponent("Orden " + o.numero)}&body=${encodeURIComponent(t)}`;
   s.innerHTML = `<div class="caja"><article class="boleta"><div class="top"><div><p class="num">${esc(o.quien)}</p><p>${o.contacto.nombre ? `Imaginado por ${esc(o.contacto.nombre)} el ` : ""}${new Date(o.fecha).toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" })}</p><p class="cod">Orden de prueba <b>${o.numero}</b></p></div><img src="${foto}" alt="${esc(o.quien)}"></div>
 ${tablaCuenta(o.compra)}<h2>Entrega</h2>${dl(datosDe(o))}<h2>${esc(o.quien)}</h2>${dl([...ficha(x), ...extrasDe(o)])}</article>

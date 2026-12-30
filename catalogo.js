@@ -30,8 +30,9 @@ pon("cuerpo", "tapon_espalda_arriba", "Tapón alto de la espalda", "Cuando no ll
 pon("cuerpo", "tapon_espalda_abajo", "Tapón bajo de la espalda", "Cuando no lleva rabo ni cola.", ["tapon_espalda_abajo"], { ...PL, v: ESPALDA });
 pon("cuerpo", "tapon_abajo", "Tapón de la base", "Cuando se para en sus patas.", ["tapon_abajo"], { ...PL, v: [-190, -300, -200] });
 
-const NOMBRES = { mano: { yema: "Manos", brote: "Manos de hoja", chispa: "Alas", tuerca: "Pinzas" }, pie: { yema: "Patas", brote: "Raíces", chispa: "Garras", tuerca: "Botas" } };
-for (const k in CASCARONES) pon("ropa", "cascaron_" + k, "Cascarón de " + { yema: "borde roto", brote: "ondas", chispa: "escamas", tuerca: "metal" }[k], "Medio huevo que lleva puesto.", ["cascaron_" + k], { ...PL, precio: "cascaron" });
+const NOMBRES = { mano: { yema: "Manos", brote: "Manos de hoja", chispa: "Alas", tuerca: "Pinzas", pinguino: "Aletas" }, pie: { yema: "Patas", brote: "Raíces", chispa: "Garras", tuerca: "Botas", pinguino: "Patas palmeadas" } };
+for (const k in CASCARONES) pon("ropa", "cascaron_" + k, "Cascarón de " + { yema: "borde roto", brote: "ondas", chispa: "escamas", tuerca: "metal", pinguino: "pingüino" }[k], k === "pinguino" ? "La panza. El pico se elige aparte." : "Medio huevo que lleva puesto.", ["cascaron_" + k], { ...PL, precio: "cascaron" });
+pon("ropa", "pico", "Pico", "Se desliza en el cascarón de pingüino, bajo la pantalla.", ["pico"], PL);
 for (const k in CATALOGO.cabeza) pon("ropa", "cabeza_" + k, CATALOGO.cabeza[k], "Adorno para la cabeza. Viene uno.", ["cabeza_" + k], { ...PL, precio: "cabeza" });
 for (const k in NOMBRES.mano) pon("ropa", "mano_" + k, NOMBRES.mano[k], "El par.", [`mano_${k}_derecha`, `mano_${k}_izquierda`], { ...PL, precio: "mano" });
 for (const k in NOMBRES.pie) pon("ropa", "pie_" + k, NOMBRES.pie[k], "El par.", [`pie_${k}_derecha`, `pie_${k}_izquierda`], { ...PL, precio: "pie" });
@@ -102,10 +103,10 @@ export function completo(d, tonoPlaca = "morada") {
   const l = [], lado = d.mano === "d" ? "derecha" : "izquierda", c = k => colorDe(d, k), va = (id, col = "", n = 1, la = "") => l.push([id, col, la, n]), x = d.piezas, oido = d.elec.mod.includes("microfono");
   va("frente", c("cuerpo")); va("atras", c("cuerpo")); va("marco", c("marco")); va("soporte"); va("panel_botones", c("panel"), 1, lado); va("botones", c("botones"), 1, lado); va("panel_pulso", c("cuerpo"), 1, lado);
   if (x.lado_derecha) { va("eje", c("lado_derecha")); va("palanca", c("lado_derecha")); } else va("topes", c("cuerpo"));
-  va("cascaron_" + d.cascaron, c("cascaron"));
+  va("cascaron_" + d.cascaron, c("cascaron")); if (d.cascaron === "pinguino") va("pico", c("pico"));
   for (const e in ENCAJES) { const t = tipo(e), p = x[e];
     if (t === "cabeza") va(p ? "cabeza_" + p : "tapon_cabeza", p ? c(e) : c("cuerpo"));
-    else if (t === "espalda") { if (p) va("espalda_" + p, c(e)); if (!/yema|chispa/.test(p)) va("tapon_espalda_abajo", c("cuerpo")); if (!/brote|chispa|tuerca/.test(p)) va("tapon_espalda_arriba", c("cuerpo")); }
+    else if (t === "espalda") { if (p) va("espalda_" + p, c(e)); if (!/yema|chispa|pinguino/.test(p)) va("tapon_espalda_abajo", c("cuerpo")); if (!/brote|chispa|tuerca/.test(p)) va("tapon_espalda_arriba", c("cuerpo")); }
     else if (t === "base") va(p ? "base_" + p : "tapon_abajo", p ? c(e) : c("cascaron"));
     else if (p && /derecha/.test(e)) va(`${t}_${p}`, c(e)); }
   for (const k of ["principal", "siesta", "manos", oido ? "cabeza_oido" : "cabeza_placa"]) va(k, tonoPlaca);

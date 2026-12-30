@@ -225,7 +225,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     pone(grupo("frente", [0,-78,0], { casco: 1 }), "frente", "cuerpo");
     pone(grupo("atras", [0,74,0], { casco: 1 }), "atras", "cuerpo");
     pone(grupo("marco", [0,-98,0], { casco: 1 }), "marco", "marco");
-    pone(grupo("cascaron", [0,0,-34], { casco: 1 }), "cascaron_" + d.cascaron, "cascaron");
+    pone(grupo("cascaron", [0,0,-34], { casco: 1 }), "cascaron_" + d.cascaron, "cascaron"); if (d.cascaron === "pinguino") pone(g.cascaron.n, "pico", "pico");
     for (const l of ["derecha", "izquierda"]) {
       const t = l === lado ? "botones" : "liso", s = l === "derecha" ? 1 : -1;
       const n = grupo("panel_" + l, [s * (manos ? 22 : 34), 0, 0], { casco: t === "liso" ? 1 : .55 });
@@ -243,7 +243,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
       } else if (t === "espalda") {
         const n = grupo(l, [0,98,0], { casco: 1 });
         if (x) pone(n, "espalda_" + x, l);
-        if (!/yema|chispa/.test(x)) pone(n, "tapon_espalda_abajo", "cuerpo");
+        if (!/yema|chispa|pinguino/.test(x)) pone(n, "tapon_espalda_abajo", "cuerpo");
         if (!/brote|chispa|tuerca/.test(x)) pone(n, "tapon_espalda_arriba", "cuerpo");
       } else {
         const sal = t === "mano" ? [l === "lado_derecha" ? 26 : -26, 0, 0] : [0,0,-62];

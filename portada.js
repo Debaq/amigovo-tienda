@@ -8,9 +8,9 @@ $("#lista").innerHTML = Object.entries(FORMATOS).map(([k, f], i) => `<article cl
 $("#extras").textContent = "Puedes agregarle " + new Intl.ListFormat("es", { type: "disjunction" }).format(Object.entries(EXTRAS).map(([k, e]) => `${e.nombre.toLowerCase()} (+${pesos(precioExtra(k, {}))})`)) + ". " + Object.values(ENTREGAS).map(e => e.nombre).join(" o ").replace(/ o E/, " o e") + ".";
 
 // fondo que hace resaltar a cada uno
-const FONDO = { Yema: "#C5B0F4", Brote: "#FFC247", Chispa: "#A3DFB6", Tuerca: "#FFAE97" };
+const FONDO = { Yema: "#C5B0F4", Brote: "#FFC247", Chispa: "#A3DFB6", Tuerca: "#FFAE97", Pingo: "#A9D6F5" };
 let colorPlaca = "morada", quien = "Yema", motor = null, desarmado = null;
-const ALT = { Yema: "amarillo con medio cascarón puesto", Brote: "verde con dos hojas en la cabeza", Chispa: "lila con cuernos, alas y cola", Tuerca: "celeste con antena de robot" };
+const ALT = { Yema: "amarillo con medio cascarón puesto", Brote: "verde con dos hojas en la cabeza", Chispa: "lila con cuernos, alas y cola", Tuerca: "celeste con antena de robot", Pingo: "pingüino, con pico, aletas y panza blanca" };
 function elegir(n) {
   quien = n; document.documentElement.style.setProperty("--tono", FONDO[n]);
   $$("[data-per]").forEach(b => b.setAttribute("aria-pressed", b.dataset.per === n));

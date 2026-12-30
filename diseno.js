@@ -4,16 +4,16 @@ export const COLORES = [["Yema","#FFC247"],["Naranjo","#EE9A2B"],["Coral","#FF7A
 export const OJOS = [["Agua","#7CF0E0"],["Miel","#FFC65A"],["Lima","#C9F77A"],["Cielo","#8BE9FF"],["Rosa","#FFB3D1"],["Blanco","#F7F8FA"]];
 export const ENCAJES = { arriba_izquierda:"Arriba izquierda", arriba_centro:"Arriba centro", arriba_derecha:"Arriba derecha", lado_izquierda:"Lado izquierdo", espalda:"Espalda", lado_derecha:"Lado derecho", abajo_izquierda:"Abajo izquierda", abajo_centro:"Abajo centro", abajo_derecha:"Abajo derecha" };
 export const CARAS = { tierno:"Tierno", feliz:"Feliz", travieso:"Travieso", robot:"Robot", sorpresa:"Sorpresa", calma:"En calma" };
-export const CASCARONES = { yema:"Roto", brote:"Ondas", chispa:"Escamas", tuerca:"Metal" };
+export const CASCARONES = { yema:"Roto", brote:"Ondas", chispa:"Escamas", tuerca:"Metal", pinguino:"Panza" };
 export const CATALOGO = {
-  cabeza: { yema:"Copete", brote:"Hojas", chispa:"Cuerno", tuerca:"Antena" },
-  mano: { yema:"Mano", brote:"Hoja", chispa:"Ala", tuerca:"Pinza" },
-  pie: { yema:"Pata", brote:"Raíz", chispa:"Garra", tuerca:"Bota" },
-  espalda: { yema:"Rabo", brote:"Brote", chispa:"Cola", tuerca:"Llave" },
+  cabeza: { yema:"Copete", brote:"Hojas", chispa:"Cuerno", tuerca:"Antena", pinguino:"Plumas" },
+  mano: { yema:"Mano", brote:"Hoja", chispa:"Ala", tuerca:"Pinza", pinguino:"Aleta" },
+  pie: { yema:"Pata", brote:"Raíz", chispa:"Garra", tuerca:"Bota", pinguino:"Palmeada" },
+  espalda: { yema:"Rabo", brote:"Brote", chispa:"Cola", tuerca:"Llave", pinguino:"Cola corta" },
   base: { soporte:"Soporte", nido:"Nido" },
 };
 // Pares de piezas que se tocan: [encaje, pieza, encaje, pieza]
-const CRUCES = [["arriba_centro","brote","arriba_derecha","brote"],["arriba_centro","brote","arriba_izquierda","brote"],["arriba_centro","brote","arriba_derecha","chispa"],["arriba_centro","brote","arriba_izquierda","chispa"],["arriba_centro","brote","arriba_derecha","tuerca"],["arriba_centro","brote","arriba_izquierda","tuerca"],["arriba_centro","tuerca","arriba_derecha","brote"],["arriba_centro","tuerca","arriba_izquierda","brote"]];
+const CRUCES = [["arriba_centro","pinguino","arriba_derecha","brote"],["arriba_centro","pinguino","arriba_izquierda","brote"],["arriba_centro","brote","arriba_derecha","pinguino"],["arriba_centro","brote","arriba_izquierda","pinguino"],["arriba_centro","brote","arriba_derecha","brote"],["arriba_centro","brote","arriba_izquierda","brote"],["arriba_centro","brote","arriba_derecha","chispa"],["arriba_centro","brote","arriba_izquierda","chispa"],["arriba_centro","brote","arriba_derecha","tuerca"],["arriba_centro","brote","arriba_izquierda","tuerca"],["arriba_centro","tuerca","arriba_derecha","brote"],["arriba_centro","tuerca","arriba_izquierda","brote"]];
 const SENTIDOS = ["botones","mpu","toque","vibrador","buzzer","ldr"];
 
 export const color = n => COLORES.find(c => c[0] === n)[1];
@@ -33,10 +33,11 @@ export const PERSONAJES = {
   Brote: personaje("brote","feliz",{arriba_centro:"brote",...par("lado","brote"),...par("abajo","yema")},"Menta","Crema","Verde hoja","#C9F77A"),
   Chispa: personaje("chispa","travieso",{...par("arriba","chispa"),...par("lado","chispa"),...par("abajo","chispa"),espalda:"chispa"},"Lila","Durazno","Coral","#FFC65A"),
   Tuerca: personaje("tuerca","robot",{arriba_centro:"tuerca",...par("lado","tuerca"),...par("abajo","tuerca")},"Celeste","Gris","Rojo","#8BE9FF"),
+  Pingo: (() => { const p = personaje("pinguino","tierno",{arriba_centro:"pinguino",...par("lado","pinguino"),...par("abajo","pinguino"),espalda:"pinguino"},"Grafito","Blanco","Grafito","#8BE9FF"); for (const l of ["abajo_derecha","abajo_izquierda","pico"]) p.col[l] = color("Naranjo"); return p; })(),
 };
 export const nuevo = (p = "Yema") => ({ v: 5, nombre: "", elec: { placa: "s3", mod: [...SENTIDOS] }, mano: "d", gen: { energia: 60, timidez: 30, travesura: 40 }, ...copia(PERSONAJES[p]) });
 
-export const colorDe = (d, k) => d.col[k] || (k === "botones" ? colorDe(d, "marco") : k === "panel" ? colorDe(d, "cuerpo") : ENCAJES[k] ? color("Naranjo") : { cuerpo: color("Yema"), cascaron: color("Crema"), marco: color("Grafito"), cara: "#7CF0E0" }[k]);
+export const colorDe = (d, k) => d.col[k] || (k === "botones" ? colorDe(d, "marco") : k === "panel" ? colorDe(d, "cuerpo") : ENCAJES[k] || k === "pico" ? color("Naranjo") : { cuerpo: color("Yema"), cascaron: color("Crema"), marco: color("Grafito"), cara: "#7CF0E0" }[k]);
 
 // Las manos y patas van de a dos; el soporte reemplaza a las patas.
 export function emparejar(p, tocado) {
@@ -82,14 +83,14 @@ export function azar(d) {
 }
 
 // Código corto: 1.dyt.3c1e28.-b-yy-y-y.a…  (versión, base, carácter, piezas, colores, oído, nombre)
-const ABC = "abcdefghijklmnopqrstuvwxyz", LETRA = { yema:"y", brote:"b", chispa:"c", tuerca:"t", soporte:"s", nido:"n" };
-const PARTES = ["cuerpo", "cascaron", "marco", "cara", "botones", "panel", ...Object.keys(ENCAJES)];
+const ABC = "abcdefghijklmnopqrstuvwxyz", LETRA = { yema:"y", brote:"b", chispa:"c", tuerca:"t", pinguino:"p", soporte:"s", nido:"n" };
+const PARTES = ["cuerpo", "cascaron", "marco", "cara", "botones", "panel", ...Object.keys(ENCAJES), "pico"];
 const TONOS = [...COLORES, ...OJOS].map(c => c[1].toUpperCase());
 const inversa = (o, v) => Object.keys(o).find(k => o[k] === v);
 
 export function codificar(d) {
   const cols = PARTES.map(k => {
-    const c = d.col[k]; if (!c || (ENCAJES[k] && !d.piezas[k])) return "-";
+    const c = d.col[k]; if (!c || (ENCAJES[k] && !d.piezas[k]) || (k === "pico" && d.cascaron !== "pinguino")) return "-";
     const i = TONOS.indexOf(c.toUpperCase()); return i >= 0 ? ABC[i] : "_" + c.slice(1).toLowerCase();
   }).join("");
   return ["1", d.mano + LETRA[d.cascaron] + Object.keys(CARAS).indexOf(d.cara),
@@ -101,7 +102,7 @@ export function decodificar(txt) {
   try {
     const [v, base, gen, piezas, cols, oido, ...nombre] = txt.split(".");
     const d = nuevo();
-    if (v !== "1" || !/^[di][ybct][0-5]$/.test(base) || !/^[0-9a-f]{6}$/.test(gen) || piezas.length !== 9) return null;
+    if (v !== "1" || !/^[di][ybctp][0-5]$/.test(base) || !/^[0-9a-f]{6}$/.test(gen) || piezas.length !== 9) return null;
     d.mano = base[0]; d.cascaron = inversa(LETRA, base[1]); d.cara = Object.keys(CARAS)[+base[2]];
     ["energia", "timidez", "travesura"].forEach((k, i) => d.gen[k] = Math.min(100, parseInt(gen.slice(i * 2, i * 2 + 2), 16)));
     d.piezas = {}; Object.keys(ENCAJES).forEach((l, i) => { const p = inversa(LETRA, piezas[i]); if (p && nombrePieza(l, p)) d.piezas[l] = p; });
