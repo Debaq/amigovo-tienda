@@ -4,19 +4,33 @@ export const FORMATOS = {
   listo: {
     nombre: "Armado y listo", precio: 89990,
     resumen: "Lo recibes armado, probado y todavía en su huevo.",
-    trae: ["Tu diseño impreso y armado", "Electrónica armada y probada", "Programa instalado", "Batería recargable adentro"],
+    trae: ["Tu diseño impreso y armado", "Electrónica armada y probada", "Batería recargable adentro", "Cuatro imanes para hacer su comida"],
   },
   kit: {
     nombre: "Kit para armar", precio: 59990,
     resumen: "Recibes todas las piezas y lo armas tú. Sin soldar nada.",
-    trae: ["Tu diseño impreso, sin armar", "Placa lista, con el programa puesto", "Cables que se enchufan", "Guía de armado paso a paso"],
+    trae: ["Tu diseño impreso, sin armar", "Placa lista, con el programa puesto", "Batería y cables que se enchufan", "Cuatro imanes para hacer su comida", "Guía de armado paso a paso"],
   },
+};
+
+// La batería que trae y lo que cuesta llevar otra de recambio.
+export const BATERIAS = {
+  1000: { nombre: "1000 mAh", precio: 0, recambio: 7990, detalle: "La de siempre." },
+  2000: { nombre: "2000 mAh", precio: 4990, recambio: 11990, detalle: "El doble de energía entre siestas." },
+};
+
+// El color de la placa, su parte de adentro.
+export const PLACAS = {
+  morada: { nombre: "Morada", precio: 0 }, verde: { nombre: "Verde", precio: 2990 }, azul: { nombre: "Azul", precio: 2990 },
+  roja: { nombre: "Roja", precio: 2990 }, negra: { nombre: "Negra", precio: 2990 }, blanca: { nombre: "Blanca", precio: 2990 },
 };
 
 export const EXTRAS = {
   oido: { nombre: "Oído", precio: 6990, detalle: "Un micrófono: oye tu voz, se asusta con los ruidos y puede aprender su nombre." },
   sentido: { nombre: "Sexto sentido", precio: 9990, detalle: "Un radar chiquito que funciona mientras está enchufado: nota cuando llegas y te acompaña mientras duermes." },
   repuesto: { nombre: "Segundo cascarón", precio: 5990, detalle: "Otro modelo para cambiarle la ropa. Entra a presión, sin herramientas." },
+  recambio: { nombre: "Batería de recambio", detalle: "Una igual a la suya, para cambiarla y seguir. Se enchufa." }, // su precio está en BATERIAS
+  comida: { nombre: "Kit de comida", precio: 6990, detalle: "Cerámica en frío de colores y cuatro imanes más, para inventarle platos." },
 };
 
 export const ENTREGAS = {
@@ -32,10 +46,25 @@ export const MAX_UNIDADES = 10;
 export const pesos = n => "$" + Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ".");
 export const desde = Math.min(...Object.values(FORMATOS).map(f => f.precio));
 
+export const precioExtra = (k, c) => k === "recambio" ? BATERIAS[c.bateria || 1000].recambio : EXTRAS[k].precio;
+
 export function cuenta(c) {
-  const f = FORMATOS[c.formato];
+  const f = FORMATOS[c.formato], b = BATERIAS[c.bateria || 1000], p = PLACAS[c.placa || "morada"];
   const lineas = [{ nombre: f.nombre, precio: f.precio }];
-  for (const k in EXTRAS) if (c.extras[k]) lineas.push({ nombre: EXTRAS[k].nombre, precio: EXTRAS[k].precio });
+  if (b.precio) lineas.push({ nombre: "Batería de " + b.nombre, precio: b.precio });
+  if (p.precio) lineas.push({ nombre: "Placa " + p.nombre.toLowerCase(), precio: p.precio });
+  for (const k in EXTRAS) if (c.extras[k]) lineas.push({ nombre: EXTRAS[k].nombre, precio: precioExtra(k, c) });
   const unidad = lineas.reduce((s, l) => s + l.precio, 0);
   return { lineas, unidad, total: unidad * c.cantidad + ENTREGAS[c.entrega].precio };
+}
+
+// ---- Stock: datos/stock.json ----
+let S = null;
+export async function leerStock() { // si no se puede leer queda como estaba, y se confirma al recibir la orden
+  try { const r = await fetch(new URL("./datos/stock.json", import.meta.url), { cache: "no-store" }); if (r.ok) S = await r.json(); } catch { } return S;
+}
+// Cuántos amigovos iguales a éste alcanzan a salir.
+export function alcanza(c) {
+  if (!S) return MAX_UNIDADES; const n = v => v ?? Infinity, l = [MAX_UNIDADES, n(S.amigovo), n(S.placa?.[c.placa]), Math.floor(n(S.bateria?.[c.bateria]) / (c.extras.recambio ? 2 : 1))];
+  for (const k in EXTRAS) if (c.extras[k]) l.push(n(S.extras?.[k])); return Math.max(0, Math.min(...l));
 }

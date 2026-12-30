@@ -1,4 +1,4 @@
-import { FORMATOS, EXTRAS, ENTREGAS, DESTINO, MAX_UNIDADES, pesos, cuenta } from "./precios.js";
+import { FORMATOS, EXTRAS, ENTREGAS, DESTINO, MAX_UNIDADES, BATERIAS, PLACAS, precioExtra, leerStock, alcanza, pesos, cuenta } from "./precios.js";
 import { esc, lee, guarda, corazones, confeti, quienEs } from "./comun.js";
 import { voz, suena, alternarSonido } from "./sonido.js";
 import { COLORES, OJOS, ENCAJES, CARAS, CASCARONES, CATALOGO, PERSONAJES, nuevo, copia, tipo, nombrePieza, nombreColor, colorDe, emparejar, despejar, choque, azar, codificar, decodificar } from "./diseno.js";
@@ -11,10 +11,21 @@ const deEnlace = decodificar(location.hash.slice(1)), deAntes = lee("amigovo.dis
 let naciendo = !deEnlace && (!!PERSONAJES[q.get("de")] || !decodificar(deAntes)); // quien vuelve a su diseño ya lo vio nacer
 let d = deEnlace || (PERSONAJES[q.get("de")] && nuevo(q.get("de"))) || decodificar(deAntes) || nuevo(alAzar);
 const previo = lee("amigovo.compra", {});
-const compra = { formato: "listo", cantidad: 1, entrega: "retiro", repuesto: "brote", ...previo, extras: { oido: d.elec.mod.includes("microfono"), sentido: !!previo.extras?.sentido, repuesto: !!previo.extras?.repuesto } };
+const compra = { formato: "listo", cantidad: 1, entrega: "retiro", repuesto: "brote", bateria: "1000", placa: "morada", ...previo, extras: { ...Object.fromEntries(Object.keys(EXTRAS).map(k => [k, !!previo.extras?.[k]])), oido: d.elec.mod.includes("microfono") } };
+if (!BATERIAS[compra.bateria]) compra.bateria = "1000"; if (!PLACAS[compra.placa]) compra.placa = "morada";
 if (FORMATOS[q.get("formato")]) compra.formato = q.get("formato");
 if (!FORMATOS[compra.formato]) compra.formato = "listo"; if (!ENTREGAS[compra.entrega]) compra.entrega = "retiro"; if (!CASCARONES[compra.repuesto]) compra.repuesto = "brote";
 compra.cantidad = Math.min(MAX_UNIDADES, Math.max(1, compra.cantidad | 0));
+let stock = null;
+const quedan = (g, k) => { const n = g === "extras" && k === "recambio" ? stock?.bateria?.[compra.bateria] - 1 : stock?.[g]?.[k]; return Number.isFinite(n) ? Math.max(0, n) : Infinity; };
+const aviso = n => n <= 0 ? "<small>Agotado</small>" : n <= 4 ? `<small>${n === 1 ? "Queda 1" : "Quedan " + n}</small>` : "";
+function alDia() { // si algo se agotó mientras elegía, se cambia y se le cuenta
+  const m = []; for (const [g, o, que] of [["placa", PLACAS, "la placa"], ["bateria", BATERIAS, "la batería de"]]) if (quedan(g, compra[g]) < 1) { const v = Object.keys(o).find(k => quedan(g, k) > 0); if (v) { m.push(`Se agotó ${que} ${o[compra[g]].nombre.toLowerCase().replace("mah", "mAh")}: te dejé ${o[v].nombre.toLowerCase().replace("mah", "mAh")}.`); compra[g] = v; } }
+  for (const k in EXTRAS) if (compra.extras[k] && quedan("extras", k) < 1) { compra.extras[k] = false; m.push(`Se agotó: ${EXTRAS[k].nombre.toLowerCase()}. Lo saqué de tu orden.`); if (k === "oido") { d.elec.mod = d.elec.mod.filter(x => x !== "microfono"); esc3d?.poner(d, false); } }
+  const n = alcanza(compra); if (n && compra.cantidad > n) { m.push(`Con lo que elegiste alcanza para ${n}.`); compra.cantidad = n; }
+  return m.join(" ");
+}
+let sinStock = "";
 const contacto = { nombre: "", contacto: "", comuna: "", nota: "" };
 let saque = "", paso = 0, encaje = "arriba_centro", parte = "cuerpo", errores = {}, esc3d = null, abierto = false;
 
@@ -47,13 +58,15 @@ const VISTA = {
 <h2>Su cara de siempre</h2><div class="rej">${Object.entries(CARAS).map(([k, n]) => op("cara", k, "op/cara-" + k, n, d.cara === k)).join("")}</div>
 <h2>¿Cómo es ${el()}?</h2><p>Es su punto de partida. Después lo cambia tu trato.</p>${barra("energia", "Energía", "Tranquilo", "Inquieto")}${barra("timidez", "Timidez", "Te mira", "Se esconde")}${barra("travesura", "Travesura", "Se porta bien", "Guiña y molesta")}`,
   formato: () => `<h2>¿Cómo quieres recibir a ${el()}?</h2><div class="fila2">${Object.entries(FORMATOS).map(([k, f]) => `<button data-formato="${k}" aria-pressed="${compra.formato === k}"><b>${f.nombre}</b><b>${pesos(f.precio)}</b><span>${f.resumen}</span></button>`).join("")}</div>
-<h2>¿Le agregas algo?</h2><div class="fila2">${Object.entries(EXTRAS).map(([k, f]) => `<button data-extra="${k}" aria-pressed="${!!compra.extras[k]}"><b>${f.nombre}</b><b>+${pesos(f.precio)}</b><span>${f.detalle}</span></button>`).join("")}</div>
+<h2>¿Cuánta energía?</h2><div class="fila2">${Object.entries(BATERIAS).map(([k, f]) => `<button data-bat="${k}" aria-pressed="${compra.bateria === k}" ${quedan("bateria", k) < 1 ? "disabled" : ""}><b>${f.nombre}</b><b>${f.precio ? "+" + pesos(f.precio) : "Incluida"}</b><span>${f.detalle} ${aviso(quedan("bateria", k))}</span></button>`).join("")}</div>
+<h2>¿De qué color es por dentro?</h2><p>Es su placa. Se ve al abrirlo.</p><div class="tonos">${Object.entries(PLACAS).map(([k, f]) => `<button data-pla="${k}" aria-pressed="${compra.placa === k}" ${quedan("placa", k) < 1 ? "disabled" : ""}><i style="--c:var(--p-${k})"></i>${f.nombre}${f.precio ? ` +${pesos(f.precio)}` : ""}${aviso(quedan("placa", k))}</button>`).join("")}</div>
+<h2>¿Le agregas algo?</h2><div class="fila2">${Object.entries(EXTRAS).map(([k, f]) => `<button data-extra="${k}" aria-pressed="${!!compra.extras[k]}" ${quedan("extras", k) < 1 ? "disabled" : ""}><b>${f.nombre}</b><b>+${pesos(precioExtra(k, compra))}</b><span>${f.detalle} ${aviso(quedan("extras", k))}</span></button>`).join("")}</div>
 ${compra.extras.repuesto ? `<div class="lug" role="group" aria-label="Modelo del segundo cascarón">${Object.entries(CASCARONES).map(([k, n]) => `<button data-rep="${k}" aria-pressed="${compra.repuesto === k}">${n}</button>`).join("")}</div>` : ""}
 <h2>¿Con qué mano lo tomas?</h2><p>Los botones quedan bajo tu pulgar.</p><div class="lug">${[["d", "Derecha"], ["i", "Izquierda"]].map(([k, n]) => `<button data-mano="${k}" aria-pressed="${d.mano === k}">${n}</button>`).join("")}</div>
-<h2>¿Cuántos?</h2><div class="cant"><button data-cant="-1" aria-label="Uno menos" ${compra.cantidad <= 1 ? "disabled" : ""}>−</button><output>${compra.cantidad}</output><button data-cant="1" aria-label="Uno más" ${compra.cantidad >= MAX_UNIDADES ? "disabled" : ""}>+</button></div>`,
+<h2>¿Cuántos?</h2><div class="cant"><button data-cant="-1" aria-label="Uno menos" ${compra.cantidad <= 1 ? "disabled" : ""}>−</button><output>${compra.cantidad}</output><button data-cant="1" aria-label="Uno más" ${compra.cantidad >= alcanza(compra) ? "disabled" : ""}>+</button></div>${alcanza(compra) < MAX_UNIDADES ? `<p>${alcanza(compra) ? `Con lo que elegiste alcanza para ${alcanza(compra)}.` : "Por ahora no quedan."}</p>` : ""}`,
   orden() {
     const ch = choque(d.piezas), ant = lee("amigovo.ordenes", []);
-    return `<h2>${d.nombre ? el() + " casi está en casa" : "Tu orden"}</h2>${tablaCuenta(compra)}${ch ? `<p class="ojo" role="alert">${ch} <button class="enlace" data-ir="3">Ir a Piezas</button></p>` : ""}
+    return `<h2>${d.nombre ? el() + " casi está en casa" : "Tu orden"}</h2>${sinStock ? `<p class="ojo suave" role="alert">${sinStock}</p>` : ""}${tablaCuenta(compra)}${ch ? `<p class="ojo" role="alert">${ch} <button class="enlace" data-ir="3">Ir a Piezas</button></p>` : ""}
 <h2>¿Para quién es?</h2>${campo("nombre", "Nombre", 'autocomplete="name" maxlength="80"')}${campo("contacto", "Correo o teléfono", 'autocomplete="email" maxlength="80"')}
 <h2>¿Cómo te lo entregamos?</h2><div class="fila2">${Object.entries(ENTREGAS).map(([k, f]) => `<button data-entrega="${k}" aria-pressed="${compra.entrega === k}"><b>${f.nombre}</b><b>${f.nota}</b><span>${f.detalle}</span></button>`).join("")}</div>${compra.entrega === "envio" ? campo("comuna", "Dirección y comuna", 'autocomplete="street-address" maxlength="140"') : ""}
 ${campo("nota", "¿Algo más que debamos saber? (opcional)", 'maxlength="400"', "textarea")}<p style="margin-top:16px">Es una orden de prueba: no se cobra nada.</p>
@@ -75,7 +88,7 @@ function salvar() { const c = codificar(d); guarda("amigovo.diseno", c); guarda(
 const cambio = (foco, siente = true) => { esc3d?.poner(d); if (siente) { esc3d?.sentir(Math.random() < .3 ? "sorpresa" : "feliz", 1100); voz("feliz"); } pintar(foco); };
 function mimo(x, y) { esc3d?.sentir("amor", 1700); voz("amor"); corazones(x, y); }
 function ir(i) {
-  saque = "";
+  saque = ""; if (i < PASOS.length - 1) sinStock = "";
   paso = Math.max(0, Math.min(PASOS.length - 1, i)); const k = PASOS[paso][0]; if (abierto) alternar();
   $("#panel").scrollTop = 0; pintar(); if (!naciendo) voz("tic"); esc3d?.marcar(k === "piezas" ? encaje : null); esc3d?.mirar("frente");
   document.querySelectorAll("#pasos button")[paso].scrollIntoView({ inline: "center", block: "nearest" });
@@ -98,9 +111,10 @@ $("#panel").addEventListener("click", e => {
     enc() { encaje = v; saque = ""; voz("tic"); esc3d?.marcar(v); esc3d?.mirar(v); pintar(f); },
     pieza() { const p = d.piezas; if (v) p[encaje] = v; else delete p[encaje]; emparejar(p, encaje); const f0 = d.piezas[encaje] ? despejar(p, encaje) : []; saque = f0.length ? `Saqué ${[...new Set(f0)].join(" y ")}${f0.length > 1 ? " × " + f0.length : ""}: se tocaba con ${nombrePieza(encaje, v)}.` : ""; const c = d.col.lado_derecha || d.col.abajo_derecha || "#EE9A2B"; for (const l in p) d.col[l] ||= c; cambio(f); },
     parte() { parte = v; voz("tic"); pintar(f); }, col() { d.col[parte] = v; if (ENCAJES[parte] && enPar(parte)) d.col[parte.replace("derecha", "izquierda")] = v; cambio(f); },
-    formato() { compra.formato = v; voz("tic"); pintar(f); }, extra() { compra.extras[v] = !compra.extras[v]; voz(compra.extras[v] ? "feliz" : "tic"); if (v === "oido") { d.elec.mod = d.elec.mod.filter(m => m !== "microfono"); if (compra.extras.oido) d.elec.mod.push("microfono"); esc3d?.poner(d, false); } pintar(f); },
+    formato() { compra.formato = v; voz("tic"); pintar(f); }, extra() { compra.extras[v] = !compra.extras[v]; voz(compra.extras[v] ? "feliz" : "tic"); if (v === "oido") { d.elec.mod = d.elec.mod.filter(m => m !== "microfono"); if (compra.extras.oido) d.elec.mod.push("microfono"); esc3d?.poner(d, false); } if (v === "sentido") esc3d?.equipar({ sentido: compra.extras.sentido }); ajustar(); pintar(f); },
+    bat() { compra.bateria = v; voz("tic"); ajustar(); pintar(f); }, pla() { compra.placa = v; voz("tic"); esc3d?.equipar({ placa: v }); if (!abierto) alternar(); ajustar(); pintar(f); },
     rep() { compra.repuesto = v; pintar(f); }, mano() { d.mano = v; cambio(f); esc3d?.mirar(v === "d" ? "der" : "izq"); },
-    cant() { compra.cantidad = Math.min(MAX_UNIDADES, Math.max(1, compra.cantidad + +v)); pintar(f); }, entrega() { compra.entrega = v; pintar(f); },
+    cant() { compra.cantidad = Math.min(MAX_UNIDADES, alcanza(compra) || 1, Math.max(1, compra.cantidad + +v)); pintar(f); }, entrega() { compra.entrega = v; pintar(f); },
     ir() { ir(+v); }, ver() { mostrar(lee("amigovo.ordenes", [])[+v], false); },
   }; hacer[k]?.();
 });
@@ -115,8 +129,11 @@ $("#panel").addEventListener("input", e => {
 
 // ---- La orden ----
 const enlaceDe = c => location.origin + location.pathname + "#" + c;
-function generar() {
-  errores = {};
+const ajustar = () => { compra.cantidad = Math.max(1, Math.min(compra.cantidad, alcanza(compra))); };
+async function generar() {
+  errores = {}; stock = await leerStock(); sinStock = alDia(); esc3d?.equipar({ placa: compra.placa, sentido: compra.extras.sentido });
+  if (!alcanza(compra)) sinStock = "Por ahora no quedan. Tu diseño queda guardado aquí para cuando vuelvan.";
+  if (sinStock) { pintar(); $("#panel").scrollTop = 0; return; }
   if (!contacto.nombre.trim()) errores.nombre = "Escribe un nombre para la orden.";
   const c = contacto.contacto.trim(); if (!/^\S+@\S+\.\S+$/.test(c) && c.replace(/\D/g, "").length < 8) errores.contacto = "Escribe un correo o un teléfono de al menos 8 dígitos.";
   if (compra.entrega === "envio" && contacto.comuna.trim().length < 5) errores.comuna = "Escribe la dirección y la comuna del envío.";
@@ -132,7 +149,7 @@ function ficha(x) {
   for (const l in ENCAJES) if (x.piezas[l]) r.push([ENCAJES[l], `${nombrePieza(l, x.piezas[l])}, ${nombreColor(colorDe(x, l))}`]);
   r.push(["Ojos", `${CARAS[x.cara]}, ${nombreColor(colorDe(x, "cara"))}`], ["Carácter", `Energía ${x.gen.energia}, timidez ${x.gen.timidez}, travesura ${x.gen.travesura}`], ["Botones", x.mano === "d" ? "Mano derecha" : "Mano izquierda"]); return r;
 }
-const extrasDe = o => o.compra.extras.repuesto ? [["Segundo cascarón", CASCARONES[o.compra.repuesto]]] : [];
+const extrasDe = o => [...(o.compra.bateria ? [["Batería", BATERIAS[o.compra.bateria].nombre + (o.compra.extras.recambio ? " y otra igual de recambio" : "")]] : []), ...(o.compra.placa ? [["Placa", PLACAS[o.compra.placa].nombre]] : []), ...(o.compra.extras.repuesto ? [["Segundo cascarón", CASCARONES[o.compra.repuesto]]] : [])];
 const datosDe = o => [["Nombre", o.contacto.nombre], ["Contacto", o.contacto.contacto], ["Entrega", ENTREGAS[o.compra.entrega].nombre + (o.contacto.comuna ? `: ${o.contacto.comuna}` : "")], ...(o.contacto.nota ? [["Nota", o.contacto.nota]] : [])];
 function texto(o) {
   return [`ORDEN ${o.numero}`, `Amigovo: ${o.quien}`, "", ...o.lineas.map(l => `${l.nombre}: ${pesos(l.precio)}`), ...(o.compra.cantidad > 1 ? [`Cantidad: ${o.compra.cantidad}`] : []), `TOTAL: ${pesos(o.total)}`, "", ...datosDe(o).map(([a, b]) => `${a}: ${b}`), "", ...[...ficha(decodificar(o.codigo)), ...extrasDe(o)].map(([a, b]) => `${a}: ${b}`), "", `Verlo en 3D: ${enlaceDe(o.codigo)}`, "(Orden de prueba, sin cobro)"].join("\n");
@@ -206,4 +223,5 @@ import("./motor.js").then(m => m.montar($("#vista"), d, {
     if (k === "piezas" && l) { encaje = l; esc3d.marcar(l); pintar(`[data-enc="${l}"]`); }
     if (k === "color" && partes()[p]) { parte = p; pintar(`[data-parte="${p}"]`); }
   },
-})).then(e => { esc3d = e; e.poner(d); if (naciendo) { e.empollar(); empezarNacer(); } $("#espera").remove(); if (PASOS[paso][0] === "piezas") e.marcar(encaje); }).catch(e => { console.error(e); if (naciendo) terminarNacer(); $("#espera").textContent = "No se pudo cargar la vista 3D. Puedes seguir eligiendo y generar tu orden igual."; });
+})).then(e => { esc3d = e; e.equipar({ placa: compra.placa, sentido: compra.extras.sentido }); e.poner(d); if (naciendo) { e.empollar(); empezarNacer(); } $("#espera").remove(); if (PASOS[paso][0] === "piezas") e.marcar(encaje); }).catch(e => { console.error(e); if (naciendo) terminarNacer(); $("#espera").textContent = "No se pudo cargar la vista 3D. Puedes seguir eligiendo y generar tu orden igual."; });
+leerStock().then(s => { stock = s; if (!s) return; sinStock = alDia(); if (!naciendo) pintar(); });
