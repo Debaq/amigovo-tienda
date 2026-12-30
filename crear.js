@@ -11,7 +11,7 @@ const deEnlace = decodificar(location.hash.slice(1)), deAntes = lee("amigovo.dis
 let naciendo = !deEnlace && (!!PERSONAJES[q.get("de")] || !decodificar(deAntes)); // quien vuelve a su diseño ya lo vio nacer
 let d = deEnlace || (PERSONAJES[q.get("de")] && nuevo(q.get("de"))) || decodificar(deAntes) || nuevo(alAzar);
 const previo = lee("amigovo.compra", {});
-const compra = { formato: "listo", cantidad: 1, entrega: "retiro", repuesto: "brote", ...previo, extras: { oido: d.elec.mod.includes("microfono"), repuesto: !!previo.extras?.repuesto } };
+const compra = { formato: "listo", cantidad: 1, entrega: "retiro", repuesto: "brote", ...previo, extras: { oido: d.elec.mod.includes("microfono"), sentido: !!previo.extras?.sentido, repuesto: !!previo.extras?.repuesto } };
 if (FORMATOS[q.get("formato")]) compra.formato = q.get("formato");
 if (!FORMATOS[compra.formato]) compra.formato = "listo"; if (!ENTREGAS[compra.entrega]) compra.entrega = "retiro"; if (!CASCARONES[compra.repuesto]) compra.repuesto = "brote";
 compra.cantidad = Math.min(MAX_UNIDADES, Math.max(1, compra.cantidad | 0));

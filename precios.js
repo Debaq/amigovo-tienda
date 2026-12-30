@@ -15,6 +15,7 @@ export const FORMATOS = {
 
 export const EXTRAS = {
   oido: { nombre: "Oído", precio: 6990, detalle: "Un micrófono: oye tu voz, se asusta con los ruidos y puede aprender su nombre." },
+  sentido: { nombre: "Sexto sentido", precio: 9990, detalle: "Un radar chiquito que funciona mientras está enchufado: nota cuando llegas y te acompaña mientras duermes." },
   repuesto: { nombre: "Segundo cascarón", precio: 5990, detalle: "Otro modelo para cambiarle la ropa. Entra a presión, sin herramientas." },
 };
 

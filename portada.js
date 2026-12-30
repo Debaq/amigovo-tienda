@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 
 $$("[data-desde]").forEach(n => n.textContent = pesos(desde));
 $("#lista").innerHTML = Object.entries(FORMATOS).map(([k, f], i) => `<article class="precio ${i ? "" : "uno"}"><h3>${f.nombre}</h3><p class="val">${pesos(f.precio)}</p><p>${f.resumen}</p><ul>${f.trae.map(t => `<li>${t}</li>`).join("")}</ul><a class="boton ${i ? "b" : "f"}" data-crear data-formato="${k}" href="crear.html?formato=${k}">${i ? "Diseñar mi kit" : "Diseñar el mío"}</a></article>`).join("");
-$("#extras").textContent = "Puedes agregarle " + Object.values(EXTRAS).map(e => `${e.nombre.toLowerCase()} (+${pesos(e.precio)})`).join(" o ") + ". " + Object.values(ENTREGAS).map(e => e.nombre).join(" o ").replace(/ o E/, " o e") + ".";
+$("#extras").textContent = "Puedes agregarle " + new Intl.ListFormat("es", { type: "disjunction" }).format(Object.values(EXTRAS).map(e => `${e.nombre.toLowerCase()} (+${pesos(e.precio)})`)) + ". " + Object.values(ENTREGAS).map(e => e.nombre).join(" o ").replace(/ o E/, " o e") + ".";
 
 // fondo que hace resaltar a cada uno
 const FONDO = { Yema: "#C5B0F4", Brote: "#FFC247", Chispa: "#A3DFB6", Tuerca: "#FFAE97" };
