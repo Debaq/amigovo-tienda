@@ -23,8 +23,8 @@ export const ENTREGAS = {
   envio: { nombre: "Envío por pagar", detalle: "Pagas el despacho al recibirlo.", precio: 0, nota: "Por pagar" },
 };
 
-// Vacío = la persona elige a quién enviarla. WhatsApp: solo números, con 56 adelante.
-export const DESTINO = { whatsapp: "", correo: "" };
+// OJO: número inventado, cambiar por el real. Vacío = la persona elige a quién enviarla. WhatsApp: solo números, con 56 adelante.
+export const DESTINO = { whatsapp: "565555555", correo: "" };
 
 export const MAX_UNIDADES = 10;
 
