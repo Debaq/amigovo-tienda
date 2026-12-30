@@ -47,7 +47,16 @@ export function dibujarCara(r, cara, tinte, abre = 1, mx = 0, my = 0, guino = 0)
     r.lineWidth = 17;
     for (const s of [-1, 1]) { const x = s * 104, k = 36; r.beginPath(); r.moveTo(x - k, -30 - k); r.lineTo(x + k, -30 + k); r.moveTo(x + k, -30 - k); r.lineTo(x - k, -30 + k); r.stroke(); }
     r.lineWidth = 12; r.beginPath(); for (let i = -3; i <= 3; i++) r.lineTo(i * 14, 82 + (i % 2 ? -8 : 8)); r.stroke();
-    r.save(); r.translate(36, 84); r.rotate(.45); r.fillStyle = "#F7F8FA"; r.beginPath(); r.roundRect(0, -11, 128, 22, 11); r.fill(); r.fillStyle = "#F2645A"; r.beginPath(); r.roundRect(14, -4, 74, 8, 4); r.fill(); r.restore(); r.fillStyle = tinte;
+  }
+  if (cara === "triste" || cara === "sueno") {
+    for (const s of [-1, 1]) {
+      const x = s * 104; ov(x, -34, 50, 58 * (cara === "sueno" ? 1 : abre)); r.fillStyle = "#14112A";
+      if (cara === "sueno") r.fillRect(x - 60, -100, 120, 66 + (1 - abre) * 40);
+      else { r.beginPath(); r.moveTo(x - 64, -104); r.lineTo(x + 64, -104); r.lineTo(x + 64, s > 0 ? -28 : -84); r.lineTo(x - 64, s > 0 ? -84 : -28); r.fill(); }
+      r.fillStyle = tinte;
+    }
+    if (cara === "sueno") ov(0, 74, 15, 13);
+    else { arco(0, 104, 32, P * 1.18, P * 1.82, 14); r.fillStyle = "#8BE9FF"; const c = performance.now() / 1600 % 1; r.globalAlpha = 1 - c; ov(138, 34 + c * 90, 11, 16); r.globalAlpha = 1; r.fillStyle = tinte; }
   }
   if (cara === "mareo") {
     r.lineWidth = 12;
@@ -87,8 +96,13 @@ const SALIDA = { pantalla:[0,-26,0], bateria:[0,28,0], mpu:[-14,-4,0], vibrador:
 const CABLE = { pantalla:"#F59BB6", bateria:"#D63A3A", mpu:"#74B4EC", vibrador:"#FFBF3F", buzzer:"#8ED8AE", ldr:"#B494E8", microfono:"#F2872E" };
 const VISTAS = { frente:[-190,80,430], tres:[-300,150,320], der:[400,90,170], izq:[-400,90,170], atras:[230,150,-390], arriba:[-120,190,380], abajo:[-170,-14,430], lado_derecha:[380,70,230], lado_izquierda:[-380,70,230], espalda:[-190,120,-400] };
 
-// opciones: zoom (rueda), alMarcar(parte, encaje) al tocar el muñeco, margen (aire alrededor)
-export async function montar(lienzo, diseno, { zoom = true, girar = true, alMarcar, alMarearse, margen = 1 } = {}) {
+function dibujarTermometro(r, fiebre) { // 0..1: cuánto sube la raya
+  r.save(); r.setTransform(1, 0, 0, 1, 268, 338); r.rotate(.42); r.fillStyle = "#F7F8FA"; r.beginPath(); r.roundRect(0, -17, 200, 34, 17); r.fill();
+  r.fillStyle = "#E9DDD0"; r.beginPath(); r.roundRect(34, -6, 146, 12, 6); r.fill(); r.fillStyle = "#E4572E"; r.beginPath(); r.roundRect(14, -6, 24 + 138 * fiebre, 12, 6); r.fill(); r.restore();
+}
+
+// opciones: mesa (lo pone sobre una camilla), zoom (rueda), alMarcar(parte, encaje) al tocar el muñeco, margen (aire alrededor)
+export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa = false, alMarcar, alMarearse, margen = 1 } = {}) {
   const G = await cargar();
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const R = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -101,7 +115,12 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, alMarc
   sol.shadow.bias = -.0022; sol.shadow.normalBias = 1.2; mundo.add(sol);
   const relleno = new T.DirectionalLight("#dfe6ff", .7); relleno.position.set(220, 90, -160); mundo.add(relleno);
   const piso = new T.Mesh(new T.PlaneGeometry(900, 900), new T.ShadowMaterial({ color: "#2B2640", opacity: .16 }));
-  piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; mundo.add(piso);
+  piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; if (!mesa) mundo.add(piso);
+  const muebles = new T.Group(); mundo.add(muebles);
+  if (mesa) {
+    const pon = (w, h, p, x, y, z, c) => { const m = sombra(new T.Mesh(new T.BoxGeometry(w, h, p), material(c))); m.position.set(x, y, z); muebles.add(m); };
+    pon(178, 5, 112, 0, -2.6, 0, "#FFFFFF"); pon(184, 9, 118, 0, -9.8, 0, "#8FC9C4"); pon(120, 70, 60, 0, -49, 0, "#DCE6E8");
+  }
   const giro = new T.Group(), cuerpo = new T.Group(); cuerpo.rotation.x = -Math.PI / 2; giro.add(cuerpo); mundo.add(giro);
   const ctl = new T.OrbitControls(cam, lienzo);
   Object.assign(ctl, { enableDamping: true, enablePan: false, enableZoom: zoom, enableRotate: girar, minDistance: 190, maxDistance: 900, maxPolarAngle: 1.62 }); ctl.target.set(0, 50, 0);
@@ -111,7 +130,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, alMarc
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
   const aro = new T.Mesh(new T.TorusGeometry(7.6, .7, 12, 48), new T.MeshBasicMaterial({ color: "#E4572E" }));
 
-  let d = diseno, g = {}, base = 0, enc = { y: 50, d: 300 }, abierto = 0, rayos = false, encaje = null, salto = 0, viaje = 0, meta = new T.Vector3(), raton = [0, 0], primera = true, emo = null, hasta = 0, huevo = null;
+  let d = diseno, g = {}, base = 0, enc = { y: 50, d: 300 }, abierto = 0, rayos = false, encaje = null, salto = 0, viaje = 0, meta = new T.Vector3(), raton = [0, 0], primera = true, emo = null, hasta = 0, huevo = null, fiebre = null;
 
   const grupo = (k, sal, op = {}) => { const n = new T.Group(); (op.en || cuerpo).add(n); g[k] = { n, sal: new T.Vector3(...sal), e: g[k]?.e || 0, ...op }; return n; };
   const pone = (en, k, parte, c) => { const m = sombra(new T.Mesh(malla(G, k), material(c || colorDe(d, parte)))); m.userData = { parte }; en.add(m); return m; };
@@ -264,7 +283,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, alMarc
       if (d.gen.travesura > 45) { if (t > guinada + 520) guinada = t + 2200 + Math.random() * (9000 - d.gen.travesura * 60); else if (t > guinada) gui = Math.sin((t - guinada) / 520 * Math.PI); }
     }
     const a = 1 - d.gen.timidez / 50;
-    dibujarCara(cx, t < hasta ? emo : d.cara, colorDe(d, "cara"), t < hasta ? 1 : abre, quieto ? 0 : raton[0] * a, quieto ? 0 : a < 0 ? .5 : raton[1] * a, t < hasta ? 0 : gui); tex.needsUpdate = true;
+    dibujarCara(cx, t < hasta ? emo : d.cara, colorDe(d, "cara"), t < hasta ? 1 : abre, quieto ? 0 : raton[0] * a, quieto ? 0 : a < 0 ? .5 : raton[1] * a, t < hasta ? 0 : gui); if (fiebre !== null) dibujarTermometro(cx, fiebre); tex.needsUpdate = true;
     ctl.update(); R.render(mundo, cam); primera = false;
   }
   medir(); construir(); cam.position.set(...VISTAS.frente).normalize().multiplyScalar(enc.d).add(new T.Vector3(0, enc.y, 0)); ctl.target.y = enc.y;
@@ -273,6 +292,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, alMarc
   return {
     poner(n, conSalto = true) { d = n; construir(); if (conSalto && !quieto) salto = 1; },
     mirar, marcar, sentir,
+    termometro(v) { fiebre = v; }, // null lo saca
     empollar() { ponerHuevo(); },
     nacerYa() { if (huevo) huevo.nace = -1e9; },
     // devuelve cuántas caricias lleva; con la tercera nace
@@ -287,14 +307,14 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, alMarc
     // retrato de frente, siempre cerrado, sin importar cómo esté la vista
     retrato(w = 640, h = 720) {
       const guarda = { p: cam.position.clone(), a: cam.aspect, f: cam.fov, y: ctl.target.y }, ant = lienzo.style.cssText, marca = encaje, est = [];
-      marcar(null);
+      muebles.visible = false; marcar(null);
       for (const k in g) { est.push([g[k], g[k].e, g[k].o]); g[k].n.position.set(0, 0, 0); g[k].n.visible = !g[k].comp || k === "c_pantalla"; g[k].n.traverse(m => { if (m.isMesh && m.userData.parte !== "cara") { m.material.transparent = false; m.material.opacity = 1; m.material.depthWrite = true; m.material.needsUpdate = true; m.castShadow = true; } }); }
       giro.scale.setScalar(1); giro.position.y = base; giro.updateMatrixWorld(true);
       dibujarCara(cx, d.cara, colorDe(d, "cara")); tex.needsUpdate = true;
       const alto = new T.Box3().setFromObject(cuerpo), y = (alto.max.y + alto.min.y) / 2;
       R.setPixelRatio(1); R.setSize(w, h, false); cam.aspect = w / h; cam.fov = 27; cam.updateProjectionMatrix();
       cam.position.set(...VISTAS.frente).normalize().multiplyScalar(Math.max(300, (alto.max.y - alto.min.y) * 2.75, (alto.max.x - alto.min.x) * 2.7 * h / w)).add(new T.Vector3(0, y, 0)); cam.lookAt(0, y, 0);
-      R.render(mundo, cam); const url = lienzo.toDataURL("image/png");
+      R.render(mundo, cam); const url = lienzo.toDataURL("image/png"); muebles.visible = true;
       cam.position.copy(guarda.p); cam.aspect = guarda.a; cam.fov = guarda.f; cam.updateProjectionMatrix(); medir(); marcar(marca); primera = false;
       return url;
     },

@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Veterinario de Amigovos</title><meta name="description" content="Trae a tu Amigovo a su control: escúchale el corazón, revísale los ojos y ponle su vacuna.">
-<link rel="icon" href="img/icono.png"><link rel="stylesheet" href="estilo.css"></head>
-<body class="crear naciendo vet">
-<a class="logo" href="index.html">Amigovo</a>
-<main id="escena"><h1 class="oculto">Veterinario</h1><canvas id="vista" aria-label="El paciente en 3D"></canvas>
-<svg id="pulso" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true" hidden><path pathLength="100" d="M0 30H60l8-8 8 8h12l6-26 10 50 8-24h20l8-7 8 7H200h60l8-8 8 8h12l6-26 10 50 8-24h20l8-7 8 7h60"/></svg>
-<div id="luz" hidden></div>
-<button id="sonido" aria-pressed="true">Sonido</button><div id="nacer"></div></main>
+<title>Veterinario de Amigovos</title><meta name="description" content="Hoy atiendes tú: examina al paciente, descubre qué tiene y dale su remedio.">
+<link rel="icon" href="img/icono.png"><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="veterinario.css"><link rel="modulepreload" href="motor.js"><link rel="modulepreload" href="lib/three.js"></head>
+<body class="vet">
+<header><a class="logo" href="index.html">Amigovo</a><span id="cuantos"></span><button id="sonido" aria-pressed="true">Sonido</button></header>
+<main><h1 class="oculto">Veterinario de Amigovos</h1>
+<section id="dice"><h2 tabindex="-1"></h2><p role="status"></p></section>
+<div id="consulta"><img id="foto" alt=""><canvas id="vista" aria-label="El paciente en la camilla"></canvas></div>
+<section id="fichita" aria-label="Lo que has encontrado"></section>
+<section id="bandeja" aria-label="Qué puedes hacer"></section></main>
+<div id="enmano" hidden aria-hidden="true"></div>
 <section class="orden" id="alta" hidden aria-label="Alta"></section>
 <noscript>Para la consulta necesitas activar JavaScript.</noscript>
 <script type="module" src="veterinario.js"></script></body></html>

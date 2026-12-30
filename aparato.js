@@ -43,13 +43,3 @@ export async function reencontrar(ms = 15000) {
   }
   return null;
 }
-
-// Paciente de práctica: contesta igual, sin nada enchufado.
-export function practica(nombre) {
-  const dormir = ms => new Promise(r => setTimeout(r, ms));
-  return {
-    practica: true, di() { }, async control() { }, async cerrar() { },
-    async ficha() { return { version: "0.0.0", nombre, etapa: "nino", dias: 34, salud: .9, animo: .1, confianza: .7, cansancio: .4, bateria: 80, estado: 1, faltan: 0 }; },
-    async parche(b, m, avance) { for (let i = 1; i <= 40; i++) { await dormir(130); avance(i / 40); } },
-  };
-}
