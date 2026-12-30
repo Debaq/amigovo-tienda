@@ -93,25 +93,33 @@ const cerca = Math.min(...puntos.map(m => Math.hypot(p[0] - m[0], p[1] - m[1], p
   const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
 }
 
-// Lo de adentro. Cajas y discos: [forma, x, y, z, ancho, fondo, alto, color, qué es, para qué]. sal: hacia dónde sale al abrirlo.
-const I = -1; // lado de los botones: se multiplica por la mano
+// Lo de adentro, con las medidas y posiciones de carcasa/solidos.py (ahí se comprueba que quepa y se pueda armar).
+// en: marco donde vive (una placa, o "cuerpo"). c: cajas [x, y, z, ancho, fondo, alto, color]. d: disco [x, y, z, radio, alto, color]. sal: hacia dónde sale al abrirlo.
+const Y = 3; // cuánto más atrás queda la tapa que en el primer cuerpo grande
 const DENTRO = {
-  bateria: { sal: [0,40,0], cable: "#D63A3A", a: "Mi pancita", c: [[0,10,42,34,9.6,48,"#C9CDD8"],[0,10,66.8,34,9.7,1.8,"#E8B93A"]], q: ["Su batería", "De aquí saca energía. Se enchufa y se puede cambiar."] },
-  equilibrio: { sal: [0,14,6], c: [[0,7.2,77.5,20.5,1.4,12.5,"#2A54B8"],[0,8.2,78.5,3,.9,3,"#15161C"]], q: ["Su equilibrio", "Nota si lo mueves, lo cargas o lo zamarreas."] },
-  vibrador: { sal: [0,10,-14], cable: "#FFBF3F", a: "Mi ronroneo", d: [-20.5,2,24,5,3,"#C3C7CF"], q: ["Su ronroneo", "Vibra cuando le haces cariño."] },
-  corazon: { sal: [I*16,0,0], cable: "#E4572E", a: "Mi corazón", c: [[I*20,-2,58,1.4,14,15,"#7B2FA0"],[I*20.9,-2,60,.8,3.4,5.6,"#15161C"]], q: ["Su sensor de pulso", "Siente tus latidos cuando apoyas el dedo."] },
-  boca: { sal: [0,-12,-12], cable: "#8ED8AE", a: "Mi boquita", c: [[0,-15.5,25,4.1,1.6,3,"#1C1B22"]], q: ["Su boca", "Reconoce la comida por el imán que lleva adentro."] },
-  iman: { sal: [0,-18,-16], d: [0,-18.5,20,3,2,"#D9DDE5"], q: ["Un imán en la guatita", "Le pega la comida al cuerpo mientras come."] },
-  oido: { sal: [0,-6,28], c: [[2,-4,85.5,14,10,1.6,"#2F8F5B"],[2,-4,86.8,4.7,3.8,1,"#C7B27A"]], q: ["Su oído", "Un micrófono. Es un extra."] },
-  sentido: { sal: [0,22,-22], cable: "#B494E8", a: "Mi siesta", c: [[10,15,18,15,1.2,20,"#1F5A3A"],[10,16,20,8,.8,8,"#15161C"]], q: ["Su sexto sentido", "Un radar chiquito que nota cuando llegas. Es un extra."] },
+  bateria: { sal: [0,40,0], en: "bateria", c: [[0,5,24,34,10,48,"#C9CDD8"],[0,5,49,34,10,2,"#E8B93A"]], q: ["Su batería", "De aquí saca energía. Se enchufa y se puede cambiar."] },
+  equilibrio: { sal: [0,0,0], en: "principal", c: [[0,29.1,-4.1,20.5,14.5,1.6,"#2A54B8"],[0,29,-5.4,3,3,1,"#15161C"],[0,23.25,-2.05,20.3,2.5,2.5,"#1C1B22"]], q: ["Su equilibrio", "Nota si lo mueves, lo cargas o lo zamarreas. Viene puesto."] },
+  vibrador: { sal: [0,0,0], en: "principal", d: [13,-21.25,-2.3,5,3,"#C3C7CF"], q: ["Su ronroneo", "Vibra cuando le haces cariño. Viene puesto."] },
+  corazon: { sal: [-16,0,0], en: "pulso", c: [[0,0,0,14.2,14.1,1.2,"#7B2FA0"],[0,3.3,1.4,3.4,6,1.5,"#15161C"]], q: ["Su sensor de pulso", "Siente tus latidos cuando apoyas el dedo."] },
+  iman: { sal: [0,-18,-16], en: "cuerpo", d: [0,-17.7,20,3,2,"#D9DDE5"], q: ["Un imán en la guatita", "Le pega la comida al cuerpo mientras come."] },
+  oido: { sal: [0,0,22], en: "cabecita", d: [0,-.3,2.7,7,1.6,"#2F8F5B"], c: [[0,-.3,3.95,4.7,3.8,1,"#C7B27A"]], q: ["Su oído", "Un micrófono. Es un extra."] },
+  sentido: { sal: [0,22,-22], en: "cuerpo", c: [[23.2,2.5,26.8,1.2,15,20,"#1F5A3A"],[24.2,2.5,28,.8,8,8,"#15161C"]], q: ["Su sexto sentido", "Un radar chiquito que nota cuando llegas. Es un extra."] },
 };
-// placa: posición, giro, salida, a qué enchufe de la principal llega su cable
 const PLACA = {
-  principal: { en: [0,-5.55,46.5], sal: [0,0,0], t: "Su placa principal" },
-  siesta: { en: [0,11,11.5], sal: [0,10,-30], a: "Mi siesta", cable: "#74B4EC", t: "La placa donde se enchufa a descansar" },
-  cabecita: { en: [0,-4,83], sal: [0,0,22], a: "Mi cabecita", cable: "#F59BB6", t: "La placa de su cabeza" },
-  manitos: { en: [23,-2,58], sal: [18,0,0], a: "Mis manitos", cable: "#F2872E", t: "La placa de sus botones" },
+  principal: { sal: [0,0,0], t: "Su placa principal" },
+  siesta: { sal: [0,30,0], t: "La placa donde se enchufa a descansar" },
+  cabecita: { sal: [0,0,22], t: "La placa de su cabeza" },
+  manitos: { sal: [18,0,0], t: "La placa de sus botones" },
 };
+// Los cables: de qué placa salen, a qué enchufe llegan y por dónde pasan (s: 1 con los botones a la derecha).
+const CABLE = {
+  siesta: { a: "Mi siesta", via: () => [[-7,8,66],[-7,10.8,68.3]], suelto: [-6,-14,60], adelante: 1 },
+  cabecita: { a: "Mi cabecita", via: () => [[-12,8.5,56],[-13.8,7.4,64],[-14.6,2.6,71.5],[-13.4,-2.6,76.6]], suelto: [-10,34,66] },
+  manitos: { a: "Mis manitos", via: s => s > 0 ? [[13,9,54],[17,7.5,55]] : [[0,10,54],[-14,9,56]], suelto: [12,34,54] },
+  corazon: { a: "Mi corazón", via: s => s > 0 ? [[0,11,58.5],[-19,8,56]] : [[14,9,60],[20,6,56]], suelto: [-12,34,50] },
+  bateria: { a: "Mi pancita", via: () => [[14.5,9.6,54],[15,9.4,65]], suelto: null },
+};
+const HILO = ["#D63A3A", "#22222A", "#F2C230", "#3A8FD6", "#4FA86B", "#F2872E", "#F4F1EA", "#9A6BD0", "#8B5A33"];
 const VISTAS = { techo:[150,-150,-330], dentro:[210,190,-370], costado:[330,120,-290], debajo:[-230,40,400], frente:[-190,80,430], tres:[-400,150,235], der:[400,90,170], izq:[-400,90,170], atras:[230,150,-390], arriba:[-120,190,380], abajo:[-170,-14,430], lado_derecha:[380,70,230], lado_izquierda:[-380,70,230], espalda:[-190,120,-400] };
 
 function dibujarTermometro(r, fiebre) { // 0..1: cuánto sube la raya
@@ -121,9 +129,7 @@ function dibujarTermometro(r, fiebre) { // 0..1: cuánto sube la raya
 
 // opciones: mesa (lo pone sobre una camilla), zoom (rueda), alMarcar(parte, encaje) al tocar el muñeco, margen (aire alrededor), libre (el manual: la cámara vuela a cada paso, acerca mucho y dibuja en alta definición)
 export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa = false, libre = false, conEquipo = {}, alMarcar, alMarearse, margen = 1 } = {}) {
-  const [G, P0] = await Promise.all([cargar(), cargarPlacas()]);
-  // en el cuerpo de hoy el enchufe del micrófono no cabe de pie: se dibuja bajito
-  const PL = { ...P0, cabecita: { ...P0.cabecita, piezas: P0.cabecita.piezas.map(p => p.n === "Mi orejita" ? { ...p, z: .8 } : p) } };
+  const [G, PL] = await Promise.all([cargar(), cargarPlacas()]);
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const R = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, preserveDrawingBuffer: true });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
@@ -159,24 +165,42 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
   let guia = null, desdeT = 0; // paso del manual: { puestas, nuevas, desde, z }
   let equipo = { placa: "morada", sentido: false, ...conEquipo };
   function adentro(s) { // s: 1 si los botones van a la derecha
-    const inc = 4.03 * Math.PI / 180, enchufe = {};
-    for (const k in PLACA) {
-      const P = PLACA[k], esp = k === "manitos" ? s : 1, n = grupo("p_" + k, [P.sal[0] * esp, P.sal[1], P.sal[2]], { comp: 1 }), m = hacerPlaca(PL, k, equipo.placa, P.t, libre); n.add(m); m.position.set(P.en[0] * esp, P.en[1], P.en[2]);
-      if (k === "principal") { m.rotation.x = Math.PI / 2 - inc; m.updateMatrix(); for (const q of PL.principal.piezas) enchufe[q.n] = new T.Vector3(q.x, q.y, q.a ? -4 : 4).applyMatrix4(m.matrix); }
-      if (k === "manitos") { m.rotation.order = "ZXY"; m.rotation.set(Math.PI / 2, 0, s * Math.PI / 2); }
-      if (P.a) hilo(k, enchufe[P.a], m.position, P.cable);
-    }
+    const M4 = T.Matrix4, gra = Math.PI / 180, M = (...l) => l.reduce((a, b) => a.multiply(b), new M4()), rx = a => new M4().makeRotationX(a * gra), ry = a => new M4().makeRotationY(a * gra), rz = a => new M4().makeRotationZ(a * gra), tr = (x, y, z) => new M4().makeTranslation(x, y, z);
+    const alLado = (m, ladoIz) => ladoIz ? M(new M4().makeScale(-1, 1, 1), m, new M4().makeScale(-1, 1, 1)) : m; // la placa se gira, no se espeja
+    const EN = { cuerpo: new M4(), principal: M(tr(0, -4.5, 46.25), rx(90 - 4.03)), siesta: tr(-2, 15.3 + Y, 70.2), cabecita: tr(0, -4.2, 81.3), bateria: M(tr(0, 10.4 + Y, 15.2), rx(2)),
+      manitos: alLado(M(tr(21.2, -.4, 57.7), ry(-7.5), rz(90), rx(90)), s < 0).multiply(rz(s < 0 ? 180 : 0)), pulso: alLado(M(tr(-26.63, -2, 54.7), ry(7.5), rz(-90), rx(90)), s < 0) };
+    const nodo = (n, en) => { const m = new T.Group(); m.applyMatrix4(EN[en]); n.add(m); return m; }, lado = k => k === "manitos" || k === "corazon" ? s : 1;
+    for (const k in PLACA) { const P = PLACA[k], n = grupo("p_" + k, [P.sal[0] * lado(k), P.sal[1], P.sal[2]], { comp: 1 }), D = k === "siesta" ? { siesta: { ...PL.siesta, piezas: PL.siesta.piezas.filter(q => q.n !== "Mi ojito de luz") } } : PL;
+      nodo(n, k).add(hacerPlaca(D, k, equipo.placa, P.t, libre));
+      if (k === "siesta") { const q = { pieza: ["Su ojito de luz", "Mira por el agujero de la espalda y sabe si es de noche."], k: 1 }; // las patas se doblan hacia el agujero
+        const o = new T.Mesh(disco(2.5, 2.1), material("#D9A14A")); o.rotation.x = Math.PI / 2; o.position.set(0, 17.9 + Y, 79); o.userData = q; n.add(sombra(o));
+        for (const e of [-1, 1]) { const t = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[4.6 + e * 1.5, 18.7 + Y, 71], [4.4 + e * 1.4, 18.7 + Y, 75], [e * 1.3, 18.6 + Y, 77.5], [e * 1.3, 18 + Y, 79]].map(v => new T.Vector3(...v))), 16, .25, 5), material("#C9CDD6")); t.userData = q; n.add(t); } } }
     { const n = grupo("c_pantalla", [0,-36,0], { comp: 1 }), m = new T.Group(); m.applyMatrix4(matriz(G.e.pantalla)); n.add(m);
       G.comp.pantalla.forEach(c => { const b = caja(c); b.userData = { pieza: ["Su pantalla", "Es su cara. Se enchufa directo a la placa."] }; m.add(b); });
       const v = new T.Mesh(new T.PlaneGeometry(30.4, 30.4), new T.MeshBasicMaterial({ map: tex })); v.rotation.x = Math.PI / 2; v.position.set(0, -.06, 1.2); v.userData = { parte: "cara", pieza: ["Su pantalla", "Es su cara. Se enchufa directo a la placa."] }; m.add(v); }
     for (const k in DENTRO) {
       if (k === "oido" && !d.elec.mod.includes("microfono") || k === "sentido" && !equipo.sentido) continue;
-      const D = DENTRO[k], e = k === "corazon" ? s : 1, n = grupo("c_" + k, [D.sal[0] * e, D.sal[1], D.sal[2]], { comp: 1 }); let centro;
-      for (const c of D.c || []) { const m = caja([c[0] * e, ...c.slice(1)]); m.userData = { pieza: D.q }; n.add(m); centro ||= m.position; }
-      if (D.d) { const [x, y, z, r, h, c] = D.d, m = new T.Mesh(disco(r, h), material(c)); m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.userData = { pieza: D.q, k: 1 }; n.add(sombra(m)); centro = m.position; }
-      if (D.a) hilo(k, enchufe[D.a], centro, D.cable);
+      const D = DENTRO[k], n = grupo("c_" + k, [D.sal[0] * lado(k), D.sal[1], D.sal[2]], { comp: 1 }), m = nodo(n, D.en);
+      for (const [x, y, z, w, h, a, c] of D.c || []) { const b = sombra(new T.Mesh(new T.BoxGeometry(w, h, a), material(c))); b.position.set(x, y, z); b.userData = { pieza: D.q, k: 1 }; m.add(b); }
+      if (D.d) { const [x, y, z, r, h, c] = D.d, b = new T.Mesh(disco(r, h), material(c)); if (D.en === "cuerpo") b.rotation.x = Math.PI / 2; b.position.set(x, y, z); b.userData = { pieza: D.q, k: 1 }; m.add(sombra(b)); }
     }
-    function hilo(k, a, b, c) { const medio = a.clone().lerp(b, .5).add(new T.Vector3(a.x >= 0 ? 3 : -3, 3, 0)), t = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([a, medio, b.clone()]), 24, .5, 6), material(c)); t.userData = { k: 1 }; grupo("h_" + k, [0,0,0], { comp: 1, cable: 1 }).add(t); }
+    // cables: cada hilo por separado, con su enchufe de verdad en la punta
+    const V = v => new T.Vector3(...v), tubo = (n, pts, c, q) => { const t = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 36, .48, 6), material(c)); t.userData = { k: 1, pieza: q }; n.add(sombra(t)); };
+    const fila = (p, z, paso = 2) => Array.from({ length: p.p }, (_, i) => { const t = (i - (p.p - 1) / 2) * paso; return p.w > p.h ? [p.x + t, p.y, z] : [p.x, p.y + t, z]; });
+    const busca = (k, t) => PL[k].piezas.find(q => q.n === t), JP = Object.fromEntries(PL.principal.piezas.filter(q => q.f === "conector").map(q => [q.n, q]));
+    const origen = (k, c) => k === "bateria" ? [-1, 1].map(e => V([14 + e, 11.4, 68.2])) : k === "corazon" ? [-1, 0, 1, 2].map(i => V([(i - .5) * 2.54, -5.6, -.7]).applyMatrix4(EN.pulso)) : fila(busca(k, "Cable a la placa principal"), -1).map(v => V(v).applyMatrix4(EN[k]));
+    for (const k in CABLE) for (const suelto of [0, 1]) {
+      const C = CABLE[k], j = JP[C.a]; if (suelto && !C.suelto) continue;
+      const n = grupo((suelto ? "s_" : "h_") + k, [0,0,0], suelto ? { comp: 1, suelto: 1 } : { comp: 1, cable: 1 }), q = ["El cable de " + C.a.toLowerCase(), "Entra derecho, desde atrás, y en una sola posición."];
+      const m = new T.Group(); m.applyMatrix4(suelto ? M(tr(C.suelto[0] * lado(k), C.suelto[1], C.suelto[2]), rx(C.adelante ? 90 : -90)) : M(EN.principal, tr(j.x, j.y, 0))); n.add(m); m.updateMatrix();
+      const e = sombra(new T.Mesh(new T.BoxGeometry(2 * (j.p - 1) + 2.4, 3.2, 6), material("#FBF8F0"))); e.position.z = -5.8; e.userData = { k: 1, pieza: q }; m.add(e); // de 2,8 a 8,8 mm desde el centro de la placa
+      let de = fila({ ...j, x: 0, y: 0 }, -8.8).map(v => [V(v).applyMatrix4(m.matrix), V([v[0], v[1], -11]).applyMatrix4(m.matrix)]), a = origen(k);
+      const largo = l => l.reduce((t, v, i) => t + v[0].distanceTo(a[i]), 0); if (largo(de) > largo([...de].reverse())) a = a.reverse();
+      const via = suelto ? [[C.suelto[0] * lado(k) * .9, C.suelto[1] + (C.adelante ? 19 : -19), C.suelto[2] + 3]] : C.via(s), cen = de.reduce((t, v) => t.add(v[0]), new T.Vector3()).multiplyScalar(1 / de.length);
+      de.forEach(([p0, p1], i) => { const abre = p0.clone().sub(cen).multiplyScalar(k === "cabecita" && !suelto ? .18 : .45); tubo(n, [p0, p1, ...via.map(v => V(v).add(abre)), a[i]], j.p === 2 ? HILO[i] : HILO[i % HILO.length], q); });
+    }
+    if (equipo.sentido) { const n = grupo("h_sentido", [0,0,0], { comp: 1, cable: 1 }); fila(busca("siesta", "Mi sexto sentido"), -1).slice(0, 4).forEach((v, i) => tubo(n, [V(v).applyMatrix4(EN.siesta), V([16, 14, 62 - i]), V([21.5, 8.5 + i * .6, 46]), V([22.3, 5 - i * 1.6, 36])], HILO[i], ["El cable de su sexto sentido", "Viene soldado al radar."])); }
+    { const n = g.c_vibrador.n; [[13.6, -12.65], [15.6, -12.65]].forEach(([x, y], i) => tubo(n, [[x, y, -1], [x, y - 1.6, -2.4], [12.6 + i, -16.6, -2.4]].map(v => V(v).applyMatrix4(EN.principal)), i ? "#3A8FD6" : "#D63A3A", DENTRO.vibrador.q)); }
   }
 
   function construir() {
@@ -191,7 +215,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     for (const l of ["derecha", "izquierda"]) {
       const t = l === lado ? "botones" : "liso", s = l === "derecha" ? 1 : -1;
       const n = grupo("panel_" + l, [s * (manos ? 22 : 34), 0, 0], { casco: t === "liso" ? 1 : .55 });
-      pone(n, `panel_${t}_${l}`, t === "liso" ? "cuerpo" : "panel");
+      pone(n, `panel_${t === "liso" ? "pulso" : t}_${l}`, t === "liso" ? "cuerpo" : "panel");
       if (t === "botones") for (const i of [0, 1, 2]) pone(n, `boton_${l}_${i}`, "botones");
       if (!manos) pone(grupo("tope_" + l, [s * 16, 0, 0], { casco: 1 }), "tope_" + l, "cuerpo");
     }
@@ -319,10 +343,10 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
       const q = g[k], nueva = guia?.nuevas.includes(k);
       if (guia) { // las nuevas llegan una y otra vez; el cable aparece cuando ya están en su lugar
         const c = (t - desdeT) % 4200, x = quieto ? .45 : Math.min(1, Math.max(0, (c - 500) / 1300)), falta = nueva ? (1 - x) ** 2 * (1 + x) : 0, s = guia.desde[k] || q.sal;
-        q.e = 0; e = guia.z; q.n.position.set(s[0] ?? s.x, s[1] ?? s.y, s[2] ?? s.z).multiplyScalar(falta); q.o = guia.puestas.includes(k) || nueva && (!q.cable || x === 1) ? 1 : 0;
+        q.e = 0; e = guia.z; q.n.position.set(s[0] ?? s.x, s[1] ?? s.y, s[2] ?? s.z).multiplyScalar(falta); q.o = guia.puestas.includes(k) || nueva && (!q.cable || x === 1) ? guia.vidrio?.includes(k) ? .22 : 1 : 0;
         if (nueva && k.startsWith("c_")) q.n.traverse(m => { if (m.material?.emissive) { m.material.emissive.set("#FF9F1C"); m.material.emissiveIntensity = quieto ? .2 : .12 + .12 * Math.sin(t / 180); } });
       } else { q.e += (abierto - q.e) * p; e = Math.max(e, q.e); q.n.position.copy(q.sal).multiplyScalar(q.e); }
-      const ver = guia ? q.o : q.cable && abierto ? 0 : q.comp && k !== "c_pantalla" && !rayos && !abierto ? 0 : rayos && q.casco ? 1 - q.casco * .84 : 1;
+      const ver = guia ? q.o : q.suelto || q.cable && abierto ? 0 : q.comp && k !== "c_pantalla" && !rayos && !abierto ? 0 : rayos && q.casco ? 1 - q.casco * .84 : 1;
       q.o = q.o === undefined ? ver : q.o + (ver - q.o) * (quieto ? 1 : .16); q.n.visible = q.o > .03;
       const trans = q.o < .97;
       q.n.traverse(m => { if (!m.isMesh || m === aro || m.userData.parte === "cara") return; if (m.material.transparent !== trans) { m.material.transparent = trans; m.material.depthWrite = !trans; m.material.needsUpdate = true; } m.material.opacity = trans ? q.o : 1; m.castShadow = !trans; m.renderOrder = trans ? 5 : 0; });

@@ -19,28 +19,29 @@ function grupos() { // las piezas que eligió, por lugar y con su nombre
   const n = {}; for (const t in r) { const x = [...new Set(r[t].map(v => v[1]))]; n[t] = lista(x.map(v => r[t].filter(w => w[1] === v).length > 1 ? plural[v] : uno[v] || "la " + v.toLowerCase())); } return n;
 }
 
-const ADENTRO = ["p_principal", "c_pantalla", "c_equilibrio"];
+const PRINCIPAL = ["p_principal", "c_equilibrio", "c_vibrador"], BLOQUE = [...PRINCIPAL, "c_pantalla"], junto = (l, v) => Object.fromEntries(l.map(k => [k, v]));
 function hacerPasos() {
   const n = grupos(), oido = d.elec.mod.includes("microfono"), manos = !!d.piezas.lado_derecha, bot = d.mano === "d" ? "derecha" : "izquierda", otro = d.mano === "d" ? "izquierda" : "derecha", s = d.mano === "d" ? 1 : -1;
   const pies = n.base || n.pie, adornos = [n.cabeza, n.espalda, n.mano].filter(Boolean);
+  const CAB = ["p_cabecita", oido && "c_oido", "s_cabecita"].filter(Boolean), MAN = ["p_manitos", "s_manitos"], COR = ["c_corazon", "s_corazon"], TAPA = ["c_bateria", "p_siesta", "s_siesta"];
   return [
     { c: "La caja", t: `Todo esto es ${esc(quienEs(d))}`, caja: 1, x: ["Despeja una mesa y pon las piezas a la vista.", "No necesitas herramientas ni soldar nada: todo se enchufa o entra a presión."], bien: "Cada enchufe tiene su nombre escrito y una cantidad distinta de contactos. Si no entra suave, no es ahí." },
-    { c: "Carita", t: "Ponle su carita", base: ["p_principal"], n: ["c_pantalla", "c_equilibrio"], desde: { c_pantalla: [0,-34,0], c_equilibrio: [0,30,0] }, v: "tres", foco: ADENTRO,
-      x: ["Toma la placa principal, la que tiene forma de huevo.", "Enchufa la pantalla donde dice <b>mi carita va aquí</b>.", "Dala vuelta y enchufa la plaquita azul donde dice <b>mi equilibrio va aquí</b>."], bien: "La pantalla queda derecha y pareja con la placa." },
-    { c: "Boca", t: "Su boca y su imán", base: ["frente"], n: ["c_boca", "c_iman"], desde: { c_boca: [0,42,0], c_iman: [0,42,-4] }, v: "dentro", aire: 26,
-      x: [`Toma el frente del cuerpo, el ${nombreColor(colorDe(d, "cuerpo")).toLowerCase()} de la ventana grande, y míralo por dentro.`, "Pon el sensor de la boca justo debajo de la ventana.", "Pon el imán más abajo, en la guatita."], bien: "Acerca uno de los imanes de la comida por fuera: se queda pegado en la guatita." },
-    { c: "Placa", t: "Mete la placa en el cuerpo", n: ADENTRO, mas: ["h_boca"], desde: Object.fromEntries(ADENTRO.map(k => [k, [0,64,0]])), v: "dentro",
-      x: ["Enchufa el cable de la boca en <b>mi boquita</b>, en la cara de adelante de la placa.", "Entra la placa desde atrás, con la pantalla mirando hacia la ventana.", "Empújala hasta que se afirme."], bien: "Desde afuera la pantalla se ve centrada en la ventana." },
-    { c: "Cabecita", t: oido ? "Su cabecita, con oído" : "Su cabecita", n: ["p_cabecita", oido && "c_oido", "h_cabecita"], desde: { p_cabecita: [0,40,26], c_oido: [0,40,44] }, v: "techo",
-      x: [oido && "Enchufa el micrófono donde dice <b>mi orejita</b>.", "Pon la placa de la cabecita arriba, acostada.", "Lleva su cable a <b>mi cabecita</b>."], bien: "La placa queda pegada al techo, para sentir las caricias." },
-    { c: "Costados", t: "Sus dos costados", n: ["p_manitos", "h_manitos", "panel_" + bot, "c_corazon", "h_corazon", "panel_" + otro], desde: { p_manitos: [s*34,0,0], ["panel_" + bot]: [s*50,0,0], c_corazon: [-s*34,0,0], ["panel_" + otro]: [-s*50,0,0] }, v: "costado",
-      x: [`Pon la placa de los botones al lado ${bot === "derecha" ? "derecho" : "izquierdo"} y lleva su cable a <b>mis manitos</b>.`, `Pon el sensor de pulso al lado ${otro === "derecha" ? "derecho" : "izquierdo"} y lleva su cable a <b>mi corazón</b>.`, "Tapa cada uno con su panel, desde afuera y a presión."], bien: "Los tres botones suben y bajan sin trabarse." },
-    { c: "Siesta", t: equipo.sentido ? "Siesta, ronroneo y sexto sentido" : "Siesta y ronroneo", n: ["p_siesta", "h_siesta", "c_vibrador", "h_vibrador", equipo.sentido && "c_sentido", equipo.sentido && "h_sentido"], desde: { p_siesta: [0,56,0], c_vibrador: [0,46,0], c_sentido: [0,64,0] }, v: "dentro",
-      x: ["Pon la placa del USB-C abajo, con la boca hacia atrás, y lleva su cable a <b>mi siesta</b>.", equipo.sentido && "Enchufa el radar en esa misma placa, donde dice <b>mi sexto sentido</b>.", "Lleva el cable del vibrador a <b>mi ronroneo</b> y pégalo a la pared del cuerpo."], bien: "El vibrador queda firme. Si baila, su ronroneo suena a zumbido." },
-    { c: "Pancita", t: "Dale su energía", n: ["c_bateria", "h_bateria"], desde: { c_bateria: [0,60,0] }, v: "dentro",
-      x: ["Pon la batería detrás de la placa.", "Enchúfala en <b>mi pancita</b>: despierta apenas entra."], bien: "Se prende la pantalla y aparece su huevo. Prueba los tres botones antes de cerrarlo." },
+    { c: "Carita", t: "Ponle su carita", base: PRINCIPAL, n: ["c_pantalla"], desde: { c_pantalla: [0,-34,0] }, v: "tres", foco: BLOQUE,
+      x: ["Toma la placa principal, la que tiene forma de huevo.", "Enchufa la pantalla donde dice <b>mi carita va aquí</b>.", "Su equilibrio, su ronroneo y su boca ya vienen puestos en la placa."], bien: "La pantalla queda derecha y pareja con la placa." },
+    { c: "Cabecita", t: oido ? "Su cabecita, con oído" : "Su cabecita", base: ["frente"], n: CAB, desde: junto(CAB, [0,0,-26]), v: "techo", foco: ["p_cabecita"], aire: 24,
+      x: [`Toma el frente del cuerpo, el ${nombreColor(colorDe(d, "cuerpo")).toLowerCase()} de la ventana grande, y míralo por dentro.`, "Mete la placa de la cabecita desde abajo. Apoya primero su lado izquierdo y empuja el derecho hasta el clic.", "Deja su cable colgando hacia atrás."], bien: "No se cae si das vuelta el cuerpo." },
+    { c: "Costados", t: "Sus dos costados", base: ["frente", ...CAB], n: ["panel_" + bot, "panel_" + otro, ...MAN, ...COR], desde: { ["panel_" + bot]: [s*44,0,0], ["panel_" + otro]: [-s*44,0,0], ...junto(MAN, [-s*16,0,-2]), ...junto(COR, [s*16,0,-2]) }, v: "dentro",
+      x: ["Pon los dos paneles desde afuera, a presión.", `Desde adentro, empuja la placa de los botones contra el panel ${bot === "derecha" ? "derecho" : "izquierdo"} hasta el clic.`, `Haz lo mismo con el sensor de pulso en el panel ${otro === "derecha" ? "derecho" : "izquierdo"}.`, "Deja los dos cables colgando hacia atrás."], bien: "Los tres botones suben, bajan y hacen clic." },
+    { c: "Placa", t: "Mete el bloque de la carita", n: BLOQUE, desde: junto(BLOQUE, [0,64,-6]), v: "dentro",
+      x: ["Aparta los cables hacia los lados.", "Entra el bloque desde atrás, con la pantalla mirando hacia la ventana. Bájalo un poco al pasar el techo.", "Empuja hasta que los dos ganchos lo muerdan."], bien: "Desde afuera la pantalla se ve centrada en la ventana." },
+    { c: "Enchufar", t: "Enchufa sus tres cables", n: ["h_cabecita", "h_manitos", "h_corazon"], saca: ["s_cabecita", "s_manitos", "s_corazon"], foco: ["p_principal"], aire: 10, v: "dentro",
+      x: ["Todos los enchufes te miran de frente: entran derecho.", "Siete contactos en <b>mi cabecita</b>.", "Seis en <b>mis manitos</b>.", "Cuatro en <b>mi corazón</b>."], bien: "Cada enchufe tiene una cantidad distinta. Si no entra suave, no es ahí." },
     manos && { c: "Eje", t: "El eje de los brazos", n: ["eje", "palanca"], desde: { eje: [70,0,0], palanca: [0,44,0] }, v: "costado", x: ["Pon la palanca por dentro del cuerpo.", "Pasa el eje de lado a lado, a través de ella."], bien: "El eje gira y la palanca se mueve con él." },
-    { c: "Tapa", t: "Cierra la espalda", n: ["atras"], desde: { atras: [0,70,0] }, v: "dentro", x: ["Guarda los cables hacia adentro.", "Pon la tapa trasera y aprieta parejo por todo el borde."], bien: "No queda ningún cable mordido y el USB-C se asoma por atrás." },
+    { c: "Tapa", t: "Prepara su espalda", base: ["atras"], n: TAPA, desde: { c_bateria: [0,-46,0], ...junto(["p_siesta", "s_siesta"], [0,-40,0]) }, v: "tres", foco: ["atras"], aire: 10,
+      x: ["Toma la tapa trasera y mírala por dentro.", "Encaja la batería en su bolsillo, con los cables hacia arriba.", "Desliza la placa del USB-C en sus rieles, con la boca hacia el agujero."], bien: "El USB-C se asoma justo en su ventana." },
+    { c: "Energía", t: equipo.sentido ? "Energía y sexto sentido" : "Dale su energía", n: ["atras", "c_bateria", "p_siesta", "h_siesta", "h_bateria", equipo.sentido && "c_sentido", equipo.sentido && "h_sentido"], saca: ["s_siesta"], desde: { ...junto(["atras", "c_bateria", "p_siesta"], [0,34,0]), c_sentido: [0,30,0] }, v: "dentro", sin: ["atras"], vidrio: ["c_bateria"], foco: ["p_principal", "p_siesta"], aire: 8,
+      x: ["Acerca la tapa sin cerrarla.", "Nueve contactos en <b>mi siesta</b>.", equipo.sentido && "Pega el radar en el costado de abajo.", "Dos contactos en <b>mi pancita</b>: despierta apenas entra."], bien: "Se prende la pantalla y aparece su huevo. Prueba los tres botones antes de cerrarlo." },
+    { c: "Cerrar", t: "Cierra la espalda", n: ["atras"], desde: { atras: [0,46,0] }, v: "dentro", x: ["Acomoda los cables en el espacio que queda delante de la batería.", "Aprieta la tapa parejo por todo el borde."], bien: "No queda ningún cable mordido." },
     { c: "Cascarón", t: "Ponle su cascarón", n: ["cascaron", "abajo_derecha", "abajo_izquierda", "abajo_centro"], desde: { cascaron: [0,0,-42], abajo_derecha: [0,0,-66], abajo_izquierda: [0,0,-66], abajo_centro: [0,0,-66] }, v: "debajo",
       x: ["Sube el cascarón desde abajo.", pies ? `Pon ${pies}: con eso queda firme.` : "Pon la tapita de abajo: con eso queda firme."], bien: "Se para solo, sin tambalearse." },
     { c: "Vestirlo", t: "Los últimos detalles", n: ["marco", "tope_derecha", "tope_izquierda", "lado_derecha", "lado_izquierda", "arriba_izquierda", "arriba_centro", "arriba_derecha", "espalda"], desde: { marco: [0,-44,0], espalda: [0,50,0] }, v: "tres",
@@ -53,7 +54,7 @@ let P = hacerPasos();
 const laCaja = () => {
   const n = grupos(), f = (c, t) => `<li><i style="background:${c}"></i>${t}</li>`, cu = colorDe(d, "cuerpo"), de = t => colorDe(d, Object.keys(ENCAJES).find(l => tipo(l) === t && d.piezas[l]));
   return `<h3>Su cuerpo</h3><ul class="caja3">${f(cu, "Frente, tapa trasera y dos paneles")}${f(colorDe(d, "cascaron"), `Cascarón ${CASCARONES[d.cascaron].toLowerCase()}`)}${f(colorDe(d, "marco"), "Marco de la pantalla")}${["cabeza", "mano", "pie", "base", "espalda"].filter(t => n[t]).map(t => f(de(t), mayus(n[t].replace(/^(las|los|la|el) /, "")))).join("")}</ul>
-<h3>Lo de adentro</h3><ul class="caja3">${f(`var(--p-${equipo.placa})`, "Cuatro placas: principal, siesta, manitos y cabecita")}${f("#101018", "Pantalla")}${f("#C9CDD8", "Batería")}${f("#2A54B8", "Sensor de equilibrio")}${f("#7B2FA0", "Sensor de pulso")}${f("#C3C7CF", "Vibrador, sensor de la boca e imán de la guatita")}${d.elec.mod.includes("microfono") ? f("#2F8F5B", "Micrófono") : ""}${equipo.sentido ? f("#1F5A3A", "Radar") : ""}${f("#D9DDE5", "Cuatro imanes para su comida")}</ul>`;
+<h3>Lo de adentro</h3><ul class="caja3">${f(`var(--p-${equipo.placa})`, "Cuatro placas: principal, siesta, manitos y cabecita")}${f("#101018", "Pantalla")}${f("#C9CDD8", "Batería")}${""}${f("#7B2FA0", "Sensor de pulso")}${f("#D9DDE5", "Imán de la guatita, ya puesto en el cuerpo")}${d.elec.mod.includes("microfono") ? f("#2F8F5B", "Micrófono") : ""}${equipo.sentido ? f("#1F5A3A", "Radar") : ""}${f("#D9DDE5", "Cuatro imanes para su comida")}</ul>`;
 };
 const elegirOrden = () => ordenes.length < 2 && !(ordenes.length && ordenes[0].codigo !== codificar(d)) ? "" : `<h3>¿Cuál vas a armar?</h3><div class="lug">${ordenes.slice(0, 6).map((o, i) => `<button data-orden="${i}" aria-pressed="${o.codigo === codificar(d)}">${esc(o.quien)}</button>`).join("")}</div>`;
 
@@ -66,9 +67,9 @@ function pintar(foco) {
   if (foco) $("#panel h2").focus({ preventScroll: true });
   if (!m3) return;
   if (p.caja || p.fin) { m3.guiar(null); m3.abrir(p.caja ? 1 : 0); encuadrar(); if (p.fin) { m3.sentir("feliz", 5000); if (foco) confeti($("#escena"), [colorDe(d, "cascaron"), colorDe(d, "cuerpo"), "#FFC247", "#FF7A5C"]); } return; }
-  // lo de los pasos anteriores ya está puesto; el 1 y el 2 se arman por separado y se juntan en el 3
-  const antes = P.slice(1, paso).flatMap(s => [...(s.base || []), ...s.n, ...(s.mas || [])]).filter(k => !p.n.includes(k));
-  const puestas = p.base || antes; m3.abrir(0); m3.guiar({ puestas, nuevas: [...p.n, ...(p.mas || [])], desde: p.desde, foco: p.foco, aire: p.aire, vista: p.v });
+  // lo de los pasos anteriores ya está puesto, menos los cables sueltos que ya se enchufaron y lo que tapa la vista
+  const antes = P.slice(1, paso).flatMap(s => [...(s.base || []), ...s.n, ...(s.mas || [])]).filter(k => !p.n.includes(k) && !P.slice(1, paso + 1).some(s => s.saca?.includes(k)));
+  const puestas = p.base || antes; m3.abrir(0); m3.guiar({ puestas, nuevas: p.n.filter(k => !p.sin?.includes(k)), desde: p.desde || {}, vidrio: p.vidrio, foco: p.foco, aire: p.aire, vista: p.v });
 }
 const encuadrar = () => { const p = P[paso]; m3?.todo(p.caja ? "tres" : p.fin ? "frente" : p.v, !!p.caja); };
 $("#mas").onclick = () => m3?.acercar(1.5); $("#menos").onclick = () => m3?.acercar(1 / 1.5); $("#todo").onclick = encuadrar;
