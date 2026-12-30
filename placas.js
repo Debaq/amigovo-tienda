@@ -36,7 +36,7 @@ export const disco = (r, h) => prisma(circulo(r), -h / 2, h / 2);
 const en = (m, x, y, z) => { m.position.set(x, y, z); return m; };
 
 // Una pieza, apoyada en z = 0 y mirando hacia +z.
-function pieza(p) {
+export function pieza(p) {
   const g = new T.Group(), { w, h, z, c } = p, ORO = "#D9B44A", PLATA = "#C9CDD6";
   if (p.f === "punto") g.add(cilindro(Math.min(w, h) / 2, 0, .15, ORO, .35, .6));
   else if (p.f === "zocalo") {

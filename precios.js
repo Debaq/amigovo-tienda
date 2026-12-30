@@ -33,6 +33,17 @@ export const EXTRAS = {
   comida: { nombre: "Kit de comida", precio: 6990, detalle: "Cerámica en frío de colores y cuatro imanes más, para inventarle platos." },
 };
 
+// Piezas sueltas (piezas.html). Un amigovo completo por separado tiene que costar más que el kit y que el armado.
+export const SUELTAS = {
+  frente: 5990, atras: 4490, marco: 1990, soporte: 2490, panel_botones: 1490, botones: 990, panel_pulso: 1490, eje: 790, palanca: 590, topes: 490,
+  tapon_cabeza: 290, tapon_espalda_arriba: 290, tapon_espalda_abajo: 290, tapon_abajo: 390,
+  cascaron: 6990, cabeza: 1490, mano: 2490, pie: 2490, espalda: 1490, base_soporte: 2490, base_nido: 3490,
+  principal: 27990, siesta: 5990, manos: 3990, cabeza_placa: 3990, cabeza_oido: 11990, siesta_sentido: 17990, pantalla: 5990, pulso: 4990, bateria1000: 9990, bateria2000: 14990,
+  tornillo: 100, iman: 390,
+  cerebro: 7990, equilibrio: 1990, vibrador: 1490, microfono: 2990, radar: 6990, aire: 1490, boca: 990, reloj: 1290, cargador: 1290, guardian: 790, regulador: 790, luz: 590, buzzer: 990, ojo: 590, usb: 990, usb_prot: 790,
+  transistores: 990, diodos: 690, cristal: 590, resistencias: 1490, condensadores: 1990, boton: 490, conectores: 1990, zocalo: 690, cables: 3990, peladas: 12990,
+};
+
 export const ENTREGAS = {
   retiro: { nombre: "Retiro en persona", detalle: "Coordinamos lugar y hora contigo.", precio: 0, nota: "Gratis" },
   envio: { nombre: "Envío por pagar", detalle: "Pagas el despacho al recibirlo.", precio: 0, nota: "Por pagar" },

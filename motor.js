@@ -7,7 +7,7 @@ let datos; const mallas = new Map();
 export const cargar = () => datos ||= fetch(new URL("./datos/piezas.json", import.meta.url)).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
 
 const bytes = (b, C) => { const s = atob(b), n = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) n[i] = s.charCodeAt(i); return new C(n.buffer); };
-function malla(G, k) {
+export function malla(G, k) {
   if (mallas.has(k)) return mallas.get(k);
   const m = G.m[k], v = bytes(m.v, Int16Array), p = new Float32Array(v.length);
   for (let i = 0; i < v.length; i++) p[i] = v[i] * m.k + m.c[i % 3];
@@ -96,7 +96,7 @@ const cerca = Math.min(...puntos.map(m => Math.hypot(p[0] - m[0], p[1] - m[1], p
 // Lo de adentro, con las medidas y posiciones de carcasa/solidos.py (ahí se comprueba que quepa y se pueda armar).
 // en: marco donde vive (una placa, o "cuerpo"). c: cajas [x, y, z, ancho, fondo, alto, color]. d: disco [x, y, z, radio, alto, color]. sal: hacia dónde sale al abrirlo.
 const Y = 3; // cuánto más atrás queda la tapa que en el primer cuerpo grande
-const DENTRO = {
+export const DENTRO = {
   bateria: { sal: [0,40,0], en: "bateria", c: [[0,5,24,34,10,48,"#C9CDD8"],[0,5,49,34,10,2,"#E8B93A"]], q: ["Su batería", "De aquí saca energía. Se enchufa y se puede cambiar."] },
   equilibrio: { sal: [0,0,0], en: "principal", c: [[0,29.1,-4.1,20.5,14.5,1.6,"#2A54B8"],[0,29,-5.4,3,3,1,"#15161C"],[0,23.25,-2.05,20.3,2.5,2.5,"#1C1B22"]], q: ["Su equilibrio", "Nota si lo mueves, lo cargas o lo zamarreas. Viene puesto."] },
   vibrador: { sal: [0,0,0], en: "cuerpo", x: 1, d: [24.9,13.2,40,5,3,"#C3C7CF"], q: ["Su ronroneo", "Vibra cuando le haces cariño. Viene soldado a la placa y se pega a la pared, para que se sienta en la mano."] },
