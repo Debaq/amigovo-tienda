@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crea tu Amigovo</title><meta name="description" content="Elige su cascarón, sus piezas, sus colores y su carácter. Ves el precio mientras lo armas.">
+<link rel="icon" href="img/icono.png"><link rel="stylesheet" href="estilo.css"><link rel="modulepreload" href="lib/three.js"></head>
+<body class="crear">
+<header><a class="logo" href="index.html">Amigovo</a><ol id="pasos" aria-label="Pasos"></ol></header>
+<main id="escena"><h1 class="oculto">Crea tu Amigovo</h1><p id="espera" role="status">Sacando las piezas de la caja…</p>
+<canvas id="vista" aria-label="Tu Amigovo en 3D. Arrastra para girarlo."></canvas><p id="nombre"></p><button id="sonido" aria-pressed="true">Sonido</button>
+<div id="nacer" hidden></div>
+<div class="mandos"><button id="azar">Sorpréndeme</button><button data-v="frente">Frente</button><button data-v="atras">Espalda</button><button id="abrir" aria-pressed="false">Abrir</button></div></main>
+<aside class="lado" aria-label="Opciones"><div id="panel" tabindex="-1"></div>
+<div class="pie"><div aria-live="polite"><b id="total"></b><small id="detalle"></small></div><button class="boton f" id="sig"></button></div></aside>
+<section class="orden" id="orden" hidden aria-label="Tu orden"></section>
+<noscript>Para crear tu Amigovo necesitas activar JavaScript.</noscript>
+<script type="module" src="crear.js"></script></body></html>

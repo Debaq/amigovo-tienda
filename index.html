@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigovo, una mascota que aprende de ti</title>
+<meta name="description" content="Sale de un huevo, aprende de cómo lo tratas y crece durante tres años. Diseña el tuyo en 3D.">
+<meta property="og:title" content="Amigovo, una mascota que aprende de ti"><meta property="og:description" content="Sale de un huevo, aprende de cómo lo tratas y crece durante tres años. Diseña el tuyo en 3D."><meta property="og:image" content="https://debaq.github.io/amigovo-tienda/img/og.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icono.png"><link rel="stylesheet" href="estilo.css"></head>
+<body>
+<header class="cab"><div class="ancho"><a class="logo" href="#inicio">Amigovo</a><nav aria-label="Secciones"><a href="#trato">Cómo reacciona</a><a href="#vida">Su vida</a><a href="#precios">Precios</a><a href="#preguntas">Preguntas</a></nav><a class="boton f" data-crear href="crear.html">Crear el mío</a></div></header>
+<main id="inicio">
+<section class="heroe"><div class="ancho">
+<div><h1>Sale de un huevo y aprende de ti.</h1><p class="baj">Amigovo es una mascota de unos 9 cm que cabe en tu mano. Su personalidad depende de cómo lo tratas, y crece durante tres años.</p>
+<div class="compra"><a class="boton f" data-crear href="crear.html">Crear el mío</a><b>Desde <span data-desde>$59.990</span></b><a class="enlace" id="volver" href="crear.html" hidden></a></div>
+<div class="elige" role="group" aria-label="Personajes"><button data-per="Yema" aria-pressed="true">Yema</button><button data-per="Brote" aria-pressed="false">Brote</button><button data-per="Chispa" aria-pressed="false">Chispa</button><button data-per="Tuerca" aria-pressed="false">Tuerca</button></div></div>
+<div class="muneco"><img src="img/per-yema.webp" alt="Yema, un Amigovo amarillo con medio cascarón puesto" fetchpriority="high"><canvas aria-label="Amigovo en 3D. Arrastra para girarlo."></canvas></div>
+</div></section>
+
+<section class="sec trato" id="trato"><div class="ancho"><div><h2>No habla. Te contesta con los ojos.</h2><p class="intro">También con luz, sonidos y vibraciones. Prueba qué hace: son las animaciones reales de su pantalla.</p>
+<div class="gestos" role="group" aria-label="Gestos"><button data-g="caricia" data-alt="Ojos de corazón" aria-pressed="true">Acariciarlo <span>Ronronea</span></button><button data-g="chocala" data-alt="Ojos felices" aria-pressed="false">Chocarle la mano <span>Dos notas y una palmada</span></button><button data-g="sacudida" data-alt="Ojos en espiral, mareado" aria-pressed="false">Sacudirlo <span>Se marea y confía menos en ti</span></button><button data-g="triste" data-alt="Ojos caídos con una lágrima" aria-pressed="false">Dejarlo solo <span>A veces se le cae una lágrima</span></button><button data-g="hambre" data-alt="Ojos ansiosos color naranja" aria-pressed="false">Olvidar cargarlo <span>Su batería es su hambre</span></button></div></div>
+<div class="pantalla"><img class="px" id="reaccion" src="img/pantalla/caricia.gif" width="252" height="252" alt="Ojos de corazón"></div></div></section>
+
+<section class="sec noche" id="vida"><div class="ancho"><h2>Tres años juntos</h2><p class="intro">No basta con que pase el tiempo: para crecer necesita cariño, unas 20 interacciones al día. Si lo descuidas se pone triste o se enferma, pero no se muere.</p>
+<ol class="vida">
+<li><img class="px" loading="lazy" src="img/pantalla/huevo.gif" width="252" height="252" alt=""><b>Huevo</b><time>Al llegar</time><p>Se rompe con tres gestos de cariño.</p></li>
+<li><img class="px" loading="lazy" src="img/pantalla/bebe.gif" width="252" height="252" alt=""><b>Bebé</b><time>Primer día</time><p>Duerme, pide comida y pide mimos.</p></li>
+<li><img class="px" loading="lazy" src="img/pantalla/nino.gif" width="252" height="252" alt=""><b>Niño</b><time>2 semanas</time><p>Juega, se esconde y te hace preguntas.</p></li>
+<li><img class="px" loading="lazy" src="img/pantalla/joven.gif" width="252" height="252" alt=""><b>Joven</b><time>2 meses</time><p>Quiere salir y cuenta tus pasos.</p></li>
+<li><img class="px" loading="lazy" src="img/pantalla/adulto.gif" width="252" height="252" alt=""><b>Adulto</b><time>6 meses</time><p>Inventa canciones y baila.</p></li>
+<li><img class="px" loading="lazy" src="img/pantalla/sabio.gif" width="252" height="252" alt=""><b>Sabio</b><time>2 años</time><p>Va más lento. A los tres años puede dejarte un huevo heredero.</p></li>
+</ol></div></section>
+
+<section class="sec"><div class="ancho"><h2>Tres botones: sí, tal vez y no</h2><p class="intro">Con eso conversa, juega y te ayuda en el día.</p>
+<div class="dia">
+<div><img class="px" loading="lazy" src="img/pantalla/simon.gif" width="252" height="252" alt="Juego de repetir secuencias"><h3>Siete juegos</h3><p>Simón, escondidas, equilibrio, baile. Aparecen a medida que crece.</p></div>
+<div><img class="px" loading="lazy" src="img/pantalla/aventura.gif" width="252" height="252" alt="Texto de una aventura con las respuestas sí, tal vez y no"><h3>Cuatro aventuras</h3><p>Historias que cambian con tus respuestas, y que también lo cambian a él.</p></div>
+<div><img class="px" loading="lazy" src="img/pantalla/alarma_sonando.gif" width="252" height="252" alt="Ojos muy abiertos y un aviso de remedio"><h3>Alarmas</h3><p>Te despierta o te recuerda un remedio. Se apaga con una caricia.</p></div>
+<div><img class="px" loading="lazy" src="img/pantalla/respira_conmigo.gif" width="252" height="252" alt="Ojos que guían la respiración"><h3>Respirar juntos</h3><p>Guía tu respiración con los ojos y una vibración suave.</p></div>
+</div></div></section>
+
+<section class="sec dentro"><div class="ancho"><img loading="lazy" src="img/abierto.webp" alt="Amigovo desarmado: tapa, marco, cascarón, patitas y electrónica"><div><h2>Se arma, se abre y se cambia de ropa</h2><p class="intro">Las piezas entran a presión. Puedes cambiarle el cascarón, las patitas o los cuernos cuando quieras.</p>
+<dl><div><dt>Siente</dt><dd>Caricias en la cabeza y en la manito, movimiento y luz</dd></div><div><dt>Se expresa</dt><dd>Pantalla a color, luz, sonido y vibración</dd></div><div><dt>Se carga</dt><dd>Por USB-C</dd></div><div><dt>Recuerda</dt><dd>Todo queda guardado en él, sin cuenta ni nube</dd></div></dl></div></div></section>
+
+<section class="sec" id="precios"><div class="ancho"><h2>Elige cómo lo recibes</h2><div class="precios" id="lista"></div><p class="bajo" id="extras"></p></div></section>
+
+<section class="sec preg" id="preguntas" style="padding-top:0;margin-inline:auto;width:min(820px,100% - 36px)"><h2>Preguntas</h2>
+<details><summary>¿Necesita internet o una aplicación?</summary><p>No. Vive solo. Si quieres, abre su propia página en tu WiFi para programar alarmas, ponerle nombre o respaldar su memoria.</p></details>
+<details><summary>¿Qué necesito para armar el kit?</summary><p>Un soldador, paciencia y una tarde. La guía va paso a paso y en cada paso hay una prueba para saber si vas bien.</p></details>
+<details><summary>¿Se pierde todo si se apaga?</summary><p>No. Su memoria queda guardada, y al encender se pone al día. Puede que te pregunte por qué lo dejaste a oscuras.</p></details>
+<details><summary>¿Los colores quedan iguales a la pantalla?</summary><p>Muy parecidos. Son plásticos impresos en 3D, así que el tono puede variar un poco y se notan las capas.</p></details>
+<details><summary>¿Cuándo llega?</summary><p>Se fabrica después de tu orden. Te confirmamos el plazo al recibirla.</p></details></section>
+
+<section class="final"><div class="ancho"><h2>Tu huevo todavía no existe. Diséñalo.</h2><a class="boton f" data-crear href="crear.html">Crear el mío</a></div></section>
+</main>
+<footer><div class="ancho"><span>Amigovo</span><span>Tienda de prueba. Las órdenes no se cobran.</span></div></footer>
+<script type="module" src="portada.js"></script></body></html>
