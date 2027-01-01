@@ -14,6 +14,7 @@ export const LUGARES = {
   feria: { n: "La feria", x: 0, z: 600, r: 92, p: [0, 745], a: 232, can: "feria", cielo: ["#E0785A", "#F7B27A", "#FFE6AE"] },
   lago: { n: "El embarcadero", x: -610, z: 450, r: 176, p: [-560, 655], a: 150, can: "lago", cielo: ["#2F7FC4", "#7CC8E8", "#E4F4E4"] },
   biblioteca: { n: "La biblioteca", x: -770, z: -50, r: 124, p: [-730, 120], a: 262, can: "manual", cielo: ["#8A5E8C", "#D99A8E", "#FBE0B0"] },
+  globo: { n: "El globo", x: -400, z: 262, r: 58, p: [-372, 372], a: 350, can: "globo", cielo: ["#4C9BE0", "#9FD4F5", "#FFE9C4"] },
   claro: { n: "El claro", x: -560, z: -590, r: 0, p: [-540, -540], a: 130, can: "claro", cielo: ["#4E9F8C", "#A8DAA8", "#FDF0BE"] },
 };
 // Los músicos perdidos: dónde están y qué dice quien los vio
@@ -79,7 +80,7 @@ export function terreno() {
 
   function flor(X, Z, h = 9 + r() * 12) { palo("#4E8A68", X, 0, Z, .8, h); M.pon(b, ["#FF7A5C", "#FFF1D8", "#FFC247", "#F7A8BC", "#B394E6"][Math.floor(r() * 5)], [X, h, Z], [4.6, 2.6, 4.6]); M.pon(b, "#FFC247", [X, h + 1.6, Z], 1.9); }
   // --- Bosque, flores y pasto ---
-  for (let i = 0, n = 0; i < 900 && n < 74; i++) { const a = r() * 7, R = 240 + Math.sqrt(r()) * 830, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, 34)) continue; n++; const h = 62 + r() * 62;
+  for (let i = 0, n = 0; i < 900 && n < 74; i++) { const a = r() * 7, R = 240 + Math.sqrt(r()) * 830, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, 34)) continue; n++; const h = 62 + r() * 62; if (Math.abs(X - LUGARES.globo.x - 20) < 190 && Z > LUGARES.globo.z - 60 && Z < LUGARES.globo.z + 560) continue; // delante del globo queda despejado: ahí llegan las visitas y se sacan la foto
     if (n % 3) { palo("#7A5A4A", X, 0, Z, 6, h * .5); for (let j = 0; j < 4; j++) M.pon(B, ["#5FA27A", "#74B586", "#4E8F6C", "#9CCB7E"][(n + j) % 4], [X + (j - 1.5) * 11, h * .62 + j % 2 * 17, Z + (j % 3 - 1) * 9], [25 + j % 2 * 7, 22 + j % 3 * 4, 24]); } else { palo("#6B4A45", X, 0, Z, 5, h * .3); for (let j = 0; j < 3; j++) M.pon(cono(8), ["#3F7F62", "#4A8E6C", "#5A9F78"][j], [X, h * (.2 + j * .27), Z], [31 - j * 7, h * .5, 31 - j * 7]); } }
   for (let i = 0, n = 0; i < 900 && n < 170; i++) { const a = r() * 7, R = 210 + Math.sqrt(r()) * 850, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, -14)) continue; n++; flor(X, Z); }
   for (let i = 0, n = 0; i < 1400 && n < 330; i++) { const a = r() * 7, R = 200 + Math.sqrt(r()) * 870, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, -20)) continue; n++; for (let k = 0; k < 3; k++) M.pon(K, ["#5A9C73", "#69A97B", "#98CB92"][k], [X + k * 2 - 2, -1, Z + r() * 3], [1.5, 9 + r() * 12, 1.5], [(r() - .5) * .7, 0, (r() - .5) * .7]); }
