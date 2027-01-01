@@ -75,7 +75,7 @@ function revisar() { // ¿en qué lugar está?
 let ambiente = "kiosco";
 function encontrar(k) {
   const g = perdidos[k]; delete perdidos[k]; g.removeFromParent(); Mu.encontrar(k); voz("orden"); yo.p?.sentir("feliz", 2600); contar(); V.set(yo.x, 90, yo.z).project(cam); corazones((V.x + 1) / 2 * innerWidth, (1 - V.y) / 2 * innerHeight, 8);
-  const n = Mu.banda.size; aviso(`Encontraste ${MUS[k].n.replace(/^(La|El|Las)/, a => a.toLowerCase())}.`, n < TODOS ? `Desde ahora ${/^Las/.test(MUS[k].n) ? "suenan" : "suena"} en todas las canciones. ${n} de ${TODOS}.` : "Está la banda completa. Te esperan en el kiosco.");
+  const n = Mu.banda.size; aviso(`Encontraste ${MUS[k].n.replace(/^(La|El|Las)/, a => a.toLowerCase())}.`, n < TODOS ? `Escucha: ahora ${/^Las/.test(MUS[k].n) ? "les" : "le"} toca. Después se turna con la banda. ${n} de ${TODOS}.` : "Está la banda completa. Te esperan en el kiosco.");
 }
 let apaga; function aviso(a, b) { const n = $("#aviso"); n.innerHTML = `<b>${a}</b><span>${b}</span>`; n.classList.add("ya"); clearTimeout(apaga); apaga = setTimeout(() => n.classList.remove("ya"), 5200); }
 const contar = () => { $("#cuenta").innerHTML = `${Mu.banda.size} de ${TODOS}<span> músicos</span>`; }; contar();
@@ -89,7 +89,7 @@ const FAQ = [["¿Necesita internet o una aplicación?", "No. Vive solo. Si quier
 const ir = (h, t, f = 1) => `<a class="boton ${f ? "f" : "b"}" href="${h}">${t}</a>`, bot = (a, t, f = 1) => `<button class="boton ${f ? "f" : "b"}" data-t="${a}">${t}</button>`;
 let etapa = 0, cosa = 0;
 const TARJETAS = {
-  kiosco: () => { const n = Mu.banda.size; return `<h2>El kiosco</h2><p>${n < TODOS ? `La banda se perdió por la isla. ${n ? `Has encontrado ${n} de ${TODOS}.` : "Son ocho músicos."} Cada uno que encuentras se suma a la música de toda la web.` : "La banda está completa y lista para tocar."}</p><div class="ta-b">${n < TODOS ? "" : bot(concierto ? "callar" : "concierto", concierto ? "Terminar el concierto" : "Dar el concierto")}${bot("rocola", "Abrir la rocola", n < TODOS)}</div>`; },
+  kiosco: () => { const n = Mu.banda.size; return `<h2>El kiosco</h2><p>${n < TODOS ? `La banda se perdió por la isla. ${n ? `Has encontrado ${n} de ${TODOS}.` : "Son ocho músicos."} Los que encuentras se turnan para tocar en toda la web.` : "La banda está completa y lista para tocar."}</p><div class="ta-b">${n < TODOS ? "" : bot(concierto ? "callar" : "concierto", concierto ? "Terminar el concierto" : "Dar el concierto")}${bot("rocola", "Abrir la rocola", n < TODOS)}</div>`; },
   nidal: () => `<h2>El nidal</h2><p>${Object.keys(HUEVOS).length} huevos, y cada uno se porta distinto. De aquí sale el tuyo.</p><div class="ta-b">${ir("crear.html?nuevo", "Buscar mi huevo")}${mio ? ir("crear.html", mio.nombre ? `Volver con ${esc(mio.nombre)}` : "Seguir con el que dejé", 0) : ""}</div>`,
   tiempo: () => { const [g, n, t, q] = EDADES[etapa]; return `<h2>Tres años juntos</h2><div class="ta-f"><img class="px" src="img/pantalla/${g}.gif" width="252" height="252" alt=""><div><h3>${n} <small>${t}</small></h3><p>${q}</p></div></div><div class="ta-b">${etapa ? bot("menos", "Bajar", 0) : ""}${etapa < 5 ? bot("mas", "Subir") : ""}</div><p class="ta-n">Para crecer necesita cariño, unas 20 interacciones al día.</p>`; },
   veterinario: () => `<h2>El veterinario</h2><p>Una vez al mes le toca control. Él no te avisa: si se te olvida, se resfría. Hoy atiendes tú.</p><div class="ta-b">${ir("veterinario.html", "Entrar a la consulta")}</div>`,

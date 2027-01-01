@@ -54,7 +54,7 @@ export const CANCIONES = {
     forma: ["A arp pad", "A mel arp pad", "A mel arp pad bajo bat", "B mel arp pad bajo bat", "B mel mel2 arp pad bajo bat", "A mel2 arp pad bajo bat", "A mel arp"] },
 
   lago: { n: "Tres botones", bpm: 132, tono: 7, div: 2, pulsos: 4, swing: 0,
-    voces: { mel: { i: "chip", v: .6, o: -12 }, mel2: { i: "chip2", v: .4, o: -12 }, arp: { i: "chip2", p: "0 1 2 3 0 1 2 3", v: .28 }, bajo: { i: "bajochip", p: "1 1 8 1 1 1 8 5", v: .7 }, bat: { k: "x.x.x.x.", s: "..x...x.", h: ".x.x.x.x", v: .45 } },
+    voces: { mel: { i: "chip", v: 1.5, o: -12 }, mel2: { i: "chip2", v: .9, o: -12 }, arp: { i: "chip2", p: "0 1 2 3 0 1 2 3", v: .6 }, bajo: { i: "bajochip", p: "1 1 8 1 1 1 8 5", v: 1.5 }, bat: { k: "x.x.x.x.", s: "..x...x.", h: ".x.x.x.x", v: .7 } },
     sec: {
       A: { ac: "C G Am F C G F.G C", mel: "8 - 5 - 3 - 5 - | 7 - 5 - 2 - . . | 8 - 6 - 3 - 6 - | 6 - - 5 4 - . . | 3 - 5 - 8 - 10 - | 9 - 7 - 5 - . . | 6 - 8 6 7 - 9 7 | 8 - . 8 8 - . ." },
       B: { ac: "Am Em F C Am Em F G", mel: "10 - . 10 10 - 9 8 | 7 - - - 5 - . . | 8 - . 8 8 - 6 4 | 5 - - - 3 - . . | 10 - . 10 10 - 9 8 | 7 - 8 - 7 - 5 - | 6 - 8 - 6 - 4 - | 5 - 7 - 9 - . ." } },

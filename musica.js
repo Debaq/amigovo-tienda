@@ -72,6 +72,7 @@ const COLA = { kalimba: 1.4, cajita: 1.9, marimba: .7, vibra: 1.95, k: .3, t: .4
 const DIRECTO = { cuerda: 1, arpa: 1, pizz: 1, charango: 1 };
 async function dibujar() { if (ocupado) return; ocupado = true; while (cola2.length) { const [k, fn, seg, sr] = cola2.shift(); try { const x = new OfflineAudioContext(1, Math.ceil(seg * sr), sr), g = C; C = x; fn(x.destination); C = g; const b = await x.startRendering(); hechas.set(k, b); if (hechas.size > 320) hechas.delete(hechas.keys().next().value); } catch { hechas.set(k, null); } } ocupado = false; }
 function dar(i, t, m, d, v, o) {
+  notas++;
   const T = TAMBOR[i], fn = T ? (t, v, o) => T(t, v, o) : (t, v, o) => INST[i](t, m, d, v, o); if (DIRECTO[i]) return fn(t, v, o);
   const k = T ? i : i + m + (COLA[i] ? "" : "/" + d.toFixed(2)), b = hechas.get(k); if (b) { const s = C.createBufferSource(), g = C.createGain(); hechas.delete(k); hechas.set(k, b); s.buffer = b; g.gain.value = v; s.connect(g).connect(o); s.start(t); return; }
   fn(t, v, o); if (b === undefined && !cola2.some(q => q[0] === k)) { cola2.push([k, o => fn(0, 1, o), COLA[i] || d + RESTO[i], SUAVES[i] ? 22050 : 44100]); if (!ensayando) dibujar(); }
@@ -97,12 +98,22 @@ export const banda = new Set(lee(localStorage, "amigovo.banda", [])); // los mú
 export const callados = new Set(lee(localStorage, "amigovo.callados", [])); // y los que mandó a descansar
 let timbre = {}; // un lugar puede cambiar el instrumento de una voz: el huevo que se está mirando, por ejemplo
 
+// La banda se turna: en cada parte tocan a lo más dos, uno que acompaña y uno que canta, y ocupan el lugar de alguien en vez de sumarse encima.
+const ACOMPANA = ["charango", "marimba", "acordeon", "tambor"], CANTA = ["flauta", "campanas", "coro", "silbido"], OCUPA = { charango: ["arp", "ac"], marimba: ["arp", "ac"], acordeon: ["ac", "arp"], tambor: [], flauta: ["mel2"], campanas: ["mel2"], silbido: ["mel2"], coro: ["pad", "mel2"] };
+let recien = null, notas = 0; export let tocando = [];
+function turnar(est) {
+  est.turno = (est.turno ?? -1) + 1; const hay = l => l.filter(k => banda.has(k) && !callados.has(k)), a = hay(ACOMPANA), b = hay(CANTA), t = est.turno, l = [];
+  if (recien && banda.has(recien)) l.push(recien); // el que acaba de llegar se presenta solo
+  else { if (a.length && (t % 3 !== 2 || !b.length)) l.push(a[Math.floor(t / 2) % a.length]); if (b.length && (t % 3 !== 0 || !a.length)) l.push(b[t % b.length]); }
+  recien = null; est.van = l; tocando = l; if (!ensayando) setTimeout(() => { for (const f of oyentes) f(); }, 0);
+}
 function tocarCompas(S, M, n, t0, seg, est) { // escribe un compás completo
   const c = S.comp[n % S.comp.length], sec = S.sec[c.s], ac = sec.ac[c.j], en = p => { const f = Math.floor(p), par = S.div % 2 === 0 ? f % 2 : 0; return t0 + (p + (par ? S.swing : 0)) * seg; }, acEn = p => ac[Math.min(ac.length - 1, Math.floor(p / S.P * ac.length))];
   const V = ac.map(a => est.v = voicing(a, S.tono, 62, est.v)), vEn = p => V[Math.min(V.length - 1, Math.floor(p / S.P * V.length))], hum = () => .9 + Math.random() * .2, rep = (l, fn) => l.forEach(([p, s, d]) => fn(p, s, d));
+  if (!est.van || c.j === 0 || recien) turnar(est); const fuera = est.van.flatMap(k => OCUPA[k]);
   const suena = (voz, i, t, m, d, v) => dar(i, t, m, d, v * hum(), M.de(i, PAN[voz] ?? 0));
   for (const q of c.con) {
-    const v = S.voces[q]; if (!v) continue; const i = timbre[q] && INST[timbre[q]] ? timbre[q] : v.i, o = (v.o || 0) + S.tono;
+    const v = S.voces[q]; if (!v || fuera.includes(q)) continue; const i = timbre[q] && INST[timbre[q]] ? timbre[q] : v.i, o = (v.o || 0) + S.tono;
     if (q === "mel") rep(sec.mel[c.j], (p, s, d) => suena(q, i, en(p), notaDe(s) + o, d * seg, v.v));
     if (q === "mel2") { const junta = c.con.includes("mel"); rep(sec.mel[c.j], (p, s, d) => { if (junta && d < 2) return; const m = notaDe(s) + o; let x = m; if (junta) { const t = acEn(p).t.map(y => (acEn(p).r + y + S.tono) % 12), f = y => t.includes(((y % 12) + 12) % 12); x = m - 3; while (!f(x)) x--; } suena(q, i, en(p), x, d * seg, v.v); }); } // con la melodía hace segunda voz, sola la canta
     if (q === "arp") rep(v.l, (p, s, d) => { const l = vEn(p), k = +s; suena(q, i, en(p), l[k % l.length] + 12 * Math.floor(k / l.length) + (v.o || 0), d * seg, v.v * (p % S.div ? .8 : 1)); });
@@ -112,15 +123,15 @@ function tocarCompas(S, M, n, t0, seg, est) { // escribe un compás completo
     if (q === "bat") for (const z in v) if (TAMBOR[z]) { const r = v[z], fin = c.j === sec.ac.length - 1; for (let p = 0; p < S.P; p++) { const x = r[p * r.length / S.P]; if (r.length > S.P) { for (let h = 0; h < r.length / S.P; h++) if (r[p * r.length / S.P + h] !== ".") dar(z, en(p) + h * seg * S.P / r.length, 0, 0, v.v * hum(), M.de("bat", z === "h" ? .25 : 0)); } else if (x && x !== ".") dar(TAMBOR[x] ? x : z, en(p), 0, 0, v.v * hum() * (p % S.div ? .8 : 1), M.de("bat", z === "h" || z === "g" ? .25 : z === "l" ? -.3 : 0)); } if (fin && z === "k" && S.pulsos === 4) for (let h = 0; h < 3; h++) dar("t", t0 + (S.pulsos - 1 + h / 3) * S.div * seg, 0, 0, v.v * .6, M.de("bat", -.15)); }
   }
   // Los músicos encontrados
-  const hay = k => banda.has(k) && !callados.has(k), pulso = S.div * seg, B = S.pulsos;
-  if (hay("campanas") && c.j % 2 === 0) V[0].slice(-2).forEach((m, k) => dar("cajita", t0 + k * pulso, m + 12, 1, .2, M.de("cajita", -.4)));
-  if (hay("tambor")) for (let b = 0; b < B; b++) { if (b % 2 === 0) dar("t", t0 + b * pulso, 0, 0, .42, M.de("bat", -.2)); else dar("t", t0 + (b + .5) * pulso, 0, 0, .24, M.de("bat", .2)); }
-  if (hay("flauta") && c.j % 4 < 2) dar("flauta", t0, V[0][c.j % 2 ? 1 : 2] + 12, B * pulso * .9, .22, M.de("flauta", .45));
-  if (hay("charango")) for (let b = 0; b < B; b++) { const l = vEn(b * S.div); for (const [h, k] of [[0, 0], [.5, 1], [.75, 2]]) dar("charango", t0 + (b + h) * pulso, l[(k + b) % l.length] + 12, .12, .15, M.de("charango", .5)); }
-  if (hay("coro")) V.forEach((l, k) => l.slice(0, 3).forEach(m => dar("coro", t0 + k * B * pulso / V.length, m, B * pulso / V.length * .95, .24, M.de("coro", 0))));
-  if (hay("acordeon")) for (let b = 1; b < B; b += S.pulsos === 3 ? 1 : 2) vEn(b * S.div).slice(0, 3).forEach(m => dar("acordeon", t0 + b * pulso, m, pulso * .32, .22, M.de("acordeon", -.5)));
-  if (hay("marimba")) for (let h = 0; h < B * 2; h++) { if (h % 3 === 2) continue; const l = vEn(h / 2 * S.div); dar("marimba", t0 + h / 2 * pulso, l[h % l.length], .2, .2, M.de("marimba", -.6)); }
-  if (hay("silbido") && c.con.includes("mel") && c.v % 2) rep(sec.mel[c.j], (p, s, d) => { if (d > 1) dar("silbo", en(p), notaDe(s) + S.tono, d * seg, .16, M.de("silbo", .6)); });
+  const hay = k => est.van.includes(k), pulso = S.div * seg, B = S.pulsos, canta = c.con.includes("mel");
+  if (hay("campanas") && c.j % 4 === 0) dar("cajita", t0, V[0].at(-1) + 12, 1, .3, M.de("cajita", -.3));
+  if (hay("tambor")) { dar("t", t0, 0, 0, .45, M.de("bat", -.15)); if (B === 4) dar("t", t0 + 2 * pulso, 0, 0, .34, M.de("bat", -.15)); }
+  if (hay("flauta") && (!canta || c.j % 4 === 3)) dar("flauta", t0, V[0][1] + 12, B * pulso * .9, .26, M.de("flauta", .35)); // contesta al final de cada frase
+  if (hay("charango")) for (let b = 0; b < B; b++) { const l = vEn(b * S.div); dar("charango", t0 + b * pulso, l[b % l.length], .2, .3, M.de("charango", .35)); if (S.div !== 3) dar("charango", en((b + .5) * S.div), l[(b + 2) % l.length], .2, .2, M.de("charango", .35)); }
+  if (hay("coro")) V.forEach((l, k) => l.slice(0, 3).forEach(m => dar("coro", t0 + k * B * pulso / V.length, m, B * pulso / V.length * .95, .28, M.de("coro", 0))));
+  if (hay("acordeon")) for (let b = 1; b < B; b += B === 4 ? 2 : 1) vEn(b * S.div).slice(0, 3).forEach(m => dar("acordeon", t0 + b * pulso, m, pulso * .4, .3, M.de("acordeon", -.3)));
+  if (hay("marimba")) for (let b = 0; b < B; b++) { const l = vEn(b * S.div); dar("marimba", t0 + b * pulso, l[b % l.length], .2, .34, M.de("marimba", -.35)); }
+  if (hay("silbido") && canta && c.j % 4 > 1) rep(sec.mel[c.j], (p, s, d) => { if (d > 1) dar("silbo", en(p), notaDe(s) + S.tono, d * seg, .2, M.de("silbo", .3)); });
 }
 
 // ---- El reloj ----
@@ -153,7 +164,7 @@ export function volumen(v) { vol = v; guarda(localStorage, "amigovo.volumen", v)
 export function encender(v) { activa = v; guarda(localStorage, "amigovo.musica", v); if (C) salida.gain.setTargetAtTime(v ? vol * NIVEL : 0, C.currentTime, .15); if (v) { ahora = null; despertar(); } for (const f of oyentes) f(); }
 export function bajar(seg = 1, hasta = .3) { if (C && activa) { const t = C.currentTime; salida.gain.cancelScheduledValues(t); salida.gain.setTargetAtTime(vol * NIVEL * hasta, t, .08); salida.gain.setTargetAtTime(vol * NIVEL, t + seg, .35); } } // se hace a un lado cuando hay que escuchar otra cosa
 export const alCambiar = f => (oyentes.add(f), () => oyentes.delete(f));
-export function encontrar(k) { banda.add(k); guarda(localStorage, "amigovo.banda", [...banda]); for (const f of oyentes) f(); }
+export function encontrar(k) { banda.add(k); recien = k; guarda(localStorage, "amigovo.banda", [...banda]); for (const f of oyentes) f(); }
 export function callar(k, v) { v ? callados.add(k) : callados.delete(k); guarda(localStorage, "amigovo.callados", [...callados]); for (const f of oyentes) f(); }
 // tocar encima: la tecla i siempre cae en una nota que calza con el acorde que suena
 export function tocarEncima(i, con = "kalimba") {
@@ -166,4 +177,5 @@ export async function ensayo(k, seg = 30, todos = false, desde = 0) { // para re
   const S = preparar(k), M = mesa(), est = {}; let t = .05; for (let n = desde; t < seg; n++) { tocarCompas(S, M, n, t, segDe(S), est); t += S.P * segDe(S); } const b = await x.startRendering(); banda.clear(); antes[4].forEach(m => banda.add(m)); [C, salida, eco, activa] = antes; ensayando = false; dibujar(); return b;
 }
 export { CANCIONES, MUSICOS };
+export const contadas = () => { const n = notas; notas = 0; return n; };
 export const listas = () => [hechas.size, cola2.length, Math.round([...hechas.values()].reduce((a, b) => a + (b ? b.length * 4 : 0), 0) / 1e6) + " MB"];

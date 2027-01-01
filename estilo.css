@@ -136,3 +136,4 @@ footer{padding:28px 0;font-size:15px;color:var(--suave)}footer .ancho{display:fl
 .nd-b{text-decoration:none;display:inline-flex;align-items:center}
 .crear:not(.desarma-p):not(.manual) #escena{background:linear-gradient(color-mix(in srgb,var(--tono) 26%,#DDF0F2) 60%,#A9D6A4 60%)}.crear:not(.desarma-p):not(.manual) #sonido{background:var(--papel);font-weight:700;right:16px;top:14px}
 #rocola h2:focus{outline:none}
+#rocola small{font-weight:500;font-size:14px}
