@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La carrera de la montaña | Amigovo</title><meta name="description" content="Sube la montaña con tu Amigovo, esquiva las piedras y desafía a un amigo.">
+<meta property="og:title" content="Te desafiaron a una carrera"><meta property="og:description" content="Sube la montaña con tu Amigovo y gánale a quien te mandó esto."><meta property="og:image" content="https://debaq.github.io/amigovo-tienda/img/og.png">
+<link rel="icon" href="img/icono.png"><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="mundo.css"><link rel="stylesheet" href="carrera.css"><link rel="modulepreload" href="lib/three.js"></head>
+<body class="carrera">
+<canvas id="cerro" tabindex="0" aria-label="La montaña. Flechas a los lados para cambiar de carril y flecha arriba para saltar."></canvas>
+<header class="is-a"><a class="logo" href="index.html#tiempo">Amigovo</a><div><a class="vuelve" href="index.html#tiempo">La isla</a><button id="sonido">Música</button></div></header>
+<div id="marcador" hidden><b></b><div aria-hidden="true"><i class="rival"></i><i class="yo"></i></div><span role="status"></span></div>
+<div id="cuenta3" aria-live="assertive"></div>
+<section id="tarjeta" aria-label="La carrera"><h1>La carrera de la montaña</h1><p>Preparando la pista…</p></section>
+<noscript><p class="is-no">La carrera necesita JavaScript.</p></noscript>
+<script type="module" src="carrera.js"></script></body></html>
