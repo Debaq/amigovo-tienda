@@ -6,3 +6,4 @@
 .pz-b{display:flex;gap:8px;align-items:center;margin-top:6px}.pz-b button{min-height:44px;padding:0 14px;flex:none}.pz-b b{margin-right:auto;min-width:0;line-height:1.15;font-size:16px}
 @media(max-width:760px){.pieza .ta-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pieza .ta-b .boton{padding:0 8px;font-size:16px;justify-content:center;text-align:center;min-height:46px}.pieza dialog .ta-b{display:flex}}
 @media(min-width:860px){.pieza #tarjeta{left:auto;right:24px;bottom:auto;top:50%;transform:translateY(-50%);width:380px;max-height:calc(100dvh - 170px)}.pz-t{flex-wrap:wrap}.pz-l{flex-wrap:wrap;overflow:visible}}
+@media(max-width:760px){.pz-b{flex-wrap:wrap;justify-content:flex-end}.pz-b b{flex:1 0 100%}}
