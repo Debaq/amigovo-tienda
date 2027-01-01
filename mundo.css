@@ -32,3 +32,4 @@
 /* La lección de canto */
 .vi-n{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:16px}.vi-n button{min-height:72px;border-radius:20px;font-weight:700;font-size:20px;transition:transform .1s,filter .1s}.vi-n .ya{transform:scale(.92);filter:brightness(1.2)}.vi-n .toca{box-shadow:0 0 0 4px var(--tinta)}
 .vi-av{display:flex;gap:8px;margin-top:16px}.vi-av i{width:14px;height:14px;border-radius:50%;background:var(--claro2)}.vi-av .ya{background:var(--tinta)}
+.vi-am{display:flex;align-items:center;gap:12px;margin-top:12px;font-weight:700;font-size:15px}.vi-am i{flex:1;max-width:220px;height:10px;border-radius:5px;background:var(--claro2);overflow:hidden}.vi-am b{display:block;height:100%;border-radius:5px;background:#FF6F91;transition:width .5s}
