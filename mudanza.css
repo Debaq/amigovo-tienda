@@ -1,0 +1,5 @@
+.mudanza{background:linear-gradient(#232A63,#5A4A93 55%,#F0A07E)}#banco{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.mu-c{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.mu-c button{min-height:64px;padding:8px 14px;border-radius:16px;background:#FFF6E8;text-align:left;font-weight:700;font-size:17px;line-height:1.2}.mu-c small{display:block;margin-top:2px;font-weight:500;font-size:15px;color:var(--suave);overflow-wrap:anywhere}.mu-c button[aria-pressed=true]{background:#DDF3E3}
+.mu-p{margin:12px 0 0;padding-left:26px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:17px;line-height:1.35}.mu-p li::marker{font-weight:700}
+.mu-k{display:flex;gap:8px;margin-top:10px}.mu-k input{flex:1;min-width:0;min-height:44px;padding:0 12px;border-radius:12px;border:2px solid #E6DCCB;background:#fff;font:15px ui-monospace,monospace;color:var(--tinta)}
+.mu-b{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}.mu-b button{min-height:56px;border-radius:28px;background:var(--tinta);color:#fff;font-weight:700}

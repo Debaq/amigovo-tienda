@@ -24,6 +24,8 @@ export async function conectar(puerto) {
       } catch (e) { if (e.antiguo || !vivo || i >= intentos - 1) throw e; }
     },
     control: () => pide("control", /^@control ok/),
+    // Con código pregunta en su pantalla si lo recibe; sin código, cómo va: espera, si, no o mala.
+    mudanza: async c => (await pide(c ? `mudanza ${c}` : "mudanza", /^@mudanza /, 4000)).slice(9),
     async parche(bytes, md5, avance) {
       let sig = await pide(`parche ${bytes.length} ${md5}`, /^@dame 0$/, 15000);
       while (sig !== "@puesto") {
