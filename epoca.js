@@ -36,3 +36,6 @@ const K = "amigovo.epocas"; let suelto = {}; const todas = () => dePrueba ? suel
 export const tiene = () => todas()[E.clave]?.l || [];
 export function halla(i) { const t = todas(), x = t[E.clave] ||= { n: E.titulo, l: [] }; if (!x.l.includes(i)) x.l.push(i); if (x.l.length >= E.N) x.ok = Date.now(); dePrueba ? suelto = t : guarda(K, t); return x.l.length; }
 export const recuerdos = () => Object.values(todas()).filter(x => x.ok).sort((a, b) => b.ok - a.ok).map(x => x.n);
+export const vividas = () => Object.entries(todas()).filter(([, x]) => x.ok).map(([k, x]) => { const [tipo, a] = k.split("-"); return { tipo, anos: +a, n: x.n }; });
+export const TIPOS = ["verano", "otono", "invierno", "primavera", "nuevo", "pascua", "patrias", "brujas", "navidad", "cumple"]; // el orden viaja en los enlaces de las casas
+export const deTipo = (tipo, anos) => ({ N: 6, ...(ESTACIONES[tipo] || FIESTAS[tipo] || CUMPLE), tipo, anos });
