@@ -2,6 +2,8 @@
 import * as T from "./lib/three.js";
 import { torno, bola, cono, tubo, hoja, engranaje, monton, azarDe } from "./formas.js";
 import { HUEVOS } from "./diseno.js";
+import { E, estacion } from "./epoca.js";
+import { TINTES } from "./fiestas.js";
 const PI = Math.PI;
 export const RADIO = 1120;
 // x, z: dónde está. p: dónde se para quien llega. r: por dónde no se pasa. a: alto del letrero
@@ -16,6 +18,7 @@ export const LUGARES = {
   biblioteca: { n: "La biblioteca", x: -770, z: -50, r: 124, p: [-730, 120], a: 262, can: "manual", cielo: ["#8A5E8C", "#D99A8E", "#FBE0B0"] },
   casa: { n: "Su casa", x: 330, z: 205, r: 76, p: [330, 322], a: 226, can: "casa", cielo: ["#6DB3D9", "#F2C6A0", "#FFE9C4"] },
   globo: { n: "El globo", x: -400, z: 262, r: 58, p: [-372, 372], a: 350, can: "globo", cielo: ["#4C9BE0", "#9FD4F5", "#FFE9C4"] },
+  epoca: { n: E.obra, x: -195, z: -335, r: 60, p: [-195, -222], a: E.tipo === "navidad" ? 236 : E.tipo === "patrias" ? 176 : 190, can: E.can, cielo: ["#4C9BE0", "#9FD4F5", "#FFE9C4"] },
   claro: { n: "El claro", x: -560, z: -590, r: 0, p: [-540, -540], a: 130, can: "claro", cielo: ["#4E9F8C", "#A8DAA8", "#FDF0BE"] },
 };
 // Los músicos perdidos: dónde están y qué dice quien los vio
@@ -25,8 +28,9 @@ export const PERDIDOS = {
   acordeon: { en: [-215, 850], pista: "El acordeón se fue de fiesta, más abajo de la feria." }, flauta: { en: [-900, 300], pista: "Una flauta se escondió entre los juncos, al otro lado del lago." },
   marimba: { en: [-960, -260], pista: "La marimba se durmió detrás de la biblioteca." }, coro: { en: [-330, -860], pista: "Al fondo del claro hay un coro practicando." },
 };
+export const ARBOLES = [];
 export function terreno() {
-  const M = monton(), r = azarDe(4127), B = bola(10, 6), b = bola(7, 4), K = cono(6), K4 = (() => { const g = cono(4); g.applyMatrix4(new T.Matrix4().makeRotationY(PI / 4)); return g; })(), Tb = tubo(8), H = hoja(), caja = new T.BoxGeometry(1, 1, 1), D = torno([[1, 0], [.001, 0]], 40);
+  const M = monton(), pon = M.pon, tinte = TINTES[estacion]; M.pon = (g, c, ...a) => pon(g, tinte[c] || c, ...a); const r = azarDe(4127), B = bola(10, 6), b = bola(7, 4), K = cono(6), K4 = (() => { const g = cono(4); g.applyMatrix4(new T.Matrix4().makeRotationY(PI / 4)); return g; })(), Tb = tubo(8), H = hoja(), caja = new T.BoxGeometry(1, 1, 1), D = torno([[1, 0], [.001, 0]], 40);
   const cubo = (c, x, y, z, w, h, d, g = [0, 0, 0]) => M.pon(caja, c, [x, y, z], [w, h, d], g, true), palo = (c, x, y, z, ra, h, g) => M.pon(Tb, c, [x, y, z], [ra, h, ra], g);
   const libre = (x, z, m = 0) => Object.values(LUGARES).every(l => Math.hypot(x - l.x, z - l.z) > Math.max(l.r, 90) + 46 + m && Math.hypot(x - l.p[0], z - l.p[1]) > 92 + m) && Object.values(LUGARES).every(l => lejosDe(x, z, [0, 60], l.p) > 40 + m * .4) && Object.values(PERDIDOS).every(p => Math.hypot(x - p.en[0], z - p.en[1]) > 60);
   // suelo
@@ -81,9 +85,9 @@ export function terreno() {
 
   function flor(X, Z, h = 9 + r() * 12) { palo("#4E8A68", X, 0, Z, .8, h); M.pon(b, ["#FF7A5C", "#FFF1D8", "#FFC247", "#F7A8BC", "#B394E6"][Math.floor(r() * 5)], [X, h, Z], [4.6, 2.6, 4.6]); M.pon(b, "#FFC247", [X, h + 1.6, Z], 1.9); }
   // --- Bosque, flores y pasto ---
-  for (let i = 0, n = 0; i < 900 && n < 74; i++) { const a = r() * 7, R = 240 + Math.sqrt(r()) * 830, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, 34)) continue; n++; const h = 62 + r() * 62; if (Math.abs(X - LUGARES.globo.x - 20) < 190 && Z > LUGARES.globo.z - 60 && Z < LUGARES.globo.z + 560) continue; // delante del globo queda despejado: ahí llegan las visitas y se sacan la foto
+  for (let i = 0, n = 0; i < 900 && n < 74; i++) { const a = r() * 7, R = 240 + Math.sqrt(r()) * 830, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, 34)) continue; n++; const h = 62 + r() * 62; ARBOLES.push([X, Z, 58]); if (Math.abs(X - LUGARES.globo.x - 20) < 190 && Z > LUGARES.globo.z - 60 && Z < LUGARES.globo.z + 560) continue; // delante del globo queda despejado: ahí llegan las visitas y se sacan la foto
     if (n % 3) { palo("#7A5A4A", X, 0, Z, 6, h * .5); for (let j = 0; j < 4; j++) M.pon(B, ["#5FA27A", "#74B586", "#4E8F6C", "#9CCB7E"][(n + j) % 4], [X + (j - 1.5) * 11, h * .62 + j % 2 * 17, Z + (j % 3 - 1) * 9], [25 + j % 2 * 7, 22 + j % 3 * 4, 24]); } else { palo("#6B4A45", X, 0, Z, 5, h * .3); for (let j = 0; j < 3; j++) M.pon(cono(8), ["#3F7F62", "#4A8E6C", "#5A9F78"][j], [X, h * (.2 + j * .27), Z], [31 - j * 7, h * .5, 31 - j * 7]); } }
-  for (let i = 0, n = 0; i < 900 && n < 170; i++) { const a = r() * 7, R = 210 + Math.sqrt(r()) * 850, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, -14)) continue; n++; flor(X, Z); }
+  for (let i = 0, n = 0; i < 900 && n < 170; i++) { const a = r() * 7, R = 210 + Math.sqrt(r()) * 850, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, -14)) continue; n++; if (estacion !== "invierno" && (estacion !== "otono" || n % 3 === 0)) { flor(X, Z); if (estacion === "primavera") flor(X + 16, Z + 9); } }
   for (let i = 0, n = 0; i < 1400 && n < 330; i++) { const a = r() * 7, R = 200 + Math.sqrt(r()) * 870, X = Math.sin(a) * R, Z = Math.cos(a) * R; if (!libre(X, Z, -20)) continue; n++; for (let k = 0; k < 3; k++) M.pon(K, ["#5A9C73", "#69A97B", "#98CB92"][k], [X + k * 2 - 2, -1, Z + r() * 3], [1.5, 9 + r() * 12, 1.5], [(r() - .5) * .7, 0, (r() - .5) * .7]); }
   for (let i = 0; i < 40; i++) { const a = i / 40 * PI * 2 + r() * .1, R = 1066 + r() * 24; M.pon(torno([[1, 0], [.9, .45], [.45, .85], [.001, 1]], 6, .5), ["#A79C94", "#8F857F"][i % 2], [Math.sin(a) * R, -10, Math.cos(a) * R], [12 + r() * 20, 14 + r() * 20, 12 + r() * 14], [0, r() * 3, 0], true); }
   // islotes que flotan lejos

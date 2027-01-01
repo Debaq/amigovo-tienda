@@ -40,3 +40,4 @@
 /* El álbum */
 .al{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}.al button{text-align:center;font-size:14px;font-weight:700;line-height:1.25}.al img{width:100%;border-radius:10px;box-shadow:0 0 0 1px var(--linea);margin-bottom:6px}.al span{display:block;overflow-wrap:anywhere}#foto-v p{text-align:center;margin-top:12px;font-size:16px;min-height:1.5em}
 .cc-m{flex-wrap:wrap}#tarjeta[data-k=casa] .cc-m button{padding:0 12px}
+.ca-r{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ca-r li{padding:6px 14px;border-radius:18px;background:#FFF1D8;font-weight:700;font-size:15px}

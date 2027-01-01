@@ -81,6 +81,72 @@ export const CANCIONES = {
       B: { ac: "Am7 F C G7 Am7 F Dm7 G7", mel: "6 - 8 - 10 - 8 - | 6 - 8 - 6 - 4 - | 5 - 8 - 10 - 8 - | 7 - 9 - 7 - 5 - | 6 - 8 - 10 - 8 - | 6 - 8 - 11 - 10 - | 9 - 6 - 4 - 6 - | 7 - 5 - 7 - . ." } },
     forma: ["A arp bajo bat", "A mel arp bajo bat", "B mel arp bajo bat pad", "A mel mel2 ac bajo bat", "B mel mel2 arp bajo bat", "A mel arp bajo pad"] },
 
+  // ---- Las de cada época ----
+  verano: { n: "Verano", bpm: 116, tono: 5, div: 2, pulsos: 4, swing: .14,
+    voces: { mel: { i: "marimba", v: .9 }, mel2: { i: "silbo", v: .42 }, ac: { i: "cuerda", p: ". . x . . . x .", v: .4 }, arp: { i: "kalimba", p: "0 . 2 1 . 2 3 .", v: .4 }, bajo: { i: "bajo", p: "1 - . 5 . 5 1 -", v: .85 }, pad: { i: "colchon", v: .28 }, bat: { k: "x...x...", r: "..x...x.", h: ".x.x.x.x", v: .5 } },
+    sec: {
+      A: { ac: "C F C G7 C F G7 C", mel: "3 - 5 - . 5 8 - | 6 - 4 - . 4 6 - | 5 - 3 - . 3 5 - | 4 - - 3 2 - - . | 3 - 5 - . 5 8 - | 10 - 8 - 6 - 8 - | 7 - 9 7 5 - 7 - | 8 - - - - . . ." },
+      B: { ac: "F C G7 C F C Dm7 G7", mel: "8 - 8 6 . 6 8 - | 5 - - - 3 - 5 - | 7 - 7 5 . 4 5 - | 3 - - - - . . . | 8 - 8 6 . 6 8 - | 10 - 8 - 5 - 3 - | 4 - 6 - 8 - 6 - | 7 - 5 - - . . ." } },
+    forma: ["A ac arp bajo", "A mel ac bajo bat", "B mel ac bajo bat pad", "A mel mel2 ac arp bajo bat", "B mel2 arp bajo bat pad"] },
+
+  otono: { n: "Otoño", bpm: 84, tono: -3, div: 2, pulsos: 3, swing: .08,
+    voces: { mel: { i: "acordeon", v: .5 }, mel2: { i: "vibra", v: .45 }, arp: { i: "arpa", p: "0 1 2 3 2 1", v: .45 }, ac: { i: "cuerda", p: ". . x - x -", v: .3 }, bajo: { i: "bajo", p: "1 - - - 5 -", v: .75 }, pad: { i: "cuerdas", v: .3 } },
+    sec: {
+      A: { ac: "Am7 Dm7 G7 Cmaj7 Fmaj7 Dm7 E7 Am", mel: "10 - 9 8 6 - | 8 - - - 6 4 | 7 - 6 5 4 - | 5 - - - 3 - | 6 - 5 4 6 - | 8 - 6 - 4 - | 5# - 7 - 9 - | 6 - - - - ." },
+      B: { ac: "Fmaj7 Cmaj7 Dm7 Am7 Fmaj7 Cmaj7 E7 E7", mel: "8 - - - 6 - | 7 - - 5 3 - | 6 - - 4 2 - | 3 - - - - . | 8 - - 9 10 - | 12 - - 10 7 - | 9 - 7 - 5# - | 7 - - - - ." } },
+    forma: ["A arp bajo", "A mel arp bajo", "B mel ac bajo pad", "A mel2 arp ac bajo", "B mel mel2 arp bajo pad"] },
+
+  invierno: { n: "Invierno", bpm: 96, tono: 0, div: 2, pulsos: 4, swing: 0,
+    voces: { mel: { i: "cajita", v: .85 }, mel2: { i: "coro", v: .34 }, arp: { i: "pizz", p: "0 . 2 . 1 . 2 .", v: .5 }, bajo: { i: "bajo", p: "1 - - - 5 - - -", v: .65 }, pad: { i: "cuerdas", v: .32 }, bat: { h: "x.x.x.x.", r: "x...x...", v: .3 } },
+    sec: {
+      A: { ac: "C Em7 F C Am7 Dm7 G7 C", mel: "8 - 12 - 10 - 8 - | 7 - 10 - 7 - - . | 6 - 8 - 11 - 10 - | 8 - - - 5 - - . | 8 - 10 - 8 - 6 - | 9 - 8 - 6 - 4 - | 5 - 7 - 9 - 7 - | 8 - - - - - . ." },
+      B: { ac: "F G7 Em7 Am7 F G7 C C", mel: "6 - 8 - 10 - 8 - | 9 - 7 - 5 - - . | 7 - 9 - 10 - 7 - | 8 - - - 6 - - . | 6 - 8 - 11 - 8 - | 9 - 11 - 9 - 7 - | 10 - - 9 8 - - - | 8 - - - . . . ." } },
+    forma: ["A arp pad", "A mel arp bajo", "B mel arp bajo pad bat", "A mel mel2 arp bajo pad bat", "B mel2 arp pad"] },
+
+  primavera: { n: "Primavera", bpm: 120, tono: 2, div: 2, pulsos: 3, swing: .06,
+    voces: { mel: { i: "flauta", v: .55 }, mel2: { i: "pizz", v: .5 }, arp: { i: "arpa", p: "0 2 1 3 2 1", v: .45 }, ac: { i: "pizz", p: ". . x . x .", v: .42 }, bajo: { i: "bajo", p: "1 - - - 5 -", v: .7 }, pad: { i: "cuerdas", v: .28 } },
+    sec: {
+      A: { ac: "C G7 Am7 F C F G7 C", mel: "5 - 8 - 10 - | 9 - 7 - 5 - | 6 - 8 - 10 - | 8 - 6 - 4 - | 5 - 8 - 12 - | 11 - 10 - 8 - | 9 - 11 9 7 - | 8 - - - - ." },
+      B: { ac: "F C Dm7 G7 F C G7 C", mel: "11 - 10 - 8 - | 10 - 8 - 5 - | 6 - 8 6 4 - | 5 - 7 - 9 - | 11 - 10 - 8 - | 12 - 10 - 8 - | 9 - 7 - 5 7 | 8 - - - - ." } },
+    forma: ["A ac bajo", "A mel ac bajo", "B mel arp bajo pad", "A mel mel2 ac bajo", "B mel2 arp bajo pad"] },
+
+  nuevo: { n: "Por los viejos tiempos", bpm: 100, tono: -5, div: 2, pulsos: 4, swing: .1, // tradicional de Escocia
+    voces: { mel: { i: "acordeon", v: .55 }, mel2: { i: "vibra", v: .36 }, arp: { i: "arpa", p: "0 1 2 3 2 1 2 1", v: .4 }, ac: { i: "cuerda", p: ". . x - . . x -", v: .36 }, bajo: { i: "bajo", p: "1 - - - 5 - - -", v: .8 }, pad: { i: "cuerdas", v: .3 }, bat: { k: "x...x...", r: "..x...x.", h: "x.x.x.x.", v: .4 } },
+    sec: {
+      I: { ac: "C G7", mel: ". . . . . . . . | . . . . . . 5 -" },
+      A: { ac: "C G7 C F C G7 F.G7 C", mel: "8 - - 8 8 - 10 - | 9 - - 8 9 - 10 - | 8 - - 8 10 - 12 - | 13 - - - - - 13 - | 12 - - 10 10 - 8 - | 9 - - 8 9 - 10 - | 8 - - 6 6 - 5 - | 8 - - - - - 13 -" },
+      B: { ac: "C G7 C F C G7 F.G7 C", mel: "12 - - 10 10 - 8 - | 9 - - 8 9 - 13 - | 12 - - 10 10 - 12 - | 13 - - - - - 13 - | 12 - - 10 10 - 8 - | 9 - - 8 9 - 10 - | 8 - - 6 6 - 5 - | 8 - - - - - 5 -" } },
+    forma: ["I arp mel", "A mel arp bajo", "B mel arp bajo ac pad", "A mel mel2 ac bajo bat", "B mel mel2 ac bajo bat pad"] },
+
+  patrias: { n: "Pie de cueca", bpm: 132, tono: 0, div: 2, pulsos: 3, swing: 0,
+    voces: { mel: { i: "acordeon", v: .6 }, mel2: { i: "arpa", v: .6 }, ac: { i: "charango", p: "x . x x x .", v: .42 }, arp: { i: "arpa", p: "0 2 1 3 2 3", v: .42 }, bajo: { i: "bajo", p: "1 - . 5 . 5", v: .9 }, bat: { k: "x..x..", r: "..x.xx", h: "x.xx.x", v: .55 } },
+    sec: {
+      A: { ac: "C C G7 G7 G7 G7 C C", mel: "5 - 5 8 - 10 | 12 - 10 8 - 5 | 7 - 7 9 - 11 | 9 - - - - . | 11 - 11 9 - 7 | 5 - 7 9 - 11 | 10 - 9 8 - 5 | 8 - - - - ." },
+      B: { ac: "F F C C G7 G7 C C", mel: "8 - 8 11 - 13 | 11 - 8 6 - 8 | 10 - 12 10 - 8 | 5 - - - - . | 7 - 9 11 - 9 | 7 - 5 4 - 2 | 3 - 5 8 - 10 | 8 - - - - ." } },
+    forma: ["A ac bajo bat", "A mel ac bajo bat", "B mel ac arp bajo bat", "A mel mel2 ac bajo bat", "B mel2 ac bajo bat"] },
+
+  brujas: { n: "Noche de Brujas", bpm: 104, tono: -3, div: 2, pulsos: 4, swing: .22,
+    voces: { mel: { i: "vibra", v: .75 }, mel2: { i: "silbo", v: .42 }, arp: { i: "pizz", p: "0 . 1 . 2 . 1 .", v: .6 }, ac: { i: "pizz", p: ". . x . . . x x", v: .45 }, bajo: { i: "bajo", p: "1 . . 1 5 . 3 .", v: .95 }, pad: { i: "coro", v: .22 }, bat: { k: "x..x..x.", r: "....x...", h: "x.xxx.xx", v: .42 } },
+    sec: {
+      A: { ac: "Am Dm E7 Am Am Dm E7 Am", mel: "6 - 8 - 10 - . 9# | 11 - 10 - 9 - . . | 9 - 7 - 5# - . 5 | 6 - - - . . 3 - | 6 - 8 - 10 - . 9# | 11 - 9 - 13 - . . | 12# - 10 - 9 - 7 - | 6 - - - . . . ." },
+      B: { ac: "Dm Am E7 Am Dm Am E7 E7", mel: "9 - 11 - 13 - 11 - | 10 - - - 8 - . . | 7 - 9 - 7 - 5# - | 6 - . 8 . 10 . . | 9 - 11 - 13 - 11 - | 10 - 8 - 6 - . . | 5# - 7 - 9 - 11 - | 10 - - - . . . ." } },
+    forma: ["A arp bajo", "A mel arp bajo bat", "B mel ac bajo bat pad", "A mel mel2 arp bajo bat", "B mel2 ac bajo bat pad"] },
+
+  navidad: { n: "Noche de paz", bpm: 88, tono: -2, div: 2, pulsos: 3, swing: 0, // F. X. Gruber, 1818
+    voces: { mel: { i: "cajita", v: .9 }, mel2: { i: "coro", v: .42 }, arp: { i: "arpa", p: "0 1 2 3 2 1", v: .42 }, bajo: { i: "bajo", p: "1 - - - 5 -", v: .6 }, pad: { i: "cuerdas", v: .34 }, ac: { i: "vibra", p: "x - - . . .", v: .2 } },
+    sec: {
+      A: { ac: "C C C C G7 G7 C C", mel: "5 - - 6 5 - | 3 - - - - - | 5 - - 6 5 - | 3 - - - - - | 9 - - - 9 - | 7 - - - - - | 8 - - - 8 - | 5 - - - - ." },
+      B: { ac: "F F C C F F C C", mel: "6 - - - 6 - | 8 - - 7 6 - | 5 - - 6 5 - | 3 - - - - . | 6 - - - 6 - | 8 - - 7 6 - | 5 - - 6 5 - | 3 - - - - ." },
+      C: { ac: "G7 G7 C C C G7 C C", mel: "9 - - - 9 - | 11 - - 9 7 - | 8 - - - - - | 10 - - - - . | 8 - 5 - 3 - | 5 - - 4 2 - | 1 - - - - - | 1 - - . . ." } },
+    forma: ["C arp pad", "A mel arp pad", "B mel arp bajo pad", "C mel arp bajo pad", "A mel mel2 arp bajo ac", "B mel mel2 arp bajo pad", "C mel mel2 arp bajo pad ac"] },
+
+  cumple: { n: "Cumpleaños feliz", bpm: 112, tono: -2, div: 2, pulsos: 3, swing: .1, // M. Hill, 1893
+    voces: { mel: { i: "kalimba", v: .95 }, mel2: { i: "silbo", v: .45 }, ac: { i: "cuerda", p: ". . x - x -", v: .42 }, arp: { i: "pizz", p: "0 . 1 . 2 .", v: .45 }, bajo: { i: "bajo", p: "1 - - - 5 -", v: .85 }, pad: { i: "cuerdas", v: .26 }, bat: { k: "x.....", r: "..x.x.", h: "x.x.x.", v: .45 } },
+    sec: {
+      I: { ac: "C G7", mel: ". . . . . . | . . . . 5 5" },
+      A: { ac: "C G7 G7 C C F C.G7 C", mel: "6 - 5 - 8 - | 7 - - - 5 5 | 6 - 5 - 9 - | 8 - - - 5 5 | 12 - 10 - 8 - | 7 - 6 - 11 11 | 10 - 8 - 9 - | 8 - - - 5 5" } },
+    forma: ["I ac bajo mel", "A mel ac bajo", "A mel arp bajo bat", "A mel mel2 ac bajo bat pad"] },
+
   casa: { n: "En casa", bpm: 82, tono: -2, div: 2, pulsos: 4, swing: .2,
     voces: { mel: { i: "vibra", v: .7 }, mel2: { i: "flauta", v: .35 }, arp: { i: "piano", p: "0 . 2 . 1 . 3 2", v: .4 }, ac: { i: "cuerda", p: "x - . x - . x -", v: .34 }, bajo: { i: "bajo", p: "1 - - . 5 - 1 .", v: .8 }, pad: { i: "colchon", v: .35 }, bat: { k: "x..x....", r: "....x...", b: "x.x.x.x.", v: .4 } },
     sec: {
