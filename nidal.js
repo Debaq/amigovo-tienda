@@ -5,7 +5,7 @@ import { hacerHuevo } from "./motor.js";
 import { HUEVOS } from "./diseno.js";
 import { esc } from "./comun.js";
 import { voz } from "./sonido.js";
-import { vigilante } from "./calidad.js";
+import { vigilante, fina } from "./calidad.js";
 import { ponerBoton, musica as Mu } from "./lugar.js";
 
 const PI = Math.PI, CLAVES = ["sorpresa", "sol", "mar", "bosque", "luna", "tormenta", "metal", "hielo"], N = CLAVES.length, RADIO = 410, entre = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -80,7 +80,7 @@ export async function abrirNidal(donde, { elegido, nacido, salir, volver } = {})
 
   // ---- Estado ----
   let giro = 0, vel = 0, foco = 0, meta = 0, jugando = null, D = 1250, alto = 620, vivo = true, arr = null, primera = true, ant = performance.now(), fin = false;
-  let tope = 2; const calidad = vigilante({ sombras(n) { R.shadowMap.autoUpdate = false; if (n === 2) sol.castShadow = false; }, nitidez(n) { tope = n; medir(); } });
+  let tope = fina; const calidad = vigilante({ sombras(n) { R.shadowMap.autoUpdate = false; if (n === 2) sol.castShadow = false; }, nitidez(n) { tope = n; medir(); } });
   const ray = new T.Raycaster(), V = new T.Vector3(), h0 = () => huevos[foco], norma = i => ((i % N) + N) % N;
   function medir() { const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, tope)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   const ojo = new ResizeObserver(medir); ojo.observe(lienzo); medir();

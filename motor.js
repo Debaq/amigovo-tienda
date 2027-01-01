@@ -1,6 +1,7 @@
 // Dibuja un amigovo en 3D a partir de su diseño. Lo usan la portada y el creador.
 import * as T from "./lib/three.js";
 import { ENCAJES, tipo, colorDe } from "./diseno.js";
+import { fina } from "./calidad.js";
 import { cargarPlacas, hacerPlaca, disco } from "./placas.js";
 
 let datos; const mallas = new Map();
@@ -379,7 +380,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
 
   function medir() {
     const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return;
-    R.setPixelRatio(libre ? Math.min(3, Math.max(2, devicePixelRatio)) : Math.min(devicePixelRatio, 2)); R.setSize(w, h, false);
+    R.setPixelRatio(libre ? Math.min(3, Math.max(2, devicePixelRatio)) : fina); R.setSize(w, h, false);
     cam.aspect = w / h; cam.fov = 27 * Math.min(1.7, Math.max(1, .84 / cam.aspect)); cam.updateProjectionMatrix();
   }
   const ojoTam = new ResizeObserver(medir); ojoTam.observe(lienzo);

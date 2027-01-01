@@ -8,7 +8,7 @@ import { PERSONAJES, HUEVOS, nuevo, decodificar } from "./diseno.js";
 import { FORMATOS, pesos, desde } from "./precios.js";
 import { esc, lee, guarda, corazones, confeti, quienEs } from "./comun.js";
 import { voz } from "./sonido.js";
-import { vigilante } from "./calidad.js";
+import { vigilante, fina } from "./calidad.js";
 import { lugar as prepararLugar, abrirRocola, musica as Mu } from "./lugar.js";
 
 const $ = s => document.querySelector(s), entre = (v, a, b) => Math.max(a, Math.min(b, v)), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, CLAVES = Object.keys(LUGARES), MUS = Mu.MUSICOS, TODOS = Object.keys(MUS).length;
@@ -44,7 +44,7 @@ cargarLiviano().then(g => { G = g; vestirme(soy); }).catch(e => console.error(e)
 // ---- Estado ----
 let modo = "titulo", zona = null, tarjeta = null, destino = null, alLlegar = null, teclas = new Set(), edad = 1, edadV = 1, concierto = false, lejos = 0, ant = performance.now(), vivo = true, corre = 0, t0 = ant, desvio = 0, desvioV = 0;
 const C = { x: 0, z: 120, d: 1650, h: 900 };
-let tope = 2; const calidad = vigilante({ sombras(n) { R.shadowMap.autoUpdate = false; if (n === 2) sol.castShadow = false; }, nitidez(n) { tope = n; medir(); } });
+let tope = fina; const calidad = vigilante({ sombras(n) { R.shadowMap.autoUpdate = false; if (n === 2) sol.castShadow = false; }, nitidez(n) { tope = n; medir(); } });
 function medir() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, tope)); R.setSize(w, h, false); cam.aspect = w / h; encuadrar(); }
 function encuadrar() { const w = innerWidth, h = innerHeight; if (desvio > 1) cam.setViewOffset(w, h, 0, desvio, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
 addEventListener("resize", medir); medir();
