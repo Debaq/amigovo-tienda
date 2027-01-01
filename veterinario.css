@@ -16,3 +16,10 @@
 @media(min-width:861px){#consulta canvas{height:calc(100% + 230px);inset:-100px 0 -130px}#bandeja{min-height:206px}}
 @media(max-height:720px) and (min-width:861px){#bandeja{min-height:0}.util{min-height:96px}.util svg{width:44px;height:44px}}
 @media print{.vet{display:block;height:auto;background:#fff}.vet>header,.vet main{display:none}}
+/* El turno */
+#fila,#paciencia{display:none}.turno #cuantos,.turno .logo,.turno .isla-v{display:none}.turno #fila{display:flex;align-items:center;gap:8px;margin-right:auto}#fila span{position:relative;width:54px;height:54px;border-radius:50%;background:var(--papel);display:grid;place-items:center;opacity:.6}#fila img{width:42px;height:42px;object-fit:contain}#fila .este{opacity:1;background:var(--sel)}#fila .listo{opacity:1}#fila small{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:12px;line-height:1;letter-spacing:-.02em;color:#fff;background:var(--tinta);border-radius:9px;padding:3px 6px}#fila .enlace{min-height:44px;padding:0 8px}
+.turno #paciencia{display:block;width:min(320px,70vw);height:12px;margin:10px auto 0;border-radius:6px;background:var(--papel);overflow:hidden}#paciencia i{display:block;height:100%;width:100%;border-radius:6px;background:#2F8F6B;transition:width .15s linear}#paciencia .poca{background:#E4572E}.ya-se{flex-basis:100%;text-align:center}
+@media(max-width:860px){#fila span{width:42px;height:42px}#fila img{width:32px;height:32px}.turno #fila{gap:5px}#fila .enlace{font-size:14px;padding:0 4px}.turno>header{padding-top:8px}.turno #sonido{font-size:14px}.turno #bandeja .boton{min-height:46px}}
+.vet{grid-template-columns:minmax(0,1fr)}.vet main{grid-template-columns:minmax(0,1fr)}
+@media(max-width:400px){#fila span{width:35px;height:35px}#fila img{width:27px;height:27px}#fila small{font-size:10px;padding:2px 4px}.turno>header{gap:6px;padding-inline:12px}}
+@media(max-width:380px){.util{min-width:0;font-size:11.5px}}

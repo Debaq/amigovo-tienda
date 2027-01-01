@@ -159,6 +159,7 @@ export function pulso() { if (!C || !ahora || !activa || C.state !== "running") 
 export function poner(k) { deseo = k; if (C && C.state === "running" && activa && !fijada && ahora?.k !== k) empezar(k); else if (!ahora) { const x = contexto(); if (x?.state === "running") despertar(); } for (const f of oyentes) f(); }
 export function fijar(k) { fijada = k; despertar(); if (C?.state === "running" && activa && ahora?.k !== (k || deseo)) empezar(k || deseo); for (const f of oyentes) f(); } // la rocola: una canción se queda aunque cambies de lugar
 export function vestir(t) { timbre = t || {}; }
+export function recargar(k) { delete LISTAS[k]; if (ahora?.k === k) ahora.S = preparar(k); for (const f of oyentes) f(); } // la canción cambió mientras sonaba
 export const cual = () => ({ k: ahora?.k || fijada || deseo, fijada, activa, vol });
 export function volumen(v) { vol = v; guarda(localStorage, "amigovo.volumen", v); if (C) salida.gain.setTargetAtTime(activa ? v * NIVEL : 0, C.currentTime, .05); }
 export function encender(v) { activa = v; guarda(localStorage, "amigovo.musica", v); if (C) salida.gain.setTargetAtTime(v ? vol * NIVEL : 0, C.currentTime, .15); if (v) { ahora = null; despertar(); } for (const f of oyentes) f(); }
