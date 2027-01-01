@@ -1,0 +1,96 @@
+// Las canciones. Todo está escrito en Do y `tono` lo sube o baja en semitonos.
+// Melodía: cada símbolo dura un paso (div pasos por pulso). 1 a 7 son las notas de la escala, 8 es el Do de arriba, "-" alarga, "." calla, # y b alteran. "|" separa compases.
+// arp: qué nota del acorde suena. bajo: 1 raíz, 3, 5, 8. ac: x golpea, "-" alarga. bat: un renglón por tambor.
+// forma: en qué orden van las partes y quién toca en cada vuelta.
+export const CANCIONES = {
+  mundo: { n: "La isla", bpm: 108, tono: 0, div: 2, pulsos: 4, swing: .1,
+    voces: { mel: { i: "kalimba", v: .9 }, mel2: { i: "silbo", v: .5 }, arp: { i: "cuerda", p: "0 2 1 3 2 1 3 2", o: 0, v: .5 }, bajo: { i: "bajo", p: "1 - . 1 5 - . 5", v: .8 }, ac: { i: "cuerda", p: ". . x - . x x -", v: .3 }, pad: { i: "colchon", v: .35 }, bat: { k: "x...x...", p: "..x...x.", h: "xxxxxxxx", v: .6 } },
+    sec: {
+      A: { ac: "C F G7 C C Am7 F.G C", mel: "5 - 3 5 8 - 7 5 | 6 - - 5 4 - - . | 4 - 2 4 7 - 6 4 | 5 - - 4 3 - - . | 5 - 3 5 8 - 9 8 | 10 - 9 8 6 - - . | 4 - 6 8 7 - 5 7 | 8 - - - - - . ." },
+      B: { ac: "Am7 F C C F C Dm7 G7", mel: "3 - 3 - 4 - 5 - | 6 - 8 - 6 - - . | 5 - 5 - 6 - 5 - | 3 - - - - - . . | 4 - 4 - 5 - 6 - | 5 - 8 - 7 - 5 - | 6 - - 4 2 - 4 - | 5 - - - - - . ." },
+      C: { ac: "F Em7 Dm7 C F Em7 Dm7 G7", mel: "8 - - - 6 - 8 - | 7 - - - 5 - - . | 6 - - - 4 - 6 - | 5 - - - - - . . | 8 - - - 6 - 8 - | 7 - 9 - 7 - 5 - | 6 - 4 - 2 - 4 - | 7 - - - 5 - . ." } },
+    forma: ["A arp bajo pad", "A mel arp bajo pad", "A mel arp bajo ac bat", "B mel arp bajo ac bat pad", "A mel mel2 arp bajo ac bat", "C mel arp pad bajo", "C mel mel2 arp pad bajo bat", "B mel ac bajo bat", "A mel mel2 arp ac bajo bat pad"] },
+
+  nidal: { n: "Ocho huevos", bpm: 76, tono: 5, div: 2, pulsos: 3, swing: 0,
+    voces: { mel: { i: "cajita", v: .8 }, mel2: { i: "flauta", v: .45, o: -12 }, arp: { i: "arpa", p: "0 1 2 3 2 1", v: .5 }, bajo: { i: "bajo", p: "1 - - - - -", v: .55 }, pad: { i: "colchon", v: .6 }, bat: { h: "..x.x.", v: .25 } },
+    sec: {
+      A: { ac: "Cmaj7 Am7 Fmaj7 G7 Cmaj7 Am7 Dm7.G7 C", mel: "3 - - 5 - 8 | 7 - 5 - - . | 6 - - 8 - 10 | 9 - - - - . | 8 - - 7 - 5 | 3 - 5 - - . | 4 - 6 5 - 7 | 8 - - - - ." },
+      B: { ac: "Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Am7 G7", mel: "8 - 6 - 8 - | 7 - 5 - - - | 6 - 4 - 6 - | 5 - - - - . | 8 - 9 10 - 8 | 7 - - 5 - 7 | 8 - 7 - 6 - | 5 - - - - ." } },
+    forma: ["A arp pad", "A mel arp pad", "A mel arp pad bajo", "B mel arp pad bajo bat", "A mel mel2 arp pad bajo bat", "B mel2 arp pad bajo", "B mel mel2 arp pad bajo", "A arp pad bajo"] },
+
+  crear: { n: "Darle forma", bpm: 92, tono: 2, div: 2, pulsos: 4, swing: .22,
+    voces: { mel: { i: "marimba", v: .8 }, mel2: { i: "flauta", v: .4 }, ac: { i: "piano", p: "x - . x - . x -", v: .55 }, bajo: { i: "bajo", p: "1 - . 1 . 5 1 .", v: .85 }, arp: { i: "cuerda", p: ". 2 . 3 . 1 . 2", v: .35 }, bat: { k: "x..x....", s: "..r...r.", h: "xxxxxxxx", v: .5 } },
+    sec: {
+      A: { ac: "Dm7 G7 Cmaj7 Am7 Dm7 G7 Cmaj7 C6", mel: "4 - 6 - 8 - 6 . | 5 - 4 - 2 - . . | 3 - 5 - 7 - 5 . | 3 - - 1 - - . . | 4 - 6 - 8 - 9 . | 7 - 5 - 4 - 2 . | 3 - - - - - . . | . . 3 5 6 - 5 ." },
+      B: { ac: "Fmaj7 Fm6 Em7 A7 Dm7 G7 Cmaj7 Am7", mel: "6 - - 5 6 - 8 - | 6b - - 5 6b - 8 - | 7 - 5 - 3 - 5 - | 1# - 3 - 5 - - . | 6 - 4 - 2 - 4 - | 5 - - 4 2 - - . | 3 - 5 - 7 - 9 - | 8 - - - - - . ." } },
+    forma: ["A ac bajo", "A mel ac bajo bat", "B mel ac bajo bat arp", "A mel mel2 ac bajo bat arp", "B mel2 ac bajo arp", "B mel ac bajo bat arp", "A arp ac bajo bat"] },
+
+  piezas: { n: "Mesón y destornillador", bpm: 118, tono: -2, div: 4, pulsos: 4, swing: .12,
+    voces: { mel: { i: "pizz", v: .95 }, mel2: { i: "chip", v: .3 }, bajo: { i: "bajo", p: "1 - . 1 . . 8 . 1 . . 5 . . 8 .", v: .95 }, ac: { i: "piano", p: ". . . . x . . x . . . . x . . .", v: .45 }, arp: { i: "marimba", p: "0 . 2 . 3 . 2 . 0 . 2 . 4 . 2 .", v: .3 }, bat: { k: "x.....x.x.......", s: "....x.......x..x", h: "x.xxx.xxx.xxx.xx", l: "..x....x..x....x", v: .6 } },
+    sec: {
+      A: { ac: "Am7 Am7 Dm7 E7 Am7 Am7 F.E7 Am7", mel: "6 . 8 . 10 - . 8 . 9 . 8 6 - . . | 5 . 6 . 8 - . 6 . . 5 6 - - . . | 4 . 6 . 8 - . 6 . 9 . 8 6 - . . | 5# - . 7 - . 9 - . 8 . 7 5# - . . | 6 . 8 . 10 - . 8 . 9 . 8 6 - . . | 5 . 6 . 8 - . 10 . . 9 8 - - . . | 8 . 6 . 4 . 6 . 7 . 5# . 3 . 5# . | 6 - - - . . 3 . 6 - . . . . . ." },
+      B: { ac: "Dm7 G7 Cmaj7 F Dm7 E7 Am7 E7", mel: "9 - - - 8 - 6 - 4 - - - 6 - 8 - | 7 - - - 5 - 4 - 2 - - - . . . . | 10 - - - 8 - 7 - 5 - - - 7 - 8 - | 6 - - - - - - - 4 - 5 - 6 - . . | 9 - - - 8 - 6 - 4 - - - 6 - 8 - | 7 - - - 9 - 7 - 5# - - - 3 - . . | 8 - 6 - 3 - 6 - 8 - 10 - 8 - 6 - | 7 - - - 5# - - - 3 - - - . . . ." } },
+    forma: ["A bajo bat", "A mel bajo bat", "A mel bajo bat ac arp", "B mel2 mel bajo bat ac", "A mel bajo bat ac arp", "B mel bajo arp", "A mel mel2 bajo bat ac arp", "A bat arp ac"] },
+
+  veterinario: { n: "Sala de espera", bpm: 104, tono: 3, div: 2, pulsos: 4, swing: .05,
+    voces: { mel: { i: "vibra", v: .75 }, mel2: { i: "silbo", v: .4 }, ac: { i: "cuerda", p: "x . x x . x . x", v: .42 }, bajo: { i: "bajo", p: "1 - . 5 5 - . 1", v: .8 }, pad: { i: "colchon", v: .3 }, bat: { k: "x..xx..x", r: "x..x..x.", h: "xxxxxxxx", v: .42 } },
+    sec: {
+      A: { ac: "Cmaj7 Cmaj7 Dm7 G7 Em7 A7 Dm7.G7 Cmaj7", mel: "3 - - 5 - - 7 - | 5 - - - - - . . | 4 - - 6 - - 8 - | 7 - - - 5 - . . | 7 - - 5 - - 3 - | 5 - 3 - 1# - . . | 4 - 6 - 7 - 5 - | 3 - - - - - . ." },
+      B: { ac: "Fmaj7 Fm6 Cmaj7 A7 Dm7 G7 Cmaj7 G7", mel: "8 - - - 6 - 5 - | 6b - - - 8 - 6b - | 7 - - 5 - - 3 - | 5 - - 3 1# - . . | 6 - 8 - 6 - 4 - | 5 - 7 - 5 - 4 - | 3 - - - 5 - - - | 4 - 2 - . . . ." } },
+    forma: ["A ac bajo bat", "A mel ac bajo bat", "B mel ac bajo bat pad", "A mel mel2 ac bajo bat", "B mel2 ac bajo bat pad", "A ac bajo pad"] },
+
+  manual: { n: "Paso a paso", bpm: 78, tono: -4, div: 2, pulsos: 4, swing: .3,
+    voces: { mel: { i: "piano", v: .6, o: 0 }, mel2: { i: "vibra", v: .4 }, ac: { i: "piano", p: "x - - - . x - -", v: .5 }, bajo: { i: "bajo", p: "1 - - . . 1 5 -", v: .9 }, arp: { i: "arpa", p: ". . 3 . . 2 . 1", v: .3 }, bat: { k: "x..x.x..", s: "..r...r.", h: "x.xxx.xx", v: .5 } },
+    sec: {
+      A: { ac: "Fmaj7 Em7 Dm7 Cmaj7 Fmaj7 Em7 Am7 Am7", mel: ". . 8 - 7 - 5 - | 7 - 5 - - - . . | . . 6 - 5 - 4 - | 5 - 3 - - - . . | . . 8 - 9 - 10 - | 7 - 5 - - - . . | . . 6 - 5 - 3 - | 6 - - - - - . ." },
+      B: { ac: "Dm7 G7 Em7 Am7 Dm7 G7 Cmaj7 C6", mel: "4 - - 6 - - 8 - | 7 - - 5 - - . . | 7 - - 5 - - 3 - | 5 - - 3 - - . . | 4 - 6 - 8 - 9 - | 7 - - 5 - - 4 - | 3 - - - - - . . | . . . . . . . ." } },
+    forma: ["A ac bajo", "A ac bajo bat", "A mel bajo bat ac", "B mel bajo bat ac arp", "A mel mel2 bajo bat ac", "B mel2 bajo arp bat", "A arp ac bajo bat"] },
+
+  tiempo: { n: "Tres años", bpm: 84, tono: 0, div: 2, pulsos: 4, swing: 0,
+    voces: { mel: { i: "flauta", v: .7 }, mel2: { i: "coro", v: .5 }, arp: { i: "arpa", p: "0 1 2 3 4 3 2 1", v: .6 }, bajo: { i: "bajo", p: "1 - - - 5 - - -", v: .7 }, pad: { i: "cuerdas", v: .55 }, bat: { t: "x.....x.x..xx...", v: .5 } },
+    sec: {
+      A: { ac: "Am F C G Am F C.G Am", mel: "6 - - - 8 - 7 - | 6 - - - 4 - - - | 5 - - - 3 - 5 - | 7 - - - - - . . | 8 - - - 10 - 9 - | 8 - 7 - 6 - 4 - | 5 - 3 - 7 - 5 - | 6 - - - - - . ." },
+      B: { ac: "F G Am Am F G C E7", mel: "8 - - - 6 - 8 - | 9 - - - 7 - 9 - | 10 - - - 8 - - - | 6 - - - - - . . | 8 - - - 6 - 8 - | 9 - - - 11 - 9 - | 10 - - - 8 - 5 - | 7 - - - 5# - . ." } },
+    forma: ["A arp pad", "A mel arp pad", "A mel arp pad bajo bat", "B mel arp pad bajo bat", "B mel mel2 arp pad bajo bat", "A mel2 arp pad bajo bat", "A mel arp"] },
+
+  lago: { n: "Tres botones", bpm: 132, tono: 7, div: 2, pulsos: 4, swing: 0,
+    voces: { mel: { i: "chip", v: .6, o: -12 }, mel2: { i: "chip2", v: .4, o: -12 }, arp: { i: "chip2", p: "0 1 2 3 0 1 2 3", v: .28 }, bajo: { i: "bajochip", p: "1 1 8 1 1 1 8 5", v: .7 }, bat: { k: "x.x.x.x.", s: "..x...x.", h: ".x.x.x.x", v: .45 } },
+    sec: {
+      A: { ac: "C G Am F C G F.G C", mel: "8 - 5 - 3 - 5 - | 7 - 5 - 2 - . . | 8 - 6 - 3 - 6 - | 6 - - 5 4 - . . | 3 - 5 - 8 - 10 - | 9 - 7 - 5 - . . | 6 - 8 6 7 - 9 7 | 8 - . 8 8 - . ." },
+      B: { ac: "Am Em F C Am Em F G", mel: "10 - . 10 10 - 9 8 | 7 - - - 5 - . . | 8 - . 8 8 - 6 4 | 5 - - - 3 - . . | 10 - . 10 10 - 9 8 | 7 - 8 - 7 - 5 - | 6 - 8 - 6 - 4 - | 5 - 7 - 9 - . ." } },
+    forma: ["A arp bajo", "A mel arp bajo bat", "B mel arp bajo bat", "A mel mel2 bajo bat", "B mel2 arp bajo", "A mel arp bajo bat"] },
+
+  feria: { n: "Cumbia de la feria", bpm: 98, tono: -3, div: 4, pulsos: 4, swing: 0,
+    voces: { mel: { i: "acordeon", v: .6 }, mel2: { i: "flauta", v: .4 }, ac: { i: "cuerda", p: ". . . . x . x . . . . . x . x .", v: .5 }, bajo: { i: "bajo", p: "1 - - - . . 3 - 5 - - - . . 3 -", v: 1 }, arp: { i: "marimba", p: ". . 2 . . . 1 . . . 2 . . . 3 .", v: .35 }, bat: { k: "x.......x.......", g: "x.xxx.xxx.xxx.xx", c: "......x.......x.", t: "..........x..x.x", v: .6 } },
+    sec: {
+      A: { ac: "Am Am E7 E7 E7 E7 Am Am", mel: "6 . 6 . 8 . 10 - . . 9 . 8 . 6 . | 10 - - . 9 . 8 - . . . . . . . . | 7 . 7 . 9 . 11 - . . 10 . 9 . 7 . | 5# - - . 7 . 9 - . . . . . . . . | 9 . 9 . 7 . 5# - . . 7 . 9 . 11 . | 10 - - . 9 . 7 - . . . . . . . . | 8 . 7 . 6 . 3 - . . 6 . 8 . 10 . | 6 - - - . . 6 . 6 - . . . . . ." },
+      B: { ac: "Dm Dm Am Am E7 E7 Am Am", mel: "9 - . 9 - . 8 . 6 . 4 - - - . . | 6 . 8 . 9 - - - . . . . . . . . | 10 - . 10 - . 8 . 6 . 3 - - - . . | 6 . 8 . 10 - - - . . . . . . . . | 11 - . 11 - . 10 . 9 . 7 - - - . . | 5# . 7 . 9 - - - . . 10 . 9 . 7 . | 8 - . 6 - . 8 . 10 . 8 . 6 - - - | 6 - . 6 - - . . . . . . . . . ." } },
+    forma: ["A ac bajo bat", "A mel ac bajo bat", "A mel ac bajo bat arp", "B mel mel2 ac bajo bat", "A mel2 ac bajo bat arp", "B mel ac bajo bat arp", "A arp bajo bat"] },
+
+  claro: { n: "Te contesta", bpm: 88, tono: -5, div: 3, pulsos: 2, swing: 0,
+    voces: { mel: { i: "silbo", v: .55 }, mel2: { i: "cajita", v: .5 }, arp: { i: "cuerda", p: "0 1 2 3 2 1", v: .6 }, bajo: { i: "bajo", p: "1 - - 5 - -", v: .75 }, ac: { i: "cuerda", p: "x . x x . x", o: 12, v: .25 }, bat: { k: "x..x..", b: ".xx.xx", v: .4 } },
+    sec: {
+      A: { ac: "C Am F G C Am Dm.G C", mel: "3 - 4 5 - 8 | 6 - 5 3 - - | 4 - 5 6 - 8 | 7 - - 5 - . | 5 - 6 8 - 10 | 8 - 6 3 - - | 4 - 6 7 - 5 | 8 - - - - ." },
+      B: { ac: "F G C Am F G C G7", mel: "8 - 6 8 - 9 | 7 - 5 7 - 9 | 10 - 8 5 - 8 | 6 - - - - . | 8 - 6 4 - 6 | 5 - 7 9 - 7 | 8 - 5 3 - 5 | 7 - - 5 - ." } },
+    forma: ["A arp bajo", "A mel arp bajo", "A mel arp bajo ac bat", "B mel arp bajo ac bat", "A mel mel2 arp bajo bat", "B mel2 arp bajo", "B mel arp bajo ac bat", "A arp ac bajo bat"] },
+
+  fiesta: { n: "El concierto", bpm: 126, tono: 2, div: 4, pulsos: 4, swing: .06,
+    voces: { mel: { i: "acordeon", v: .55 }, mel2: { i: "kalimba", v: .7 }, ac: { i: "cuerda", p: "x . . x . . x . x . . x . x x .", v: .5 }, bajo: { i: "bajo", p: "1 - . 1 - . 5 - 8 - . 5 - . 3 -", v: 1 }, arp: { i: "arpa", p: "0 1 2 3 4 3 2 1 0 1 2 3 4 3 2 1", v: .35 }, pad: { i: "coro", v: .4 }, bat: { k: "x...x...x...x...", s: "....x.......x...", p: "....x..x....x..x", h: "..x...x...x...x.", t: "..........x.xx.x", v: .7 } },
+    sec: {
+      A: { ac: "C F G7 C C Am7 F.G C", mel: "5 - - - 3 - 5 - 8 - - - 7 - 5 - | 6 - - - - - 5 - 4 - - - - - . . | 4 - - - 2 - 4 - 7 - - - 6 - 4 - | 5 - - - - - 4 - 3 - - - - - . . | 5 - - - 3 - 5 - 8 - - - 9 - 8 - | 10 - - - 9 - 8 - 6 - - - - - . . | 4 - - - 6 - 8 - 7 - - - 5 - 7 - | 8 - - - . . 5 . 8 - - - . . . ." },
+      B: { ac: "Am7 F C G Am7 F Dm7 G7", mel: "10 . 10 . 9 . 8 - . . 6 . 8 . 9 . | 8 - - - 6 - - - . . . . . . . . | 10 . 10 . 9 . 8 - . . 5 . 8 . 10 . | 9 - - - 7 - - - . . . . . . . . | 10 . 10 . 12 . 10 - . . 8 . 6 . 8 . | 6 - - - 8 - - - . . . . . . . . | 9 . 8 . 6 . 4 - . . 6 . 8 . 9 . | 11 - - - 9 - 7 - 5 - . . . . . ." } },
+    forma: ["A mel ac bajo bat", "A mel mel2 ac bajo bat arp", "B mel ac bajo bat pad", "B mel mel2 ac bajo bat pad", "A mel mel2 ac bajo bat arp pad"] },
+
+  noche: { n: "Para dormirlo", bpm: 62, tono: -2, div: 2, pulsos: 3, swing: 0,
+    voces: { mel: { i: "cajita", v: .7 }, mel2: { i: "coro", v: .35 }, arp: { i: "arpa", p: "0 2 1 3 2 1", v: .4 }, bajo: { i: "bajo", p: "1 - - - - -", v: .5 }, pad: { i: "cuerdas", v: .4 } },
+    sec: {
+      A: { ac: "C G7 Am7 Em7 F C Dm7.G7 C", mel: "5 - - 3 - 5 | 4 - - 2 - - | 3 - - 1 - 3 | 2 - - - - . | 6 - - 4 - 6 | 5 - 8 - 5 - | 4 - 2 7 - 5 | 8 - - - - ." },
+      B: { ac: "F Em7 Dm7 Cmaj7 F Em7 Am7 G7", mel: "8 - - 6 - 4 | 7 - - 5 - - | 6 - - 4 - 2 | 5 - - 3 - . | 8 - - 6 - 8 | 7 - 5 - 3 - | 5 - - 3 - 1 | 2 - - - - ." } },
+    forma: ["A arp pad", "A mel arp pad", "B mel arp pad bajo", "A mel mel2 arp pad bajo", "B mel2 arp pad"] },
+};
+
+// Los ocho músicos perdidos de la isla. Cada uno que aparece se suma a cualquier canción.
+export const MUSICOS = {
+  campanas: { n: "Las campanas", c: "#FFC247" }, tambor: { n: "El bombo", c: "#C7553F" }, flauta: { n: "La flauta", c: "#8FD6A6" }, charango: { n: "El charango", c: "#EE9A2B" },
+  coro: { n: "El coro", c: "#F7A8BC" }, acordeon: { n: "El acordeón", c: "#F2645A" }, marimba: { n: "La marimba", c: "#7DB3E8" }, silbido: { n: "El silbido", c: "#B394E6" },
+};

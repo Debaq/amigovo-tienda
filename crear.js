@@ -1,6 +1,7 @@
 import { FORMATOS, EXTRAS, ENTREGAS, DESTINO, MAX_UNIDADES, BATERIAS, PLACAS, precioExtra, leerStock, alcanza, pesos, cuenta } from "./precios.js";
 import { esc, lee, guarda, corazones, confeti, quienEs } from "./comun.js";
-import { voz, suena, alternarSonido } from "./sonido.js";
+import { voz } from "./sonido.js";
+import { lugar, musica as Mu } from "./lugar.js";
 import { COLORES, OJOS, ENCAJES, CARAS, CASCARONES, CATALOGO, PERSONAJES, nuevo, copia, tipo, nombrePieza, nombreColor, colorDe, emparejar, despejar, choque, azar, HUEVOS, nacerDe, codificar, decodificar } from "./diseno.js";
 
 const $ = s => document.querySelector(s);
@@ -102,8 +103,7 @@ $("#pasos").onclick = e => { const b = e.target.closest("button"); if (b) ir(+b.
 $("#sig").onclick = () => paso === PASOS.length - 1 ? generar() : (ir(paso + 1), $("#panel").focus({ preventScroll: true }));
 $("#azar").onclick = () => { d = azar(d); cambio(); esc3d?.mirar("frente"); };
 $("#abrir").onclick = alternar;
-const verSonido = () => { $("#sonido").textContent = suena() ? "Con sonido" : "Sin sonido"; $("#sonido").setAttribute("aria-pressed", suena()); }; verSonido();
-$("#sonido").onclick = () => { alternarSonido(); verSonido(); };
+lugar(naciendo ? "nidal" : "crear", $("#sonido"));
 document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => esc3d?.mirar(b.dataset.v));
 
 $("#panel").addEventListener("click", e => {
@@ -193,7 +193,7 @@ function terminarNacer() {
 }
 async function irAlNidal() {
   const s = $("#nidal"); s.hidden = false; const { abrirNidal } = await import("./nidal.js"), mio = decodificar(deAntes);
-  let n = null; const cerrar = () => { n.cerrar(); s.innerHTML = ""; s.hidden = true; };
+  let n = null; const cerrar = () => { Mu.vestir(); Mu.poner("crear"); n.cerrar(); s.innerHTML = ""; s.hidden = true; };
   n = await abrirNidal(s, {
     volver: mio && (mio.nombre || "el que dejaste"),
     salir(con) { if (con) d = mio; cerrar(); document.body.classList.remove("ennidal"); terminarNacer(); montar3d(); },
@@ -221,7 +221,7 @@ function romper() {
 
 if (naciendo) document.body.classList.add("naciendo", "ennidal");
 ir(0);
-const montar3d = () => import("./motor.js").then(m => m.montar($("#vista"), d, {
+const montar3d = () => import("./motor.js").then(m => m.montar($("#vista"), d, { lugar: "jardin",
   alMarearse: () => voz("mareo"),
   alMarcar(p, l, e) {
     if (naciendo) { return; }

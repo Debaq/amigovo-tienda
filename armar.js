@@ -1,5 +1,6 @@
 // Manual de armado: muestra el diseño de cada persona y arma sus piezas una por una.
 import { esc, lee, guarda, confeti, quienEs, PIEZAS } from "./comun.js";
+import { lugar } from "./lugar.js";
 import { PLACAS } from "./precios.js";
 import { ENCAJES, CASCARONES, nuevo, tipo, nombrePieza, nombreColor, colorDe, decodificar, codificar } from "./diseno.js";
 const $ = s => document.querySelector(s), q = new URLSearchParams(location.search);
@@ -120,4 +121,5 @@ $("#panel").addEventListener("click", e => {
 addEventListener("hashchange", () => location.reload());
 
 paso = Math.min(P.length - 1, lee(clave(), 0) | 0); pintar(); // sigue donde quedó
-import("./motor.js").then(m => m.montar($("#vista"), d, { libre: true, conEquipo: equipo, alMarcar(p, l, e, k, dentro) { $("#dice").textContent = dentro ? `${dentro[0]}. ${dentro[1]}` : PIEZAS[k] || ""; elegida = k || null; herramientas(); } })).then(x => { m3 = x; $("#espera").remove(); pintar(); }).catch(e => { console.error(e); $("#espera").textContent = "No se pudo abrir el 3D. Las instrucciones sirven igual."; });
+lugar("manual", $("#sonido"));
+import("./motor.js").then(m => m.montar($("#vista"), d, { libre: true, lugar: "biblioteca", conEquipo: equipo, alMarcar(p, l, e, k, dentro) { $("#dice").textContent = dentro ? `${dentro[0]}. ${dentro[1]}` : PIEZAS[k] || ""; elegida = k || null; herramientas(); } })).then(x => { m3 = x; $("#espera").remove(); pintar(); }).catch(e => { console.error(e); $("#espera").textContent = "No se pudo abrir el 3D. Las instrucciones sirven igual."; });

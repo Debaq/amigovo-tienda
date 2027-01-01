@@ -1,6 +1,7 @@
 // Pitidos suaves, como los de su parlante. Solo suenan después de un toque de la persona.
 let ctx, activo = true; try { activo = localStorage.getItem("amigovo.sonido") !== "no"; } catch { }
 export const suena = () => activo;
+export const contexto = () => { try { return ctx ||= new AudioContext(); } catch { return null; } };
 export function alternarSonido() { activo = !activo; try { localStorage.setItem("amigovo.sonido", activo ? "si" : "no"); } catch { } if (activo) voz("feliz"); return activo; }
 function nota(hz, en, dura, { a = hz, tipo = "triangle", vol = .09 } = {}) {
   const t = ctx.currentTime + en, o = ctx.createOscillator(), g = ctx.createGain();

@@ -5,7 +5,8 @@ import { esc, lee, guarda, quienEs, confeti } from "./comun.js";
 import { COLORES, PERSONAJES, ENCAJES, nuevo, copia, decodificar, codificar, nombreColor, colorDe } from "./diseno.js";
 import { SECCIONES, PRODUCTOS, producto, completo, taller } from "./catalogo.js";
 import { montar } from "./motor.js";
-import { voz, suena, alternarSonido } from "./sonido.js";
+import { voz } from "./sonido.js";
+import { lugar as ambientar } from "./lugar.js";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], TOPE = 20, clave = l => [l.id, l.color, l.lado].join("|"), lista = l => new Intl.ListFormat("es").format(l);
 const suyo = decodificar(lee("amigovo.diseno", "")), placaSuya = lee("amigovo.compra", {}).placa;
 let d = suyo || nuevo("Yema"), equipo = { sentido: false, bateria: 1000 };
@@ -240,11 +241,11 @@ document.addEventListener("click", e => {
 });
 
 stock = await leerStock(); if (stock?.placa?.[op.placa] === 0) op.placa = "morada"; { const f = revisar(); if (f.length) nota = faltan(f); }
-const pintarSonido = () => { $("#sonido").textContent = suena() ? "Con sonido" : "Sin sonido"; }; $("#sonido").onclick = () => { alternarSonido(); pintarSonido(); }; pintarSonido();
+ambientar("piezas", $("#sonido"));
 $("#panel").addEventListener("toggle", e => { const k = e.target.dataset?.k; if (k) { if (e.target.open) { abiertos.add(k); voz("tic"); } else abiertos.delete(k); } }, true);
 $("#escena").style.background = meson(); pintarPestanas(); pintarTurno(); pintarPanel(); pintarPie(); $("#quien").textContent = quienEs(d);
 taller(document.createElement("canvas")).then(e => { escena = e; e.tam(480, 407); $$(".foto").forEach(n => mira.observe(n)); }).catch(e => console.error(e));
-montar($("#vista"), d, { libre: true, conEquipo: { placa: op.placa } }).then(m => {
+montar($("#vista"), d, { libre: true, lugar: "taller", conEquipo: { placa: op.placa } }).then(m => {
   m3 = m; hacerCasillas(); if (llenas().size === casillas.length) festejado = true; abrirlo(100, "tres"); pintarMeson(); $("#espera").remove(); let baja = null; const lz = $("#vista");
   lz.addEventListener("pointerdown", e => { baja = [e.clientX, e.clientY]; }); lz.addEventListener("pointerup", e => { if (baja && Math.hypot(e.clientX - baja[0], e.clientY - baja[1]) < 7) tocar(e); baja = null; });
 }).catch(e => { console.error(e); $("#espera").textContent = "Este navegador no pudo mostrar el mesón. Todas las piezas están en los cajones."; ir("cajones"); });

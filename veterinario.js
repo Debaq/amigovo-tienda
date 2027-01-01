@@ -1,5 +1,6 @@
 // El consultorio. Se juega solo; si hay un amigovo de verdad por USB, la vacuna es su actualización.
-import { voz, suena, alternarSonido } from "./sonido.js";
+import { voz } from "./sonido.js";
+import { lugar } from "./lugar.js";
 import { nuevo, azar, decodificar, colorDe, PERSONAJES } from "./diseno.js";
 import { esc, lee, guarda, corazones, confeti, quienEs } from "./comun.js";
 import { sePuede, conectar, reencontrar } from "./aparato.js";
@@ -172,8 +173,7 @@ document.addEventListener("click", e => {
 });
 addEventListener("keydown", e => { if (e.key === "Escape" && util && !usando) { soltar(); $("#dice p").textContent = "Toma un instrumento y pásaselo."; } });
 addEventListener("beforeunload", e => { if (usando && real) e.preventDefault(); });
-const verSonido = () => { $("#sonido").textContent = suena() ? "Con sonido" : "Sin sonido"; $("#sonido").setAttribute("aria-pressed", suena()); }; verSonido();
-$("#sonido").onclick = () => { alternarSonido(); verSonido(); };
+lugar("veterinario", $("#sonido"));
 
 // Se le nota lo que tiene
 setInterval(() => {
@@ -184,4 +184,4 @@ setInterval(() => {
 
 contar(); recibir(mio(), nombreMio(), otroMal(), true);
 fetch("vet/parche.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(p => parche = p).catch(() => { });
-import("./motor.js").then(m => m.montar($("#vista"), d, { zoom: false, girar: false, mesa: true, margen: innerWidth > 860 ? 1.4 : 1.02 })).then(x => { v3 = x; v3.poner(d, false); caraBase(); document.body.classList.add("lista"); }).catch(e => console.error(e));
+import("./motor.js").then(m => m.montar($("#vista"), d, { zoom: false, girar: false, mesa: true, lugar: "clinica", margen: innerWidth > 860 ? 1.4 : 1.02 })).then(x => { v3 = x; v3.poner(d, false); caraBase(); document.body.classList.add("lista"); }).catch(e => console.error(e));

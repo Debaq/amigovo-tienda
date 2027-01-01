@@ -34,3 +34,4 @@
 @media(max-width:860px){#reto{top:auto;bottom:10px;left:12px;right:12px;max-width:none}.jugando .mandos{display:none}.jugando .abajo{bottom:92px}}
 #reto button{margin-left:auto;padding:0 6px}
 @media(max-width:860px){.desarma-p.jugando #escena canvas#vista{height:calc(100% - 80px)}}
+.desarma-p #escena{background:linear-gradient(#9AB0D8 60%,#E6C197 60%)}

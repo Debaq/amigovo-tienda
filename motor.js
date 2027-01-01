@@ -147,12 +147,12 @@ function dibujarTermometro(r, fiebre) { // 0..1: cuánto sube la raya
 }
 
 // opciones: mesa (lo pone sobre una camilla), zoom (rueda), alMarcar(parte, encaje) al tocar el muñeco, margen (aire alrededor), libre (el manual: la cámara vuela a cada paso, acerca mucho y dibuja en alta definición)
-export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa = false, libre = false, conEquipo = {}, alMarcar, alMarearse, margen = 1 } = {}) {
+export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa = false, libre = false, conEquipo = {}, alMarcar, alMarearse, margen = 1, lugar = "" } = {}) {
   const [G, PL] = await Promise.all([cargar(), cargarPlacas()]);
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const R = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, preserveDrawingBuffer: true });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
-  const mundo = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, libre ? 3 : 10, 3000);
+  const mundo = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, libre ? 3 : 10, 4200);
   cam.position.set(-190, 130, 430);
   mundo.add(new T.HemisphereLight("#ffffff", "#b9bfd4", 2.05));
   const sol = new T.DirectionalLight("#fff6e8", 2.1); sol.position.set(-160, 260, 220); sol.castShadow = true;
@@ -166,6 +166,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     const pon = (w, h, p, x, y, z, c) => { const m = sombra(new T.Mesh(new T.BoxGeometry(w, h, p), material(c))); m.position.set(x, y, z); muebles.add(m); };
     pon(178, 5, 112, 0, -2.6, 0, "#FFFFFF"); pon(184, 9, 118, 0, -9.8, 0, "#8FC9C4"); pon(120, 70, 60, 0, -49, 0, "#DCE6E8");
   }
+  if (lugar) import("./escenarios.js").then(m => muebles.add(m.escenario(lugar))).catch(e => console.error(e));
   const giro = new T.Group(), cuerpo = new T.Group(); cuerpo.rotation.x = -Math.PI / 2; giro.add(cuerpo); mundo.add(giro);
   const ctl = new T.OrbitControls(cam, lienzo);
   Object.assign(ctl, { enableDamping: true, enablePan: false, enableZoom: zoom, enableRotate: girar, minDistance: 190, maxDistance: 900, maxPolarAngle: 1.62 }); ctl.target.set(0, 50, 0);
@@ -423,7 +424,7 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     }
     const a = 1 - d.gen.timidez / 50;
     dibujarCara(cx, t < hasta ? emo : d.cara, colorDe(d, "cara"), t < hasta ? 1 : abre, quieto ? 0 : raton[0] * a, quieto ? 0 : a < 0 ? .5 : raton[1] * a, t < hasta ? 0 : gui, picoDe(d)); if (fiebre !== null) dibujarTermometro(cx, fiebre); tex.needsUpdate = true;
-    ctl.update(); R.render(mundo, cam); primera = false;
+    ctl.update(); if (lugar) muebles.visible = mesa || cam.position.y > 4; R.render(mundo, cam); primera = false;
   }
   medir(); construir(); cam.position.set(...VISTAS.frente).normalize().multiplyScalar(enc.d).add(new T.Vector3(0, enc.y, 0)); ctl.target.y = enc.y;
   requestAnimationFrame(cuadro);
