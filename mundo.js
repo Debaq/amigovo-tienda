@@ -9,9 +9,11 @@ import { FORMATOS, pesos, desde } from "./precios.js";
 import { esc, lee, guarda, corazones, confeti, quienEs } from "./comun.js";
 import { voz } from "./sonido.js";
 import { vigilante, fina } from "./calidad.js";
-import { crearVisitas, leerVisita } from "./visitas.js";
+import { crearVisitas, leerVisita, quien } from "./visitas.js";
 import { crearComponer, cargarSuya } from "./cancion.js";
 import { crearEscondidas } from "./escondidas.js";
+import { crearCasa, hacerCasa } from "./casa.js";
+import { caracter, jugo } from "./vida.js";
 import { lugar as prepararLugar, abrirRocola, musica as Mu } from "./lugar.js";
 
 const $ = s => document.querySelector(s), entre = (v, a, b) => Math.max(a, Math.min(b, v)), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, CLAVES = Object.keys(LUGARES), MUS = Mu.MUSICOS, TODOS = Object.keys(MUS).length;
@@ -33,14 +35,16 @@ const marca = new T.Mesh(new T.TorusGeometry(15, 1.6, 6, 32), new T.MeshBasicMat
 
 // ---- Quién camina ----
 const mio = decodificar(lee("amigovo.diseno", "") || ""), yo = { x: 0, z: 325, a: 0, v: 0, n: new T.Group(), p: null, nombre: "" }; mundo.add(yo.n);
+if (mio) mio.gen = caracter(mio.gen); // como lo has ido cambiando con tu trato
 let soy = lee("amigovo.soy", null); if (!PERSONAJES[soy]) soy = mio ? "mio" : "Yema"; if (soy === "mio" && !mio) soy = "Yema";
 const disenoDe = k => k === "mio" ? mio : nuevo(k), nombreDe = k => k === "mio" ? quienEs(mio) : k;
 const huevo = hacerHuevo("#FFF1D8", "#FFC247", .8, 64, 14); yo.n.add(huevo.n); // mientras llegan las piezas, camina un huevo
 const VECINOS = { // dónde viven y qué cuentan
-  Yema: { en: [-150, 262], t: "Camina contigo. Si te pierdes, abre el mapa." }, Brote: { en: [-395, -350], t: "Prefiere el claro: hay menos ruido." }, Chispa: { en: [345, -325], t: "Dice que subió la montaña. Nadie la vio." }, Tuerca: { en: [395, 520], t: "Cuenta los tornillos dos veces, por si acaso." }, Pingu: { en: [-395, 585], t: "Esperaba que el lago estuviera congelado." },
+  Yema: { en: [-150, 262], t: "Camina contigo. Si te pierdes, abre el mapa." }, Brote: { en: [-395, -350], t: "Prefiere el claro: hay menos ruido." }, Chispa: { en: [345, -325], t: "Dice que subió la montaña. Nadie la vio." }, Tuerca: { en: [410, 660], t: "Cuenta los tornillos dos veces, por si acaso." }, Pingu: { en: [-395, 585], t: "Esperaba que el lago estuviera congelado." },
 };
 let G = null; const vecinos = {};
-function vestirme(k) { if (!G) return; soy = k; guarda("amigovo.soy", k); yo.p?.quitar(); huevo.n.removeFromParent(); yo.p = hacerPersonaje(G, disenoDe(k)); yo.n.add(yo.p.n); yo.nombre = nombreDe(k); poblar(); }
+function vestirme(k) { if (!G) return; soy = k; guarda("amigovo.soy", k); yo.p?.quitar(); huevo.n.removeFromParent(); yo.p = hacerPersonaje(G, disenoDe(k)); yo.n.add(yo.p.n); yo.nombre = nombreDe(k); poblar(); edadV = talla(); }
+const talla = () => soy === "mio" ? Ca.tamano() : 1;
 function poblar() { for (const k in VECINOS) { if (k === soy) { vecinos[k]?.p.quitar(); delete vecinos[k]; continue; } if (vecinos[k]) continue; const p = hacerPersonaje(G, nuevo(k)); p.n.position.set(VECINOS[k].en[0], 1, VECINOS[k].en[1]); mundo.add(p.n); vecinos[k] = { p, k, x: VECINOS[k].en[0], z: VECINOS[k].en[1], a: 0, casa: VECINOS[k].en }; } }
 cargarLiviano().then(g => { G = g; vestirme(soy); }).then(() => { if (esperada && modo !== "titulo") recibir(); }).catch(e => console.error(e));
 
@@ -93,7 +97,7 @@ const FAQ = [["¿Necesita internet o una aplicación?", "No. Vive solo. Si quier
 const ir = (h, t, f = 1) => `<a class="boton ${f ? "f" : "b"}" href="${h}">${t}</a>`, bot = (a, t, f = 1) => `<button class="boton ${f ? "f" : "b"}" data-t="${a}">${t}</button>`;
 let etapa = 0, cosa = 0;
 const TARJETAS = {
-  globo: () => Vi.tarjeta(), cancion: () => Co.tarjeta(), escondidas: () => Es.tarjeta(),
+  globo: () => Vi.tarjeta(), cancion: () => Co.tarjeta(), escondidas: () => Es.tarjeta(), casa: () => Ca.tarjeta(),
   kiosco: () => { const n = Mu.banda.size; return `<h2>El kiosco</h2><p>${n < TODOS ? `La banda se perdió por la isla. ${n ? `Has encontrado ${n} de ${TODOS}.` : "Son ocho músicos."} Los que encuentras se turnan para tocar en toda la web.` : "La banda está completa y lista para tocar."}</p><div class="ta-b">${n < TODOS ? "" : bot(concierto ? "callar" : "concierto", concierto ? "Terminar el concierto" : "Dar el concierto")}${bot("rocola", "Abrir la rocola", n < TODOS)}${bot("componer", "Componer su canción", 0)}${bot("escondidas", "Jugar a las escondidas", 0)}</div>`; },
   nidal: () => `<h2>El nidal</h2><p>${Object.keys(HUEVOS).length} huevos, y cada uno se porta distinto. De aquí sale el tuyo.</p><div class="ta-b">${ir("crear.html?nuevo", "Buscar mi huevo")}${mio ? ir("crear.html", mio.nombre ? `Volver con ${esc(mio.nombre)}` : "Seguir con el que dejé", 0) : ""}</div>`,
   tiempo: () => { const [g, n, t, q] = EDADES[etapa]; return `<h2>Tres años juntos</h2><div class="ta-f"><img class="px" src="img/pantalla/${g}.gif" width="252" height="252" alt=""><div><h3>${n} <small>${t}</small></h3><p>${q}</p></div></div><div class="ta-b">${etapa ? bot("menos", "Bajar", 0) : ""}${etapa < 5 ? bot("mas", "Subir") : ""}</div><p class="ta-n">Para crecer necesita cariño, unas 20 interacciones al día.</p>`; },
@@ -107,14 +111,14 @@ const TARJETAS = {
 let gesto = null, simon = null;
 const caja = $("#tarjeta");
 function mostrar(html, k) { tarjeta = k; caja.dataset.k = k; caja.innerHTML = `<button class="ta-x" data-t="cerrar" aria-label="Cerrar">×</button>${html}`; caja.hidden = false; requestAnimationFrame(() => { desvioV = Math.min(innerHeight * .3, caja.offsetHeight * .42); }); const h = caja.querySelector("h2"); h.tabIndex = -1; if (foco) { h.focus({ preventScroll: true }); foco = false; } }
-function abrir(k) { etapa = 0; gesto = null; simon = null; if (k === "tiempo") edadV = EDADES[0][4]; mostrar(TARJETAS[k](), k); voz("tic"); }
+function abrir(k) { etapa = 0; gesto = null; simon = null; if (k === "tiempo") edadV = EDADES[0][4]; if (k === "casa") Ca.abrir(); mostrar(TARJETAS[k](), k); voz("tic"); }
 const rehacer = () => { const f = document.activeElement?.closest?.("#tarjeta") && Object.entries(document.activeElement.dataset)[0]; mostrar(TARJETAS[tarjeta](), tarjeta); if (f) (caja.querySelector(`[data-${f[0]}="${f[1]}"]`) || caja.querySelector(".ta-b button"))?.focus({ preventScroll: true }); };
-function cerrar() { if (caja.hidden) return; if (tarjeta === "globo" && !Vi.aqui) Vi.dejar(); if (tarjeta === "cancion") Co.dejar(); Vi.dejarClase(); clearTimeout(simon?.reloj); simon = null; caja.hidden = true; tarjeta = null; desvioV = 0; edadV = 1; if (concierto) terminar(); }
+function cerrar() { if (caja.hidden) return; if (tarjeta === "globo" && !Vi.aqui) Vi.dejar(); if (tarjeta === "cancion") Co.dejar(); Vi.dejarClase(); clearTimeout(simon?.reloj); simon = null; caja.hidden = true; tarjeta = null; desvioV = 0; edadV = talla(); if (concierto) terminar(); }
 caja.onclick = e => {
   const b = e.target.closest("button"); if (!b) return; const t = b.dataset.t;
   if (t === "cerrar") { cerrar(); lienzo.focus({ preventScroll: true }); } if (t === "rocola") abrirRocola(); if (t === "componer") { if (concierto) terminar(); mostrar(Co.tarjeta(), "cancion"); voz("tic"); } if (t === "escondidas" || b.dataset.e === "otra") { if (concierto) terminar(); Es.empezar(); } if (t === "concierto") tocar(); if (t === "callar") { terminar(); rehacer(); }
   if (t === "mas" || t === "menos") { etapa = entre(etapa + (t === "mas" ? 1 : -1), 0, 5); edadV = EDADES[etapa][4]; yo.p?.sentir(etapa === 5 ? "calma" : "feliz", 1500); voz(t === "mas" ? "nace" : "tic"); rehacer(); } if (t === "otra") { cosa = (cosa + 1) % DIA.length; rehacer(); voz("tic"); } if (t === "simon") empezarSimon();
-  Vi.clic(b.dataset); Co.clic(b.dataset); if (b.dataset.s) pulsar(+b.dataset.s); if (b.dataset.g) hacer(b.dataset.g); if (b.dataset.ser) { vestirme(b.dataset.ser); yo.p.sentir("feliz"); voz("nombre", b.dataset.ser === "mio" ? nombreDe("mio") : b.dataset.ser); cerrar(); }
+  Vi.clic(b.dataset); Co.clic(b.dataset); Ca.clic(b.dataset); if (b.dataset.s) pulsar(+b.dataset.s); if (b.dataset.g) hacer(b.dataset.g); if (b.dataset.ser) { vestirme(b.dataset.ser); yo.p.sentir("feliz"); voz("nombre", b.dataset.ser === "mio" ? nombreDe("mio") : b.dataset.ser); cerrar(); }
 };
 const enPantalla = (y = 70) => { V.set(yo.x, y, yo.z).project(cam); return [(V.x + 1) / 2 * innerWidth, (1 - V.y) / 2 * innerHeight]; };
 function hacer(g) { gesto = g; const [, , e, s] = GESTOS[g]; yo.p?.sentir(e, 3200, g === "chocala" || g === "caricia"); Mu.bajar(1.2); voz(s); if (g === "caricia") corazones(...enPantalla(), 7); if (g === "chocala") voz("golpe"); rehacer(); }
@@ -122,14 +126,14 @@ function hacer(g) { gesto = g; const [, , e, s] = GESTOS[g]; yo.p?.sentir(e, 320
 function encenderBoton(i) { BOTONES[i].luz = 1; Mu.tono?.(BOTONES[i].f); caja.querySelector(`[data-s="${i}"]`)?.classList.add("ya"); setTimeout(() => caja.querySelector(`[data-s="${i}"]`)?.classList.remove("ya"), 260); }
 function empezarSimon() { simon = { l: [], n: 0, juega: false, t: "Mira y escucha", q: "Después lo repites." }; Mu.bajar(60); rehacer(); ronda(); }
 function ronda() { const s = simon; s.l.push(Math.floor(Math.random() * 3)); s.juega = false; s.n = 0; s.t = "Mira y escucha"; s.q = s.l.length > 1 ? `Van ${s.l.length - 1}.` : "Después lo repites."; rehacer(); let i = 0; const sigue = () => { if (simon !== s) return; if (i < s.l.length) { encenderBoton(s.l[i++]); s.reloj = setTimeout(sigue, 470); } else { s.juega = true; s.t = "Te toca"; rehacer(); } }; s.reloj = setTimeout(sigue, 800); }
-function pulsar(i) { const s = simon; if (!s?.juega) return; encenderBoton(i); if (i !== s.l[s.n]) { const n = s.l.length - 1, r = Math.max(n, lee("amigovo.simon", 0)); guarda("amigovo.simon", r); s.juega = false; voz("no"); yo.p?.sentir(n > 3 ? "sorpresa" : "travieso", 2600); simon = null; Mu.bajar(.3); rehacer(); aviso(n ? `Llegaste a ${n}.` : "Era otro.", r > n ? `Tu mejor marca es ${r}.` : n ? "Es tu mejor marca." : "Prueba de nuevo."); return; } if (++s.n === s.l.length) { s.juega = false; yo.p?.sentir("feliz", 1100); s.reloj = setTimeout(() => simon === s && ronda(), 650); } }
+function pulsar(i) { const s = simon; if (!s?.juega) return; encenderBoton(i); if (i !== s.l[s.n]) { const n = s.l.length - 1, r = Math.max(n, lee("amigovo.simon", 0)); guarda("amigovo.simon", r); if (n > 1) jugo(`Llegó a ${n} en Simón.`); s.juega = false; voz("no"); yo.p?.sentir(n > 3 ? "sorpresa" : "travieso", 2600); simon = null; Mu.bajar(.3); rehacer(); aviso(n ? `Llegaste a ${n}.` : "Era otro.", r > n ? `Tu mejor marca es ${r}.` : n ? "Es tu mejor marca." : "Prueba de nuevo."); return; } if (++s.n === s.l.length) { s.juega = false; yo.p?.sentir("feliz", 1100); s.reloj = setTimeout(() => simon === s && ronda(), 650); } }
 // El concierto: llegan todos
 function tocar() { concierto = true; Mu.encender(true); Mu.fijar("fiesta"); cielo(["#1B1B4B", "#4B3A8C", "#D9688F"]); document.body.classList.add("concierto"); Object.values(vecinos).forEach((v, i, l) => { if (v.k !== "visita" || i < 5) v.va = [[-118, 200], [118, 200], [-212, 140], [212, 140], [0, 260]][i]; }); rehacer(); confeti(document.body, Object.values(MUS).map(m => m.c)); fiesta = setInterval(() => confeti(document.body, Object.values(MUS).map(m => m.c)), 6000); }
 let fiesta; function terminar() { concierto = false; clearInterval(fiesta); document.body.classList.remove("concierto"); ambiente = null; Mu.fijar(null); Object.values(vecinos).forEach(v => v.va = v.casa); }
 function conversar(k) { if (Es.activo) return; if (k === "visita") { zona = null; yo.mira = [vecinos.visita.x, vecinos.visita.z]; Vi.abrir(); return; } const v = vecinos[k]; if (!v) return; const falta = Object.keys(perdidos).sort((a, b) => Math.hypot(PERDIDOS[a].en[0] - v.x, PERDIDOS[a].en[1] - v.z) - Math.hypot(PERDIDOS[b].en[0] - v.x, PERDIDOS[b].en[1] - v.z))[0]; v.p.sentir("feliz", 2200); voz("nombre", k); v.mira = 1; zona = null; mostrar(`<h2>${k}</h2><p>${VECINOS[k].t}${falta ? " " + PERDIDOS[falta].pista : ""}</p><div class="ta-b"><button class="boton f" data-ser="${k}">Caminar con ${k}</button>${mio && soy !== "mio" ? `<button class="boton b" data-ser="mio">Caminar con ${esc(mio.nombre || "el mío")}</button>` : ""}${bot("escondidas", "Jugar a las escondidas", 0)}${ir(`crear.html?de=${k}`, "Crear uno así", 0)}</div>`, "vecino"); }
 
 // ---- Entrar y mapa ----
-function entrar(ayudar = true) { modo = "anda"; document.body.classList.remove("titulo"); $("#titulo").inert = true; capa.inert = false; lienzo.focus({ preventScroll: true }); voz("nace"); if (ayudar) setTimeout(() => ayuda(true), 1500); }
+function entrar(ayudar = true) { modo = "anda"; document.body.classList.remove("titulo"); $("#titulo").inert = true; capa.inert = false; lienzo.focus({ preventScroll: true }); voz("nace"); if (ayudar) setTimeout(() => ayuda(true), 1500); if (!esperada) setTimeout(() => { if (yo.p) Ca.saluda(); else setTimeout(() => Ca.saluda(), 4000); }, 2600); }
 function mapa(v) { modo = v ? "mapa" : "anda"; document.body.classList.toggle("enmapa", v); $("#mapa").textContent = v ? "Volver" : "Mapa"; $("#mapa").setAttribute("aria-pressed", v); if (v) cerrar(); }
 $("#entrar").onclick = () => { entrar(!esperada); if (esperada && G) recibir(); }; $("#mapa").onclick = () => { voz("tic"); mapa(modo !== "mapa"); }; $("#cuenta").onclick = abrirRocola;
 const Vi = crearVisitas({ mundo, yo, vecinos, mio, aviso, mostrar, cerrar, andar, rehacer, quieto, piezas: () => G, nombre: () => yo.nombre, diseno: () => disenoDe(soy), concierto: () => concierto, abierta: () => !caja.hidden, frenar() { destino = alLlegar = null; marca.visible = false; }, irAlGlobo() { cerrar(); zona = null; viajar("globo"); },
@@ -142,8 +146,10 @@ const Vi = crearVisitas({ mundo, yo, vecinos, mio, aviso, mostrar, cerrar, andar
     medir(); return c.toDataURL("image/jpeg", .9);
   } });
 const Co = crearComponer({ mio, yo, rehacer, caja }); cargarSuya(mio);
+const Ca = crearCasa({ mio, yo, rehacer, aviso, enPantalla: () => enPantalla(), jugarEscondidas: () => Es.empezar(), asegurar() { if (soy !== "mio") vestirme("mio"); }, cielo(l) { if (l) { cielo(l); document.body.classList.add("duerme"); } else { document.body.classList.remove("duerme"); cielo(LUGARES[ambiente]?.cielo || LUGARES.casa.cielo); } } });
+{ const c = hacerCasa(mio); c.position.set(LUGARES.casa.x, 0, LUGARES.casa.z); mundo.add(c); }
 const Es = crearEscondidas({ yo, vecinos, aviso, mostrar, cerrar, mapa: v => modo === "mapa" && mapa(v), frenar() { destino = alLlegar = null; marca.visible = false; }, fijarZona() { zona = null; for (const n of CLAVES) { const [x, z] = LUGARES[n].p; if (Math.hypot(yo.x - x, yo.z - z) < 130) zona = n; } } });
-const esperada = leerVisita(location.hash), tuya = esperada && mio && esperada.codigo === lee("amigovo.diseno", ""); let recibida = false;
+const esperada = leerVisita(location.hash), tuya = esperada && mio && quien(esperada.codigo) === quien(lee("amigovo.diseno", "")); let recibida = false;
 function recibir() { if (recibida) return; recibida = true; yo.x = -300; yo.z = 395; C.x = -380; C.z = 300; Vi.llegar(esperada); }
 if (esperada) { const [h, p] = $("#titulo").children; h.textContent = tuya ? `Así llega ${esperada.n}` : `${esperada.n} ${esperada.vuelta ? "viene a devolverte la visita" : "viene a visitarte"}.`; p.textContent = tuya ? "Este enlace es el tuyo. Mándaselo a otra persona para que llegue a su isla." : "Es el Amigovo de alguien que te conoce. Viene en globo y te trae un regalo."; $("#entrar").textContent = tuya ? "Ver cómo llega" : "Abrirle la puerta"; document.title = `${esperada.n} viene a visitarte`; }
 addEventListener("hashchange", () => { if (/^#visita=/.test(location.hash)) location.reload(); });
@@ -160,6 +166,7 @@ lienzo.addEventListener("pointerup", e => {
   const en = (x, y, z, r) => { V.set(x, y, z); return ray.ray.distanceToPoint ? ray.ray.distanceToPoint(V) < r : false; };
   if (modo === "anda" && en(yo.x, 52, yo.z, 48)) { yo.p?.sentir("amor", 2200); voz("amor"); corazones(e.clientX, e.clientY); return; }
   { const r = modo === "anda" && Vi.regaloEn(en); if (r) return Vi.decir(r); }
+  if (modo === "anda" && yo.p && !Es.activo && !Vi.jugando && en(yo.x, 50, yo.z, 34)) { if (soy === "mio") { Ca.mimo(); if (tarjeta === "casa") rehacer(); } else { yo.p.sentir("amor", 1800); voz("amor"); corazones(...enPantalla(), 6); } return; }
   if (modo === "anda") for (const k in vecinos) { const v = vecinos[k]; if (en(v.x, 52, v.z, 48)) { if (k === "visita" && Vi.jugando || Es.activo) return andar(v.x, v.z); const a = Math.atan2(yo.x - v.x, yo.z - v.z); cerrar(); andar(v.x + Math.sin(a) * 78, v.z + Math.cos(a) * 78, () => { yo.mira = [v.x, v.z]; conversar(k); }); return; } }
   for (const k of CLAVES) { const l = LUGARES[k]; if (l.r && en(l.x, l.a * .4, l.z, modo === "mapa" ? l.r : l.r * .78)) return viajar(k); } const p = suelo(e); if (p) { voz("tic"); andar(...p); }
 });
@@ -180,7 +187,7 @@ function cuadro(ms) {
   const tapa = CLAVES.some(k => { const l = LUGARES[k]; return l.a > 200 && Math.abs(yo.x - l.x) < l.r + (k === "nidal" ? 130 : 40) && yo.z < l.z + 10 && yo.z > l.z - 430; }), flaco = cam.aspect < 1, [x, z, d, h] = modo === "titulo" ? [Math.sin(t * .06) * (quieto ? 0 : 130), 40, flaco ? 2500 : 1500, flaco ? 1250 : 700] : modo === "mapa" ? [0, flaco ? 120 : -40, flaco ? 2500 : 1900, flaco ? 3900 : 2050] : concierto ? [0, 70, flaco ? 980 : 690, 330] : Vi.viaja ? [LUGARES.globo.x + 20, LUGARES.globo.z + 20, flaco ? 1080 : 860, flaco ? 560 : 400] : zona && tarjeta === zona && !Vi.aqui ? [yo.x + (LUGARES[zona].x - yo.x) * .3, yo.z + (LUGARES[zona].z - yo.z) * .3, flaco ? 900 : 690, flaco ? 500 : 375] : tapa ? [yo.x, yo.z, flaco ? 410 : 340, flaco ? 860 : 740] : [yo.x, yo.z, flaco ? 720 : 590, flaco ? 440 : 345], q = 1 - Math.exp(-real * (modo === "anda" ? 3.6 : 2.6));
   for (const [n, v] of [["x", x], ["z", z], ["d", d], ["h", h]]) C[n] += (v - C[n]) * (quieto ? 1 : q); const dv = modo === "titulo" && !flaco ? 0 : desvioV; if (Math.abs(dv - desvio) > .5) { desvio += (dv - desvio) * (quieto ? 1 : q); encuadrar(); }
   cam.position.set(C.x, C.h, C.z + C.d); cam.lookAt(C.x, 46, C.z - 26); const sx = Math.round(C.x / 6) * 6, sz = Math.round(C.z / 6) * 6, amplio = C.d > 1000; if (amplio !== sol.ancho) { sol.ancho = amplio; const w = amplio ? 1150 : 520; Object.assign(sol.shadow.camera, { left: -w, right: w, top: w, bottom: -w, far: amplio ? 3400 : 1900 }); sol.shadow.camera.updateProjectionMatrix(); } const e = amplio ? 1.7 : 1; sol.position.set(sx - 420 * e, 720 * e, sz + 380 * e); sol.target.position.set(sx, 0, sz);
-  const nch = concierto ? .42 : 1; hemi.intensity += (2 * nch - hemi.intensity) * .05; sol.intensity += (2.5 * (concierto ? .5 : 1) - sol.intensity) * .05;
+  const nch = concierto || Ca.duerme ? .42 : 1; hemi.intensity += (2 * nch - hemi.intensity) * .05; sol.intensity += (2.5 * (concierto ? .5 : Ca.duerme ? .22 : 1) - sol.intensity) * .05;
   // lo que se mueve solo, al compás
   rueda.rotation.z = quieto ? 0 : t * .35; nubes.forEach((n, i) => { if (!quieto) n.position.x = ((n.position.x + dt * (7 + i * 2) + 2100) % 4200) - 2100; }); ondas.forEach((o, i) => { const f = (t * .28 + i / 3) % 1; o.scale.setScalar(6 + f * 52); o.material.opacity = (1 - f) * .7; });
   BOTONES.forEach(b => { b.luz *= Math.exp(-dt * 4); b.m.material.emissiveIntensity = b.luz; b.m.position.y = 2 - b.luz * 5; });

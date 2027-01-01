@@ -74,6 +74,13 @@ export const CANCIONES = {
       B: { ac: "F G C Am F G C G7", mel: "8 - 6 8 - 9 | 7 - 5 7 - 9 | 10 - 8 5 - 8 | 6 - - - - . | 8 - 6 4 - 6 | 5 - 7 9 - 7 | 8 - 5 3 - 5 | 7 - - 5 - ." } },
     forma: ["A arp bajo", "A mel arp bajo", "A mel arp bajo ac bat", "B mel arp bajo ac bat", "A mel mel2 arp bajo bat", "B mel2 arp bajo", "B mel arp bajo ac bat", "A arp ac bajo bat"] },
 
+  casa: { n: "En casa", bpm: 82, tono: -2, div: 2, pulsos: 4, swing: .2,
+    voces: { mel: { i: "vibra", v: .7 }, mel2: { i: "flauta", v: .35 }, arp: { i: "piano", p: "0 . 2 . 1 . 3 2", v: .4 }, ac: { i: "cuerda", p: "x - . x - . x -", v: .34 }, bajo: { i: "bajo", p: "1 - - . 5 - 1 .", v: .8 }, pad: { i: "colchon", v: .35 }, bat: { k: "x..x....", r: "....x...", b: "x.x.x.x.", v: .4 } },
+    sec: {
+      A: { ac: "C Am7 Dm7 G7 C Am7 Dm7.G7 C", mel: "3 - 5 - 8 - 7 5 | 6 - 5 3 1 - - . | 2 - 4 - 6 - 5 4 | 5 - - - - - . . | 3 - 5 - 8 - 9 8 | 6 - 8 6 5 - - . | 4 - 6 5 4 - 2 - | 1 - - - - - . ." },
+      B: { ac: "F G Em7 Am7 Dm7 G7 C C", mel: "6 - - 8 6 - 5 - | 7 - - 5 4 - 2 - | 5 - - 7 5 - 3 - | 6 - - - 5 - 3 - | 4 - - 6 4 - 2 - | 5 - 4 - 2 - 4 - | 3 - - - - - . . | 5 - - - - - . ." } },
+    forma: ["A arp bajo", "A mel arp bajo", "A mel ac bajo bat", "B mel ac bajo bat pad", "A mel2 arp bajo pad", "B mel mel2 arp bajo bat", "A mel ac bajo bat", "A arp bajo pad"] },
+
   globo: { n: "De visita", bpm: 126, tono: -5, div: 2, pulsos: 3, swing: 0,
     voces: { mel: { i: "acordeon", v: .5 }, mel2: { i: "silbo", v: .4 }, arp: { i: "cuerda", p: ". . 1 - 2 -", v: .5 }, ac: { i: "cuerda", p: ". . x - x -", v: .35 }, bajo: { i: "bajo", p: "1 - - - . .", v: .9 }, pad: { i: "colchon", v: .3 }, bat: { k: "x.....", b: "..x.x.", v: .45 } },
     sec: {

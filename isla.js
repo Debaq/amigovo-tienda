@@ -14,13 +14,14 @@ export const LUGARES = {
   feria: { n: "La feria", x: 0, z: 600, r: 92, p: [0, 745], a: 232, can: "feria", cielo: ["#E0785A", "#F7B27A", "#FFE6AE"] },
   lago: { n: "El embarcadero", x: -610, z: 450, r: 176, p: [-560, 655], a: 150, can: "lago", cielo: ["#2F7FC4", "#7CC8E8", "#E4F4E4"] },
   biblioteca: { n: "La biblioteca", x: -770, z: -50, r: 124, p: [-730, 120], a: 262, can: "manual", cielo: ["#8A5E8C", "#D99A8E", "#FBE0B0"] },
+  casa: { n: "Su casa", x: 330, z: 205, r: 76, p: [330, 322], a: 226, can: "casa", cielo: ["#6DB3D9", "#F2C6A0", "#FFE9C4"] },
   globo: { n: "El globo", x: -400, z: 262, r: 58, p: [-372, 372], a: 350, can: "globo", cielo: ["#4C9BE0", "#9FD4F5", "#FFE9C4"] },
   claro: { n: "El claro", x: -560, z: -590, r: 0, p: [-540, -540], a: 130, can: "claro", cielo: ["#4E9F8C", "#A8DAA8", "#FDF0BE"] },
 };
 // Los músicos perdidos: dónde están y qué dice quien los vio
 export const PERDIDOS = {
   campanas: { en: [285, -775], pista: "Se oían campanas detrás del árbol rosado." }, silbido: { en: [860, -330], pista: "Alguien silba entre la montaña y el veterinario." },
-  charango: { en: [330, 300], pista: "Rasgueaban un charango camino a La Desarmaduría." }, tambor: { en: [850, 360], pista: "El bombo suena detrás de los fierros de La Desarmaduría." },
+  charango: { en: [290, 520], pista: "Rasgueaban un charango camino a La Desarmaduría." }, tambor: { en: [850, 360], pista: "El bombo suena detrás de los fierros de La Desarmaduría." },
   acordeon: { en: [-215, 850], pista: "El acordeón se fue de fiesta, más abajo de la feria." }, flauta: { en: [-900, 300], pista: "Una flauta se escondió entre los juncos, al otro lado del lago." },
   marimba: { en: [-960, -260], pista: "La marimba se durmió detrás de la biblioteca." }, coro: { en: [-330, -860], pista: "Al fondo del claro hay un coro practicando." },
 };

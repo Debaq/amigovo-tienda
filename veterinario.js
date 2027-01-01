@@ -1,6 +1,7 @@
 // El consultorio. Se juega solo; si hay un amigovo de verdad por USB, la vacuna es su actualización.
 import { voz } from "./sonido.js";
 import { lugar } from "./lugar.js";
+import { vida, sano } from "./vida.js";
 import { nuevo, azar, decodificar, colorDe, PERSONAJES } from "./diseno.js";
 import { esc, lee, guarda, corazones, confeti, quienEs } from "./comun.js";
 import { sePuede, conectar, reencontrar } from "./aparato.js";
@@ -169,7 +170,7 @@ async function vacunar() {
 // ---- Alta ----
 function alta(era, vacunado, despierto = true) {
   fase = "alta"; const ahora = Date.now(), total = lee("amigovo.atendidos", 0) + 1; guarda("amigovo.atendidos", total); contar();
-  let c = lee("amigovo.carnet", []); if (propio) { c = [{ cuando: ahora, nombre, que: era ? era.n : "Control sano", ...(real && { version: vacunado ? parche.version : real.version }) }, ...c].slice(0, 24); guarda("amigovo.carnet", c); }
+  let c = lee("amigovo.carnet", []); if (propio) { sano(); c = [{ cuando: ahora, nombre, que: era ? era.n : "Control sano", ...(real && { version: vacunado ? parche.version : real.version }) }, ...c].slice(0, 24); guarda("amigovo.carnet", c); }
   const era_real = !!real; bicho = real = null; let foto = $("#foto").src; try { foto = v3?.retrato(450, 504) || foto; } catch { }
   const s = $("#alta"); s.style.background = colorDe(d, "cuerpo");
   s.innerHTML = `<div class="caja"><article class="boleta"><div class="top"><div><p>Paciente valiente</p><p class="num">${esc(nombre)}</p><p>${fecha(ahora)}</p></div><img src="${foto}" alt="${esc(nombre)}"></div>
@@ -214,6 +215,6 @@ setInterval(() => {
   if (mal.tic === "achis" && !matchMedia("(prefers-reduced-motion: reduce)").matches) { const [x, y] = centro(); for (let i = 0; i < 9; i++) { const g = document.createElement("i"); g.className = "gota"; g.style.cssText = `left:${x + 20}px;top:${y}px;--x:${40 + Math.random() * 130}px;--y:${Math.random() * 120 - 30}px`; document.body.append(g); setTimeout(() => g.remove(), 720); } }
 }, 4200);
 
-contar(); if (/turno/.test(location.search)) empezarTurno(); else recibir(mio(), nombreMio(), otroMal(), true);
+contar(); if (/turno/.test(location.search)) empezarTurno(); else recibir(mio(), nombreMio(), vida()?.enfermo ? MALES.resfrio : otroMal(), true);
 fetch("vet/parche.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(p => parche = p).catch(() => { });
 import("./motor.js").then(m => m.montar($("#vista"), d, { zoom: false, girar: false, mesa: true, lugar: "clinica", margen: innerWidth > 860 ? 1.4 : 1.02 })).then(x => { v3 = x; v3.poner(d, false); caraBase(); document.body.classList.add("lista"); }).catch(e => console.error(e));
