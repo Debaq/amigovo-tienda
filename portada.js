@@ -15,7 +15,7 @@ function elegir(n) {
   quien = n; document.documentElement.style.setProperty("--tono", FONDO[n]);
   $$("[data-per]").forEach(b => b.setAttribute("aria-pressed", b.dataset.per === n));
   const i = $(".heroe .muneco img"); i.src = `img/per-${n.toLowerCase()}.webp`; i.alt = `${n}, un Amigovo ${ALT[n]}`;
-  $$("[data-crear]").forEach(a => { const f = a.dataset.formato; a.href = `crear.html?de=${n}${f ? "&formato=" + f : ""}`; });
+  $$("[data-crear]").forEach(a => { const f = a.dataset.formato; a.href = `crear.html?nuevo${f ? "&formato=" + f : ""}`; });
   if (desarmado) desarmado.poner(nuevo(n));
   if (motor) { motor.poner(nuevo(n)); motor.mirar("frente"); motor.sentir("feliz", 1200); }
 }

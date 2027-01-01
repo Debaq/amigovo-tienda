@@ -65,6 +65,28 @@ export function choque(p) {
   return "";
 }
 
+// Los huevos del nidal. Cada uno trae un carácter y una tendencia; la forma exacta sale al azar y después la persona la cambia.
+export const HUEVOS = {
+  sol: { n: "Huevo soleado", de: "un huevo soleado", q: "Colores alegres. No sabe estar quieto.", tono: "#FFC247", pintas: "#FF7A5C", cuerpo: ["Yema", "Naranjo", "Coral", "Rosado"], casc: ["Crema", "Durazno", "Blanco"], pieza: ["Naranjo", "Coral", "Rojo", "Turquesa"], fam: ["yema", "yema", "chispa", "brote"], caras: ["feliz", "tierno"], ojos: ["Miel", "Agua", "Blanco"], gen: [84, 14, 42] },
+  bosque: { n: "Huevo del bosque", de: "un huevo del bosque", q: "Tonos de hoja. Le cuesta confiar.", tono: "#A9D3A4", pintas: "#3C9A60", cuerpo: ["Menta", "Verde hoja", "Café", "Turquesa"], casc: ["Crema", "Durazno"], pieza: ["Verde hoja", "Café", "Yema", "Menta"], fam: ["brote", "brote", "brote", "yema"], caras: ["tierno", "calma"], ojos: ["Lima", "Miel"], gen: [34, 86, 18] },
+  tormenta: { n: "Huevo de tormenta", de: "un huevo de tormenta", q: "Cuernos, quizás alas. Trae problemas.", tono: "#B394E6", pintas: "#4B3A8C", cuerpo: ["Lila", "Violeta", "Grafito", "Azul"], casc: ["Durazno", "Gris", "Lila"], pieza: ["Coral", "Violeta", "Yema"], fam: ["chispa", "chispa", "chispa", "tuerca"], caras: ["travieso"], ojos: ["Miel", "Rosa", "Lima"], gen: [72, 18, 90] },
+  metal: { n: "Huevo de metal", de: "un huevo de metal", q: "Algo suena adentro. Es muy ordenado.", tono: "#B9CADD", pintas: "#4F6F99", cuerpo: ["Celeste", "Gris", "Azul", "Turquesa"], casc: ["Gris", "Blanco"], pieza: ["Rojo", "Naranjo", "Azul", "Grafito"], fam: ["tuerca", "tuerca", "tuerca", "yema"], caras: ["robot", "calma"], ojos: ["Cielo", "Agua", "Lima"], gen: [52, 34, 10] },
+  hielo: { n: "Huevo de hielo", de: "un huevo de hielo", q: "Tiene frío. Podría nacer con pico.", tono: "#F1F8FD", pintas: "#8CC4EA", cuerpo: ["Blanco", "Celeste", "Grafito", "Gris"], casc: ["Blanco", "Gris"], pieza: ["Grafito", "Celeste", "Azul"], fam: ["pinguino"], caras: ["tierno", "sorpresa"], ojos: ["Cielo", "Blanco"], gen: [40, 58, 28] },
+  sorpresa: { n: "Huevo sorpresa", de: "un huevo sorpresa", q: "Ni nosotros sabemos qué trae.", tono: "#F4EFFA", pintas: "#B9AECB" },
+};
+export function nacerDe(k) {
+  const h = HUEVOS[k], uno = a => a[Math.floor(Math.random() * a.length)], t = Object.keys(CASCARONES), d = nuevo();
+  if (!h.cuerpo) { const x = azar(d); x.gen = { energia: 10 + Math.round(Math.random() * 80), timidez: 10 + Math.round(Math.random() * 80), travesura: 10 + Math.round(Math.random() * 80) }; return x; }
+  const fam = () => Math.random() < .12 ? uno(t) : uno(h.fam), otra = (l, ...no) => uno(l.filter(c => !no.includes(c))), cuerpo = uno(h.cuerpo), casc = otra(h.casc, cuerpo), pieza = otra(h.pieza, cuerpo); let p, n = 0;
+  do { p = {}; const r = Math.random(); if (r < .45) p.arriba_centro = fam(); else if (r < .8) Object.assign(p, par("arriba", fam())); else Object.assign(p, par("arriba", fam()), { arriba_centro: fam() }); } while (choque(p) && n++ < 40);
+  if (choque(p)) delete p.arriba_centro;
+  Object.assign(p, par("lado", fam())); if (Math.random() < .2) p.lado_izquierda = fam(); Object.assign(p, par("abajo", fam())); if (Math.random() < .6) p.espalda = fam();
+  const col = { cuerpo: color(cuerpo), cascaron: color(casc), marco: color(cuerpo === "Grafito" ? "Gris" : "Grafito"), cara: Object.fromEntries(OJOS)[uno(h.ojos)] }; for (const l in p) col[l] = color(pieza);
+  for (const l of ["abajo_derecha", "abajo_izquierda"]) if (p[l] === "pinguino") col[l] = color("Naranjo");
+  const gen = Object.fromEntries(["energia", "timidez", "travesura"].map((g, i) => [g, Math.max(0, Math.min(100, Math.round(h.gen[i] + Math.random() * 20 - 10)))]));
+  return { ...d, cascaron: fam(), cara: uno(h.caras), piezas: p, col, gen };
+}
+
 export function azar(d) {
   const uno = a => a[Math.floor(Math.random() * a.length)];
   const tonos = COLORES.map(c => c[1]).filter(c => c !== color("Grafito"));

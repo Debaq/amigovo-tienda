@@ -89,8 +89,8 @@ function puntoHuevo(a, z, k) {
   return [AX * k * h * f(c), -1 + AY * k * h * f(s), ZC + (z - ZC) * k];
 }
 const grieta = a => { const t = a / Math.PI / 2 * 11; return 49 + 9 * (Math.abs(t % 1 - .5) * 2 - .5) + 2.5 * Math.sin(a * 3); };
-function cascara(arriba, k, tono, pintas) {
-  const U = 264, V = 80, pos = [], col = [], idx = [], base = new T.Color(tono), otro = new T.Color(pintas);
+function cascara(arriba, k, tono, pintas, U = 264, V = 80) {
+  const pos = [], col = [], idx = [], base = new T.Color(tono), otro = new T.Color(pintas);
   const manchas = Array.from({ length: 26 }, (_, i) => ({ a: i * 2.4, z: 8 + (i * 37 % 86), r: 3 + i * 7 % 5 })), puntos = manchas.map(m => [...puntoHuevo(m.a, m.z, k), m.r]);
   for (let v = 0; v <= V; v++) for (let u = 0; u < U; u++) {
     const a = u / U * Math.PI * 2, g = grieta(a), fin = arriba ? ZC + ALTO : ZC - BAJO, z = g + (fin - g) * Math.sin(v / V * Math.PI / 2);
@@ -101,6 +101,14 @@ const cerca = Math.min(...puntos.map(m => Math.hypot(p[0] - m[0], p[1] - m[1], p
   for (let v = 0; v < V; v++) for (let u = 0; u < U; u++) { const n = (u + 1) % U, a = v * U + u, b = v * U + n, c = a + U, e = b + U; arriba ? idx.push(a, b, c, b, e, c) : idx.push(a, c, b, b, c, e); }
   const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("color", new T.BufferAttribute(new Float32Array(col), 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
+}
+
+// Un huevo entero con su grieta. rajar(0 a 1) la hace avanzar.
+export function hacerHuevo(tono, pintas, k = 1, U, V) {
+  const n = new T.Group(), arriba = cascara(true, k, tono, pintas, U, V), abajo = cascara(false, k, tono, pintas, U, V); n.rotation.x = -Math.PI / 2; n.add(arriba, abajo);
+  const pts = []; for (let i = 0; i <= 330; i++) { const a = -2.4 + i / 330 * Math.PI * 2, b = (a + Math.PI * 2) % (Math.PI * 2); pts.push(new T.Vector3(...puntoHuevo(b, grieta(b), k * 1.004))); }
+  const raya = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), U ? 330 : 660, .55, U ? 4 : 5), new T.MeshBasicMaterial({ color: "#4A3B45" })), c = raya.geometry.index.count; raya.geometry.setDrawRange(0, 0); n.add(raya);
+  return { n, arriba, abajo, raya, rajar(v) { raya.geometry.setDrawRange(0, Math.floor(c * v / 3) * 3); } };
 }
 
 // Lo de adentro, con las medidas y posiciones de carcasa/solidos.py (ahí se comprueba que quepa y se pueda armar).
@@ -284,14 +292,10 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     return null;
   }
 
-  function ponerHuevo() {
+  function ponerHuevo(tono = colorDe(d, "cascaron"), pintas = colorDe(d, "cuerpo"), golpes = 0) {
     let k = 1; const v = new T.Vector3(); // que envuelva todo el cuerpo
     for (const n of ["frente", "atras", "marco", "cascaron_" + d.cascaron]) { const p = malla(G, n).attributes.position; for (let i = 0; i < p.count; i += 7) { v.fromBufferAttribute(p, i); const z = v.z - ZC, h = Math.pow(Math.pow(Math.abs(v.x) / AX, P) + Math.pow(Math.abs(v.y + 1) / AY, P) + Math.pow(Math.abs(z) / (z > 0 ? ALTO : BAJO), P), 1 / P); k = Math.max(k, h * 1.015); } }
-    const n = new T.Group(); n.rotation.x = -Math.PI / 2; n.position.y = -(ZC - BAJO * k) - base; giro.add(n);
-    const pintas = colorDe(d, "cuerpo"), arriba = cascara(true, k, colorDe(d, "cascaron"), pintas), abajo = cascara(false, k, colorDe(d, "cascaron"), pintas); n.add(arriba, abajo);
-    const pts = []; for (let i = 0; i <= 330; i++) { const a = -2.4 + i / 330 * Math.PI * 2, b = (a + Math.PI * 2) % (Math.PI * 2); pts.push(new T.Vector3(...puntoHuevo(b, grieta(b), k * 1.004))); }
-    const raya = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 660, .55, 5), new T.MeshBasicMaterial({ color: "#4A3B45" })); raya.geometry.setDrawRange(0, 0); n.add(raya);
-    huevo = { n, arriba, abajo, raya, golpes: 0, nace: 0, temblor: 0 }; cuerpo.visible = false;
+    huevo = { ...hacerHuevo(tono, pintas, k), golpes, nace: 0, temblor: 0 }; huevo.n.position.y = -(ZC - BAJO * k) - base; giro.add(huevo.n); huevo.rajar([0, .22, .6, 1][golpes]); cuerpo.visible = false;
   }
   function moverHuevo(t) {
     const h = huevo; h.temblor *= .94; const suelto = quieto ? 0 : Math.max(0, Math.sin(t / 1700) - .93) * 1.1;
@@ -429,12 +433,12 @@ export async function montar(lienzo, diseno, { zoom = true, girar = true, mesa =
     mirar, marcar, sentir,
     equipar(e) { equipo = { ...equipo, ...e }; construir(); }, // color de la placa y extras que no son parte del diseño
     termometro(v) { fiebre = v; }, // null lo saca
-    empollar() { ponerHuevo(); },
+    empollar(tono, pintas, golpes) { ponerHuevo(tono, pintas, golpes); }, // golpes: caricias que ya trae
     nacerYa() { if (huevo) huevo.nace = -1e9; },
     // devuelve cuántas caricias lleva; con la tercera nace
     tocarHuevo() {
       if (!huevo || huevo.nace) return 3; const n = ++huevo.golpes; huevo.temblor = 1;
-      const c = huevo.raya.geometry.index.count; huevo.raya.geometry.setDrawRange(0, Math.floor(c * [0, .22, .6, 1][n] / 3) * 3);
+      huevo.rajar([0, .22, .6, 1][n]);
       if (n >= 3) setTimeout(() => { if (huevo) { huevo.nace = performance.now(); sentir("sorpresa", 1300, false); setTimeout(() => sentir("feliz", 2600), 1300); } }, quieto ? 0 : 650);
       return n;
     },

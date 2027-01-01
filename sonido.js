@@ -26,6 +26,8 @@ const VOZ = {
   no: () => { nota(330, 0, .12); nota(262, .13, .2); },
   mareo: () => nota(900, 0, .55, { a: 220 }),
   crac: crujido,
+  golpe: () => { nota(210, 0, .09, { a: 120, vol: .22 }); nota(1400, 0, .03, { a: 900, vol: .04 }); },
+  trueno: () => { for (let i = 0; i < 6; i++) nota(70 + (i * 37 % 40), i * .06, .22, { a: 45, tipo: "sine", vol: .22 }); },
   nace: () => [523, 659, 784, 1047, 1319].forEach((f, i) => nota(f, .15 + i * .1, .18)),
   orden: () => [659, 784, 988, 1319, 988, 1319].forEach((f, i) => nota(f, i * .12, .17)),
   // cada nombre suena distinto: una nota por vocal
