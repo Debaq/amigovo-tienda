@@ -78,8 +78,8 @@ function revisar() { // ¿en qué lugar está?
   if (Vi.viaja || Vi.jugando || Es.activo) return;
   let k = null; for (const n of CLAVES) { const [x, z] = LUGARES[n].p; if (Math.hypot(yo.x - x, yo.z - z) < (zona === n ? 190 : 130)) k = n; } if (k !== zona) { zona = k; if (!k) cerrar(); else if (!destino || Math.hypot(destino.x - yo.x, destino.z - yo.z) < 150) abrir(k); }
   let c = "kiosco", m = 1e9; for (const n of CLAVES) { const d = Math.hypot(yo.x - LUGARES[n].p[0], yo.z - LUGARES[n].p[1]); if (d < 300 && d < m) { m = d; c = n; } } if (c !== ambiente && !concierto) { ambiente = c; cielo(LUGARES[c].cielo); Mu.poner(LUGARES[c].can); }
-  for (const k in perdidos) { const [x, z] = PERDIDOS[k].en; if (Math.hypot(yo.x - x, yo.z - z) < 52) encontrar(k); }
 }
+function rozar() { if (modo !== "anda" || Vi.viaja || Vi.jugando || Es.activo) return; for (const k in perdidos) { const [x, z] = PERDIDOS[k].en; if (Math.hypot(yo.x - x, yo.z - z) < 52) encontrar(k); } } // en cada paso corto: en un equipo lento un cuadro avanza mucho
 let ambiente = "kiosco";
 function encontrar(k) {
   const g = perdidos[k]; delete perdidos[k]; g.removeFromParent(); Mu.encontrar(k); voz("orden"); yo.p?.sentir("feliz", 2600); contar(); V.set(yo.x, 90, yo.z).project(cam); corazones((V.x + 1) / 2 * innerWidth, (1 - V.y) / 2 * innerHeight, 8);
@@ -177,7 +177,7 @@ addEventListener("keyup", e => teclas.delete(e.key.length === 1 ? e.key.toLowerC
 // ---- Cuadro a cuadro ----
 function cuadro(ms) {
   if (!vivo) return; requestAnimationFrame(cuadro); if (document.hidden) { ant = ms; return; } const real = Math.min(.5, (ms - ant) / 1000), dt = Math.min(.1, real), t = ms / 1000, pul = Mu.pulso(), beat = pul ? pul.f : null; calidad.cuadro(ms - ant); if (calidad.toca()) R.shadowMap.needsUpdate = true; ant = ms;
-  if (modo !== "titulo") { for (let q = real; q > .001; q -= .05) caminar(Math.min(.05, q)); if (modo === "anda") revisar(); } const anda = destino || teclas.size ? entre(yo.v / 245, 0, 1.5) : 0;
+  if (modo !== "titulo") { for (let q = real; q > .001; q -= .05) { caminar(Math.min(.05, q)); rozar(); } if (modo === "anda") revisar(); } const anda = destino || teclas.size ? entre(yo.v / 245, 0, 1.5) : 0;
   if (!anda) { let a = tarjeta || modo === "titulo" ? 0 : yo.a; if (yo.mira) a = Math.atan2(yo.mira[0] - yo.x, yo.mira[1] - yo.z) * .55; yo.a += giroA(yo.a, a) * (1 - Math.exp(-dt * 6)); } else yo.mira = null;
   const altura = zona === "lago" && Math.abs(yo.x - LUGARES.lago.x - 50) < 34 && yo.z < LUGARES.lago.z + 174 ? 11 : 1.5; yo.n.position.set(yo.x, altura, yo.z); yo.n.rotation.y = yo.a; edad += (edadV - edad) * (1 - Math.exp(-dt * 6)); yo.n.scale.setScalar(edad);
   if (yo.p) yo.p.mover(t, dt, anda, beat, quieto, concierto || Vi.baila || Co.suena ? 1 : 0); else { const s = Math.abs(Math.sin(t * 7)) * (anda ? 1 : .12); huevo.n.position.y = quieto ? 0 : s * 14; huevo.n.rotation.y = 0; }
