@@ -5,6 +5,7 @@ import { hacerHuevo } from "./motor.js";
 import { HUEVOS } from "./diseno.js";
 import { esc } from "./comun.js";
 import { voz } from "./sonido.js";
+import { vigilante } from "./calidad.js";
 import { ponerBoton, musica as Mu } from "./lugar.js";
 
 const PI = Math.PI, CLAVES = ["sorpresa", "sol", "mar", "bosque", "luna", "tormenta", "metal", "hielo"], N = CLAVES.length, RADIO = 410, entre = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -79,13 +80,9 @@ export async function abrirNidal(donde, { elegido, nacido, salir, volver } = {})
 
   // ---- Estado ----
   let giro = 0, vel = 0, foco = 0, meta = 0, jugando = null, D = 1250, alto = 620, vivo = true, arr = null, primera = true, ant = performance.now(), fin = false;
-  let nitidez = 1, lentos = 0, cuadros = 0, media = 16; // si el equipo no da, baja la calidad sola
-  function cuidar(ms) {
-    if (++cuadros < 12 || ms > 1200) return; media += (Math.min(ms, 400) - media) * .1; if (cuadros % 14 || media < 38 || lentos >= 3) return;
-    lentos++; if (lentos === 1) nitidez = Math.min(1, 1 / Math.min(2, devicePixelRatio)); if (lentos === 2) { nitidez *= .75; R.shadowMap.autoUpdate = false; } if (lentos === 3) { nitidez *= .7; sol.castShadow = false; } medir();
-  }
+  let tope = 2; const calidad = vigilante({ sombras(n) { R.shadowMap.autoUpdate = false; if (n === 2) sol.castShadow = false; }, nitidez(n) { tope = n; medir(); } });
   const ray = new T.Raycaster(), V = new T.Vector3(), h0 = () => huevos[foco], norma = i => ((i % N) + N) % N;
-  function medir() { const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, 2) * nitidez); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  function medir() { const w = lienzo.clientWidth, h = lienzo.clientHeight; if (!w || !h) return; R.setPixelRatio(Math.min(devicePixelRatio, tope)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   const ojo = new ResizeObserver(medir); ojo.observe(lienzo); medir();
   function ir(i, habla = true) { meta = i; const f = norma(Math.round(i)); if (f === foco && !habla) return; foco = f; h0().fase = performance.now() / 1000; Mu.vestir(TIMBRES[h0().k]); pintar(); if (habla) voz("tic"); }
 
@@ -175,7 +172,7 @@ export async function abrirNidal(donde, { elegido, nacido, salir, volver } = {})
     if (h.k === "hielo") { const c = j ? j.p / 3 : 0; for (const o of [h.arriba, h.abajo]) o.material.color.setRGB(.86 + .14 * c, .95 - .03 * c, 1 - .2 * c); }
   }
   function cuadro(ahora) {
-    if (!vivo) return; requestAnimationFrame(cuadro); if (document.hidden) { ant = ahora; return; } const real = Math.min(.5, (ahora - ant) / 1000), dt = Math.min(.1, real), t = ahora / 1000; cuidar(ahora - ant); ant = ahora;
+    if (!vivo) return; requestAnimationFrame(cuadro); if (document.hidden) { ant = ahora; return; } const real = Math.min(.5, (ahora - ant) / 1000), dt = Math.min(.1, real), t = ahora / 1000; calidad.cuadro(ahora - ant); if (calidad.toca()) R.shadowMap.needsUpdate = true; ant = ahora;
     if (!arr?.mueve) { giro += (meta - giro) * (quieto ? 1 : 1 - Math.exp(-real * 5.5)); } const a = giro * PI * 2 / N, j = jugando, flaco = cam.aspect < 1;
     const dM = j?.k === "luna" ? flaco ? 690 : 560 : j ? flaco ? 500 : 420 : flaco ? 690 : 590, aM = j ? 84 : 124, v = quieto ? 1 : 1 - Math.exp(-real * (primera ? 1.5 : 3.4)); D += (dM - D) * v; alto += (aM - alto) * v; if (Math.abs(D - dM) < 30) primera = false;
     const Rc = RADIO + D; cam.position.set(Math.sin(a) * Rc, alto, Math.cos(a) * Rc); const baja = (flaco ? .15 : .11) * D; cam.lookAt(Math.sin(a) * RADIO, 52 - baja, Math.cos(a) * RADIO); luz.rotation.y = a;
@@ -217,5 +214,5 @@ export async function abrirNidal(donde, { elegido, nacido, salir, volver } = {})
   pintar(); requestAnimationFrame(cuadro);
   const punto = o => { const r = lienzo.getBoundingClientRect(); o.getWorldPosition(V).project(cam); return [(V.x + 1) / 2 * r.width + r.left, (1 - V.y) / 2 * r.height + r.top]; };
   window.__n = { burbuja() { const q = huevos.find(h => h.k === "mar").burbujas.find(q => q.userData.viva && q.visible && q.position.y > 20); return q && punto(q); }, canto: () => jugando.canto.map(i => punto(huevos.find(h => h.k === "luna").estrellas[i])) }; // para las pruebas
-  return { info: () => ({ ms: Math.round(media), nitidez, triangulos: R.info.render.triangles, dibujos: R.info.render.calls }), cerrar() { vivo = false; clearTimeout(jugando?.reloj); jugando = null; removeEventListener("pointermove", mueve); removeEventListener("keydown", tecla); removeEventListener("keyup", tecla); donde.removeEventListener("click", clic); ojo.disconnect(); R.dispose(); R.forceContextLoss?.(); } };
+  return { info: () => ({ ms: Math.round(calidad.ms), nitidez: R.getPixelRatio(), triangulos: R.info.render.triangles, dibujos: R.info.render.calls }), cerrar() { vivo = false; clearTimeout(jugando?.reloj); jugando = null; removeEventListener("pointermove", mueve); removeEventListener("keydown", tecla); removeEventListener("keyup", tecla); donde.removeEventListener("click", clic); ojo.disconnect(); R.dispose(); R.forceContextLoss?.(); } };
 }

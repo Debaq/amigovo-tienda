@@ -8,6 +8,7 @@ import { PERSONAJES, HUEVOS, nuevo, decodificar } from "./diseno.js";
 import { FORMATOS, pesos, desde } from "./precios.js";
 import { esc, lee, guarda, corazones, confeti, quienEs } from "./comun.js";
 import { voz } from "./sonido.js";
+import { vigilante } from "./calidad.js";
 import { lugar as prepararLugar, abrirRocola, musica as Mu } from "./lugar.js";
 
 const $ = s => document.querySelector(s), entre = (v, a, b) => Math.max(a, Math.min(b, v)), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, CLAVES = Object.keys(LUGARES), MUS = Mu.MUSICOS, TODOS = Object.keys(MUS).length;
@@ -43,9 +44,8 @@ cargarLiviano().then(g => { G = g; vestirme(soy); }).catch(e => console.error(e)
 // ---- Estado ----
 let modo = "titulo", zona = null, tarjeta = null, destino = null, alLlegar = null, teclas = new Set(), edad = 1, edadV = 1, concierto = false, lejos = 0, ant = performance.now(), vivo = true, corre = 0, t0 = ant, desvio = 0, desvioV = 0;
 const C = { x: 0, z: 120, d: 1650, h: 900 };
-let nitidez = 1, lentos = 0, cuadros = 0, media = 16;
-function cuidar(ms) { if (++cuadros < 14 || ms > 1200) return; media += (Math.min(ms, 400) - media) * .1; if (cuadros % 16 || media < 36 || lentos >= 3) return; lentos++; if (lentos === 1) nitidez = Math.min(1, 1 / Math.min(2, devicePixelRatio)); if (lentos === 2) { nitidez *= .75; sol.castShadow = false; } if (lentos === 3) nitidez *= .7; medir(); }
-function medir() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, 2) * nitidez); R.setSize(w, h, false); cam.aspect = w / h; encuadrar(); }
+let tope = 2; const calidad = vigilante({ sombras(n) { R.shadowMap.autoUpdate = false; if (n === 2) sol.castShadow = false; }, nitidez(n) { tope = n; medir(); } });
+function medir() { const w = innerWidth, h = innerHeight; R.setPixelRatio(Math.min(devicePixelRatio, tope)); R.setSize(w, h, false); cam.aspect = w / h; encuadrar(); }
 function encuadrar() { const w = innerWidth, h = innerHeight; if (desvio > 1) cam.setViewOffset(w, h, 0, desvio, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
 addEventListener("resize", medir); medir();
 
@@ -148,7 +148,7 @@ addEventListener("keyup", e => teclas.delete(e.key.length === 1 ? e.key.toLowerC
 
 // ---- Cuadro a cuadro ----
 function cuadro(ms) {
-  if (!vivo) return; requestAnimationFrame(cuadro); if (document.hidden) { ant = ms; return; } const real = Math.min(.5, (ms - ant) / 1000), dt = Math.min(.1, real), t = ms / 1000, pul = Mu.pulso(), beat = pul ? pul.f : null; cuidar(ms - ant); ant = ms;
+  if (!vivo) return; requestAnimationFrame(cuadro); if (document.hidden) { ant = ms; return; } const real = Math.min(.5, (ms - ant) / 1000), dt = Math.min(.1, real), t = ms / 1000, pul = Mu.pulso(), beat = pul ? pul.f : null; calidad.cuadro(ms - ant); if (calidad.toca()) R.shadowMap.needsUpdate = true; ant = ms;
   if (modo !== "titulo") { for (let q = real; q > .001; q -= .05) caminar(Math.min(.05, q)); if (modo === "anda") revisar(); } const anda = destino || teclas.size ? entre(yo.v / 245, 0, 1.5) : 0;
   if (!anda) { let a = tarjeta || modo === "titulo" ? 0 : yo.a; if (yo.mira) a = Math.atan2(yo.mira[0] - yo.x, yo.mira[1] - yo.z) * .55; yo.a += giroA(yo.a, a) * (1 - Math.exp(-dt * 6)); } else yo.mira = null;
   const altura = zona === "lago" && Math.abs(yo.x - LUGARES.lago.x - 50) < 34 && yo.z < LUGARES.lago.z + 174 ? 11 : 1.5; yo.n.position.set(yo.x, altura, yo.z); yo.n.rotation.y = yo.a; edad += (edadV - edad) * (1 - Math.exp(-dt * 6)); yo.n.scale.setScalar(edad);
@@ -167,8 +167,8 @@ function cuadro(ms) {
   if (marca.visible) { const s = 1 + Math.sin(t * 7) * .12; marca.scale.set(s, s, 1); }
   R.render(mundo, cam);
   const w = innerWidth, hh = innerHeight, puestos = [], lista = CLAVES.map(k => { const l = LUGARES[k], b = letreros[k]; V.set(l.x, l.a, l.z).project(cam); const X = (V.x + 1) / 2 * w, Y = (1 - V.y) / 2 * hh, m = b.offsetWidth / 2 + 6, ver = V.z < 1 && X > -40 && X < w + 40 && Y > 20 && Y < hh + 20 && !(modo === "anda" && (tarjeta && zona === k || Math.hypot(l.x - C.x, l.z - C.z) > 1100)); b.classList.toggle("no", !ver); return { b, m, ver, x: entre(X, m, w - m), y: Math.max(Y, 116) }; }).filter(q => q.ver).sort((p, q) => p.y - q.y);
-  for (const q of lista) { for (const p of puestos) if (Math.abs(p.x - q.x) < p.m + q.m - 8 && q.y - p.y < 46 && q.y - p.y > -46) q.y = p.y + 46; puestos.push(q); q.b.style.transform = `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translate(-50%,-100%)`; } // que ningún letrero tape a otro
+  for (const q of lista) { for (const p of puestos) if (Math.abs(p.x - q.x) < p.m + q.m - 8 && q.y - p.y < 46 && q.y - p.y > -46) q.y = p.y + 46; puestos.push(q); q.b.style.transform = `translate(${Math.round(q.x - q.m + 6)}px,${Math.round(q.y) - q.b.offsetHeight}px)`; } // que ningún letrero tape a otro
 }
 requestAnimationFrame(cuadro);
 addEventListener("pageshow", e => { if (e.persisted) { ambiente = null; } });
-window.__isla = { yo, enPantalla(x, y, z) { V.set(x, y, z).project(cam); return [(V.x + 1) / 2 * innerWidth, (1 - V.y) / 2 * innerHeight]; }, LUGARES, perdidos, vecinos, info: () => ({ ms: Math.round(media), nitidez, tri: R.info.render.triangles, dibujos: R.info.render.calls, modo, zona, tarjeta, x: Math.round(yo.x), z: Math.round(yo.z), destino, soy, canto: Mu.cual() }) };
+window.__isla = { yo, enPantalla(x, y, z) { V.set(x, y, z).project(cam); return [(V.x + 1) / 2 * innerWidth, (1 - V.y) / 2 * innerHeight]; }, LUGARES, perdidos, vecinos, info: () => ({ ms: Math.round(calidad.ms), nivel: calidad.nivel, nitidez: R.getPixelRatio(), tri: R.info.render.triangles, dibujos: R.info.render.calls, modo, zona, tarjeta, x: Math.round(yo.x), z: Math.round(yo.z), destino, soy, canto: Mu.cual() }) };
