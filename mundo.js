@@ -1,7 +1,7 @@
 // La entrada de la web: una isla que se recorre con tu amigovo. Cada sección es un lugar.
 import * as T from "./lib/three.js";
 import { LUGARES, PERDIDOS, RADIO, ARBOLES, terreno, nota, nube, disco } from "./isla.js";
-import { monton, engranaje, bola } from "./formas.js";
+import { monton, engranaje, bola, torno } from "./formas.js";
 import { cargarLiviano, hacerPersonaje } from "./personaje.js";
 import { hacerHuevo } from "./motor.js";
 import { PERSONAJES, HUEVOS, nuevo, decodificar } from "./diseno.js";
@@ -31,6 +31,8 @@ const sol = new T.DirectionalLight("#FFE6BF", 2.5); sol.castShadow = true; sol.s
 mundo.add(terreno());
 const nubes = Array.from({ length: 7 }, (_, i) => { const n = nube(); n.position.set(-1500 + i * 480, 330 + i * 67 % 200, -1150 + i * 311 % 900); n.scale.setScalar(.9 + i % 3 * .4); mundo.add(n); return n; });
 const rueda = (() => { const M = monton(); M.pon(engranaje(14), "#FFC247", [0, 0, 0], 46, [0, 0, 0], true); const m = M.malla({ roughness: .5 }); m.position.set(LUGARES.piezas.x + 40, 168, LUGARES.piezas.z + 10); mundo.add(m); return m; })();
+// la luz del faro, que da vueltas
+const haz = (() => { const g = new T.Group(); for (const s of [0, Math.PI]) { const m = new T.Mesh(torno([[7, 0], [50, 360]], 18), new T.MeshBasicMaterial({ color: "#FFF0B8", transparent: true, opacity: .2, depthWrite: false, side: T.DoubleSide })); m.rotation.set(0, 0, Math.PI / 2 * (s ? 1 : -1)); g.add(m); } g.position.set(LUGARES.faro.x, 180, LUGARES.faro.z); mundo.add(g); return g; })();
 const ondas = Array.from({ length: 3 }, (_, i) => { const m = new T.Mesh(new T.TorusGeometry(1, .012, 5, 48), new T.MeshBasicMaterial({ color: "#E9FAFF", transparent: true })); m.rotation.x = Math.PI / 2; m.position.set(LUGARES.lago.x - 50 + i * 46, 4, LUGARES.lago.z - 40 + i * 52 % 80); mundo.add(m); return m; });
 const BOTONES = [["Sí", "#8FD6A6", 659], ["Tal vez", "#FFC247", 523], ["No", "#FF7A5C", 392]].map(([n, c, f], i) => { const M = monton(); M.pon(disco(28), c, [0, 12, 0], [27, 12, 27]); const m = M.malla({ emissive: new T.Color(c), emissiveIntensity: 0 }); m.position.set(LUGARES.lago.x - 62 + i * 62, 2, LUGARES.lago.z + 88 - (i === 1 ? 24 : 0)); mundo.add(m); return { n, c, f, m, luz: 0 }; });
 // ---- La época: lo que cae, lo que se busca y lo que se arma ----
@@ -132,6 +134,7 @@ const TARJETAS = {
   veterinario: () => `<h2>El veterinario</h2><p>Una vez al mes le toca control. Él no te avisa: si se te olvida, se resfría. Hoy atiendes tú.</p><div class="ta-b">${ir("veterinario.html?turno", "Tomar un turno")}${ir("veterinario.html", "Atender con calma", 0)}</div>`,
   piezas: () => `<h2>La Desarmaduría</h2><p>Un Amigovo desarmado sobre el mesón. Te llevas la pieza que necesites, hasta los tornillos, o inventas una tú.</p><div class="ta-b">${ir("piezas.html", "Entrar")}${ir("taller.html", "Taller de inventos", 0)}</div>`,
   feria: () => `<h2>La feria</h2><div class="ta-p">${Object.entries(FORMATOS).map(([k, f]) => `<article><h3>${f.nombre}</h3><b>${pesos(f.precio)}</b><p>${f.resumen}</p>${ir(`crear.html?nuevo&formato=${k}`, "Elegir", k === "listo")}</article>`).join("")}</div><p class="ta-n"><a href="pagina.html#precios">Ver qué trae cada uno</a></p>`,
+  faro: () => `<h2>El faro</h2><p>Arriba hay una radio. Cada estación tiene su locutor, y entre dos de ellas se cuela algo que nadie ha podido identificar.</p><div class="ta-b">${ir("radio.html", "Subir a la radio")}</div>`,
   lago: () => simon ? `<h2>${simon.t}</h2><p>${simon.q}</p><div class="ta-s">${BOTONES.map((b, i) => `<button data-s="${i}" style="background:${b.c}">${b.n}</button>`).join("")}</div>` : `<h2>Tres botones: sí, tal vez y no</h2><div class="ta-f"><img class="px" src="img/pantalla/${DIA[cosa][0]}.gif" width="252" height="252" alt=""><div><h3>${DIA[cosa][1]}</h3><p>${DIA[cosa][2]}</p></div></div><div class="ta-b">${bot("simon", "Jugar Simón con él")}${bot("otra", "¿Qué más hace?", 0)}</div>`,
   biblioteca: () => `<h2>La biblioteca</h2><div class="ta-q">${FAQ.map(([a, b]) => `<details name="faq"><summary>${a}</summary><p>${b}</p></details>`).join("")}</div><div class="ta-b">${ir("armar.html", "Manual de armado")}${ir("pagina.html", "Todo en una página", 0)}</div>`,
   claro: () => `<h2>No habla. Te contesta con los ojos.</h2><p role="status">${gesto ? GESTOS[gesto][1] : "Prueba qué le haces y mira cómo responde."}</p><div class="ta-g">${Object.entries(GESTOS).map(([k, g]) => `<button data-g="${k}" aria-pressed="${gesto === k}">${g[0]}</button>`).join("")}</div>`,
@@ -219,7 +222,7 @@ function cuadro(ms) {
   Ef.cuadro(t, real); caen(t, C.x, C.z); Fu.cuadro(real); Ob.cuadro(t, real, quieto); for (const i in cosas) { const { g, x, z } = cosas[i], ve = modo !== "anda" || Math.hypot(x - C.x, z - C.z) < 1000; g.visible = ve; if (!ve) continue; const { m, aro } = g.userData; if (!quieto) { m.rotation.y = Math.sin(t * 1.2 + x) * .6; m.position.y = 3 + Math.abs(Math.sin(t * 2.4 + x)) * 9; aro.scale.setScalar(1 + Math.sin(t * 3 + x) * .1); } if (modo === "mapa") g.scale.setScalar(2.2); else g.scale.setScalar(1.25); }
   const osc = (E.oscuro || 1), nch = concierto || Ca.duerme || fiestaE && E.noche ? .42 : osc; hemi.intensity += (2 * nch - hemi.intensity) * .05; sol.intensity += (2.5 * (concierto || fiestaE && E.noche ? .5 : Ca.duerme ? .22 : osc) - sol.intensity) * .05;
   // lo que se mueve solo, al compás
-  rueda.rotation.z = quieto ? 0 : t * .35; nubes.forEach((n, i) => { if (!quieto) n.position.x = ((n.position.x + dt * (7 + i * 2) + 2100) % 4200) - 2100; }); ondas.forEach((o, i) => { const f = (t * .28 + i / 3) % 1; o.scale.setScalar(6 + f * 52); o.material.opacity = (1 - f) * .7; });
+  rueda.rotation.z = quieto ? 0 : t * .35; haz.rotation.y = quieto ? .6 : t * .45; nubes.forEach((n, i) => { if (!quieto) n.position.x = ((n.position.x + dt * (7 + i * 2) + 2100) % 4200) - 2100; }); ondas.forEach((o, i) => { const f = (t * .28 + i / 3) % 1; o.scale.setScalar(6 + f * 52); o.material.opacity = (1 - f) * .7; });
   BOTONES.forEach(b => { b.luz *= Math.exp(-dt * 4); b.m.material.emissiveIntensity = b.luz; b.m.position.y = 2 - b.luz * 5; });
   for (const k in perdidos) { const g = perdidos[k]; g.position.y = 46 + (quieto ? 0 : Math.sin(t * 2 + g.position.x) * 7); g.rotation.y = quieto ? 0 : t * 1.1; g.scale.setScalar(1 + (beat === null ? 0 : Math.max(0, 1 - beat * 3) * .18)); }
   luces.forEach((m, i) => { const a = i * 2.4 + t * .03 * (1 + i % 3), r = 90 + i * 53 % 420; m.position.set(C.x + Math.sin(a) * r, 40 + i * 31 % 150 + Math.sin(t * .8 + i) * 12, C.z - 80 + Math.cos(a) * r); m.visible = concierto || (t * .4 + i * .37) % 1 > .4; });

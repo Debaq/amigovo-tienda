@@ -103,6 +103,34 @@ export const CANCIONES = {
     forma: ["A arp pad", "A mel arp pad", "A mel arp pad bajo", "B mel arp pad bajo", "A mel2 arp pad bajo ac", "B mel mel2 arp pad bajo", "A mel mel2 pad bajo ac"] },
 
   // ---- Las de cada época ----
+  radio: { n: "Onda larga", bpm: 112, tono: -2, div: 2, pulsos: 4, swing: .16,
+    voces: { mel: { i: "vibra", v: .9 }, mel2: { i: "silbo", v: .4 }, ac: { i: "piano", p: ". x - . x - . .", v: .42 }, bajo: { i: "bajo", p: "1 - 3 - 5 - 3 -", v: .8 }, pad: { i: "colchon", v: .3 }, bat: { k: "x.....x.", r: "..x...x.", h: "x.xxx.xx", v: .5 } },
+    sec: {
+      A: { ac: "Cmaj7 Am7 Dm7 G7 Em7 A7 Dm7.G7 C6", mel: "5 - 6 5 3 - - 5 | 6 - 5 3 1 - - . | 2 - 4 6 8 - 7 6 | 5 - 4 - 2 - - . | 3 - 5 7 9 - 8 7 | 6 - 5 - 3 - - . | 4 - 6 8 7 - 6 5 | 8 - - 6 8 - . ." },
+      B: { ac: "F6 Fm6 Em7 A7 Dm7 G7 C6 G7", mel: "8 - 6 4 6 - - . | 8 - 6b 4 6b - - . | 7 - 5 3 5 - - . | 8# - 7 6 5 - - . | 6 - 4 2 4 - 6 - | 7 - 6 5 4 - 2 - | 3 - 5 6 8 - - . | 7 - 5 - 2 - 5 -" } },
+    forma: ["A ac bajo", "A mel ac bajo bat", "A mel mel2 ac bajo bat", "B mel ac bajo bat pad", "A mel ac bajo bat", "B mel mel2 ac bajo bat pad"] },
+
+  noticias: { n: "Boletín", bpm: 132, tono: 0, div: 2, pulsos: 4, swing: 0,
+    voces: { mel: { i: "marimba", v: .9 }, mel2: { i: "flauta", v: .35 }, arp: { i: "pizz", p: "0 0 1 0 2 0 1 0", v: .45 }, ac: { i: "cuerda", p: ". . x - . . x -", v: .3 }, bajo: { i: "bajo", p: "1 - - 1 5 - - 5", v: .75 }, pad: { i: "cuerdas", v: .32 }, bat: { k: "x...x...", r: "xx.xxx.x", h: "..x...x.", v: .45 } },
+    sec: {
+      A: { ac: "C C F F Am7 Am7 Dm7 G7", mel: "5 5 5 - 5 5 6 - | 5 - 3 - 1 - - . | 6 6 6 - 6 6 8 - | 6 - 4 - 1 - - . | 8 8 8 - 8 8 9 - | 8 - 5 - 3 - - . | 4 - 6 - 8 - 6 - | 7 - 5 - 5 5 5 ." },
+      B: { ac: "F G7 Em7 Am7 F G7 C C", mel: "6 - 6 8 - - 6 - | 7 - 7 9 - - 7 - | 8 - 7 - 5 - 3 - | 6 - - - - - . . | 6 - 6 8 - - 10 - | 9 - 7 - 5 - 7 - | 8 - 5 - 3 - 5 - | 8 - - - . . . ." } },
+    forma: ["A arp bajo", "A mel arp bajo bat", "B mel arp bajo bat", "A mel mel2 ac bajo bat", "B mel mel2 arp bajo bat pad"] },
+
+  musgo: { n: "Donde crece el musgo", bpm: 66, tono: 3, div: 2, pulsos: 3, swing: 0,
+    voces: { mel: { i: "flauta", v: .7 }, mel2: { i: "vibra", v: .35 }, arp: { i: "arpa", p: "0 1 2 3 2 1", v: .6 }, bajo: { i: "bajo", p: "1 - - - - -", v: .6 }, pad: { i: "cuerdas", v: .5 }, bat: { h: "..x.x.", v: .25 } },
+    sec: {
+      A: { ac: "C Am7 F G Em7 Am7 Dm7 G7", mel: "5 - - - 6 5 | 3 - - - - . | 4 - - - 5 6 | 5 - - - - . | 7 - - - 5 - | 8 - - - 6 - | 6 - 4 - 2 - | 2 - - - - ." },
+      B: { ac: "F C Dm7 Am7 F C G7 C", mel: "6 - 8 - 6 - | 5 - - - - . | 4 - 6 - 4 - | 3 - - - - . | 6 - 8 - 10 - | 9 - 8 - 5 - | 7 - - - 5 - | 8 - - - - ." } },
+    forma: ["A arp pad", "A mel arp pad", "B mel arp bajo pad", "A mel mel2 arp bajo pad", "B mel2 arp bajo pad", "B mel mel2 arp bajo pad bat"] },
+
+  hielo: { n: "Pista de hielo", bpm: 150, tono: 5, div: 2, pulsos: 3, swing: 0,
+    voces: { mel: { i: "cajita", v: .9 }, mel2: { i: "silbo", v: .42 }, arp: { i: "kalimba", p: "0 - 2 - 1 -", v: .4 }, ac: { i: "pizz", p: ". . x - x -", v: .5 }, bajo: { i: "bajo", p: "1 - - - - -", v: .8 }, pad: { i: "colchon", v: .35 }, bat: { k: "x.....", r: "..x.x.", h: "..x.x.", v: .45 } },
+    sec: {
+      A: { ac: "C C G7 G7 G7 G7 C C", mel: "3 - - - 5 - | 8 - - - 5 - | 7 - - - 6 - | 4 - - - - . | 2 - - - 4 - | 7 - - - 4 - | 6 - - - 5 - | 3 - - - - ." },
+      B: { ac: "F F C C Dm7 G7 C C", mel: "6 - 6 - 8 - | 6 - - - 4 - | 5 - 5 - 8 - | 5 - - - 3 - | 4 - 4 - 6 - | 7 - 9 - 7 - | 8 - - - - - | 8 - . . . ." } },
+    forma: ["A ac bajo", "A mel ac bajo", "A mel mel2 ac bajo bat", "B mel arp bajo bat pad", "B mel mel2 ac bajo bat pad", "A mel arp ac bajo bat"] },
+
   verano: { n: "Verano", bpm: 116, tono: 5, div: 2, pulsos: 4, swing: .14,
     voces: { mel: { i: "marimba", v: .9 }, mel2: { i: "silbo", v: .42 }, ac: { i: "cuerda", p: ". . x . . . x .", v: .4 }, arp: { i: "kalimba", p: "0 . 2 1 . 2 3 .", v: .4 }, bajo: { i: "bajo", p: "1 - . 5 . 5 1 -", v: .85 }, pad: { i: "colchon", v: .28 }, bat: { k: "x...x...", r: "..x...x.", h: ".x.x.x.x", v: .5 } },
     sec: {

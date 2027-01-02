@@ -20,7 +20,7 @@ export function preparar(k) {
 }
 
 // ---- Instrumentos ----
-const NIVEL = .4; let C, salida, eco, vol = lee(localStorage, "amigovo.volumen", .7), activa = lee(localStorage, "amigovo.musica", true);
+const NIVEL = .4; let C, salida, eco, antena, estatica, aire = [1, 0], vol = lee(localStorage, "amigovo.volumen", .7), activa = lee(localStorage, "amigovo.musica", true);
 const hz = m => 440 * 2 ** ((m - 69) / 12), ruidos = {}, cuerdas = new Map();
 function ruido(seg = 1) { return ruidos[seg] ||= (() => { const b = C.createBuffer(1, C.sampleRate * seg, C.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; return b; })(); }
 function sobre(t, d, v, at, out, sal = .06) { const g = C.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.setTargetAtTime(0, t + Math.max(at, d), sal); g.connect(out); return g; }
@@ -81,11 +81,16 @@ function dar(i, t, m, d, v, o) {
 function armar(ctx) {
   C = ctx;
   const comp = C.createDynamicsCompressor(); Object.assign(comp.threshold, { value: -9 }); comp.ratio.value = 6; comp.attack.value = .008; comp.release.value = .2; comp.connect(C.destination);
-  salida = C.createGain(); salida.gain.value = activa ? vol * NIVEL : 0; salida.connect(comp);
-  eco = C.createConvolver(); const L = C.sampleRate * 2.2, b = C.createBuffer(2, L, C.sampleRate); for (const c of [0, 1]) { const x = b.getChannelData(c); let p = 0; for (let i = 0; i < L; i++) { const e = (1 - i / L) ** 3.2; p += ((Math.random() * 2 - 1) - p) * (.75 - .5 * i / L); x[i] = p * e; } } eco.buffer = b; const g = C.createGain(); g.gain.value = .55; eco.connect(g).connect(salida);
+  salida = C.createGain(); salida.gain.value = activa ? vol * NIVEL : 0; salida.connect(comp); antena = C.createGain(); antena.gain.value = ensayando ? 1 : aire[0]; antena.connect(salida);
+  eco = C.createConvolver(); const L = C.sampleRate * 2.2, b = C.createBuffer(2, L, C.sampleRate); for (const c of [0, 1]) { const x = b.getChannelData(c); let p = 0; for (let i = 0; i < L; i++) { const e = (1 - i / L) ** 3.2; p += ((Math.random() * 2 - 1) - p) * (.75 - .5 * i / L); x[i] = p * e; } } eco.buffer = b; const g = C.createGain(); g.gain.value = .55; eco.connect(g).connect(antena); if (!ensayando) { estatica = null; sintonia(...aire); }
+}
+// La radio: cuánto llega de la canción y cuánto de estática, de 0 a 1
+export function sintonia(llega, sucio) {
+  aire = [llega, sucio]; if (!C) return; if (sucio && !estatica) { estatica = C.createGain(); estatica.gain.value = 0; const s = C.createBufferSource(); s.buffer = ruido(2); s.loop = true; s.connect(filtro("bandpass", 1700, .35, estatica)); estatica.connect(salida); s.start(); }
+  antena.gain.setTargetAtTime(llega, C.currentTime, .06); estatica?.gain.setTargetAtTime(sucio * .22, C.currentTime, .05);
 }
 function mesa() { // los canales de una canción, para poder cruzarla con la siguiente
-  const s = C.createGain(), m = C.createGain(); s.connect(salida); m.connect(eco); const canal = {};
+  const s = C.createGain(), m = C.createGain(); s.connect(antena); m.connect(eco); const canal = {};
   return { s, m, de(i, pan = 0) { return canal[i + pan] ||= (() => { const g = C.createGain(), p = C.createStereoPanner(), e = C.createGain(); p.pan.value = pan; e.gain.value = ESPACIO[i] ?? .08; g.connect(p); p.connect(s); p.connect(e).connect(m); return g; })(); } };
 }
 // las tres o cuatro notas del acorde, cerca de donde estaba el anterior
@@ -101,7 +106,8 @@ let timbre = {}; // un lugar puede cambiar el instrumento de una voz: el huevo q
 // La banda se turna: en cada parte tocan a lo más dos, uno que acompaña y uno que canta, y ocupan el lugar de alguien en vez de sumarse encima.
 const ACOMPANA = ["charango", "marimba", "acordeon", "tambor"], CANTA = ["flauta", "campanas", "coro", "silbido"], OCUPA = { charango: ["arp", "ac"], marimba: ["arp", "ac"], acordeon: ["ac", "arp"], tambor: [], flauta: ["mel2"], campanas: ["mel2"], silbido: ["mel2"], coro: ["pad", "mel2"] };
 let recien = null, notas = 0; export let tocando = [];
-function turnar(est) {
+function turnar(est, sola) {
+  if (sola) { est.van = tocando = []; return; } // en el concurso la melodía va sin la banda
   est.turno = (est.turno ?? -1) + 1; const hay = l => l.filter(k => banda.has(k) && !callados.has(k)), a = hay(ACOMPANA), b = hay(CANTA), t = est.turno, l = [];
   if (recien && banda.has(recien)) l.push(recien); // el que acaba de llegar se presenta solo
   else { if (a.length && (t % 3 !== 2 || !b.length)) l.push(a[Math.floor(t / 2) % a.length]); if (b.length && (t % 3 !== 0 || !a.length)) l.push(b[t % b.length]); }
@@ -110,7 +116,7 @@ function turnar(est) {
 function tocarCompas(S, M, n, t0, seg, est) { // escribe un compás completo
   const c = S.comp[n % S.comp.length], sec = S.sec[c.s], ac = sec.ac[c.j], en = p => { const f = Math.floor(p), par = S.div % 2 === 0 ? f % 2 : 0; return t0 + (p + (par ? S.swing : 0)) * seg; }, acEn = p => ac[Math.min(ac.length - 1, Math.floor(p / S.P * ac.length))];
   const V = ac.map(a => est.v = voicing(a, S.tono, 62, est.v)), vEn = p => V[Math.min(V.length - 1, Math.floor(p / S.P * V.length))], hum = () => .9 + Math.random() * .2, rep = (l, fn) => l.forEach(([p, s, d]) => fn(p, s, d));
-  if (!est.van || c.j === 0 || recien) turnar(est); const fuera = est.van.flatMap(k => OCUPA[k]);
+  if (!est.van || c.j === 0 || recien) turnar(est, S.sola); const fuera = est.van.flatMap(k => OCUPA[k]);
   const suena = (voz, i, t, m, d, v) => dar(i, t, m, d, v * hum(), M.de(i, PAN[voz] ?? 0));
   for (const q of c.con) {
     const v = S.voces[q]; if (!v || fuera.includes(q)) continue; const i = timbre[q] && INST[timbre[q]] ? timbre[q] : v.i, o = (v.o || 0) + S.tono;
@@ -174,8 +180,8 @@ export function tocarEncima(i, con = "kalimba") {
 }
 export function tono(f, d = .32) { despertar(); if (C?.state === "running") INST.vibra(C.currentTime, Math.round(69 + 12 * Math.log2(f / 440)), d, .16, C.destination); } // suena aparte, aunque la música esté apagada
 export async function ensayo(k, seg = 30, todos = false, desde = 0) { // para revisar una canción sin escucharla: la dibuja entera en memoria
-  const antes = [C, salida, eco, activa, [...banda]], x = new OfflineAudioContext(2, 44100 * seg, 44100); activa = ensayando = true; armar(x); salida.gain.value = .7 * NIVEL; banda.clear(); if (todos) for (const m in MUSICOS) banda.add(m);
-  const S = preparar(k), M = mesa(), est = {}; let t = .05; for (let n = desde; t < seg; n++) { tocarCompas(S, M, n, t, segDe(S), est); t += S.P * segDe(S); } const b = await x.startRendering(); banda.clear(); antes[4].forEach(m => banda.add(m)); [C, salida, eco, activa] = antes; ensayando = false; dibujar(); return b;
+  const antes = [C, salida, eco, activa, [...banda], antena], x = new OfflineAudioContext(2, 44100 * seg, 44100); activa = ensayando = true; armar(x); salida.gain.value = .7 * NIVEL; banda.clear(); if (todos) for (const m in MUSICOS) banda.add(m);
+  const S = preparar(k), M = mesa(), est = {}; let t = .05; for (let n = desde; t < seg; n++) { tocarCompas(S, M, n, t, segDe(S), est); t += S.P * segDe(S); } const b = await x.startRendering(); banda.clear(); antes[4].forEach(m => banda.add(m)); [C, salida, eco, activa] = antes; antena = antes[5]; ensayando = false; dibujar(); return b;
 }
 export { CANCIONES, MUSICOS };
 export const contadas = () => { const n = notas; notas = 0; return n; };

@@ -1,4 +1,4 @@
-// La isla: el terreno, los caminos y los nueve lugares. Todo queda en una sola malla; lo que se mueve va aparte.
+// La isla: el terreno, los caminos y los lugares. Todo queda en una sola malla; lo que se mueve va aparte.
 import * as T from "./lib/three.js";
 import { torno, bola, cono, tubo, hoja, engranaje, monton, azarDe } from "./formas.js";
 import { HUEVOS } from "./diseno.js";
@@ -19,6 +19,7 @@ export const LUGARES = {
   casa: { n: "Su casa", x: 330, z: 205, r: 76, p: [330, 322], a: 226, can: "casa", cielo: ["#6DB3D9", "#F2C6A0", "#FFE9C4"] },
   globo: { n: "El globo", x: -400, z: 262, r: 58, p: [-372, 372], a: 350, can: "globo", cielo: ["#4C9BE0", "#9FD4F5", "#FFE9C4"] },
   epoca: { n: E.obra, x: -195, z: -335, r: 60, p: [-195, -222], a: E.tipo === "navidad" ? 236 : E.tipo === "patrias" ? 176 : 190, can: E.can, cielo: ["#4C9BE0", "#9FD4F5", "#FFE9C4"] },
+  faro: { n: "El faro", x: 345, z: 850, r: 42, p: [262, 930], a: 262, can: "radio", cielo: ["#3B4C9A", "#B88BC0", "#FFD7A8"] },
   claro: { n: "El claro", x: -560, z: -590, r: 0, p: [-540, -540], a: 130, can: "claro", cielo: ["#4E9F8C", "#A8DAA8", "#FDF0BE"] },
 };
 // Los músicos perdidos: dónde están y qué dice quien los vio
@@ -79,6 +80,11 @@ export function terreno() {
   // --- La biblioteca: una torre de libros ---
   { const { x, z } = LUGARES.biblioteca; let y = 0;[["#B5483F", 220, 46, 130, .03], ["#2F6FA8", 206, 38, 124, -.06], ["#E9A93B", 190, 44, 118, .08], ["#3C9A60", 176, 32, 112, -.04], ["#6B4BB8", 150, 40, 104, .12]].forEach(([c, w, h, d, g]) => { cubo(c, x, y + 3, z - 16, w, 6, d, [0, g, 0]); cubo("#FBF1DC", x + 4, y + h / 2, z - 18, w - 12, h - 10, d - 10, [0, g, 0]); cubo(c, x, y + h - 3, z - 16, w, 6, d, [0, g, 0]); cubo(c, x - Math.cos(g) * (w / 2 - 3), y + h / 2, z - 16 + Math.sin(g) * (w / 2 - 3), 7, h, d, [0, g, 0]); y += h; });
     cubo("#5E4031", x + 6, 42, z + 50, 48, 84, 6); cubo("#FFC247", x + 6, 42, z + 53, 40, 76, 3); M.pon(B, "#5E4031", [x + 20, 42, z + 56], 3.2); M.pon(K4, "#C7553F", [x, y, z - 16], [96, 46, 70], [0, 0, 0], true); for (const [u, v] of [[-62, 64], [70, 66], [-46, 106]]) { cubo("#5E4031", x + u, v, z + 46, 30, 30, 4); cubo("#FFE58A", x + u, v, z + 48, 23, 23, 2); } for (let i = 0; i < 4; i++) cubo(["#2F6FA8", "#E9A93B", "#F2645A", "#3C9A60"][i], x + 130 + i % 2 * 5, 5 + i * 9, z + 40, 44 - i * 3, 9, 32, [0, i * .35, 0]); }
+
+  // --- El faro ---
+  { const { x, z } = LUGARES.faro, entero = M.pon, k = .7; M.pon = (g, c, [X, Y, Z], s, ...o) => entero(g, c, [x + (X - x) * k, Y * k, z + (Z - z) * k], Array.isArray(s) ? s.map(q => q * k) : s * k, ...o); M.pon(torno([[74, -4], [66, 8], [56, 14], [.001, 14]], 13, .5), "#A79C94", [x, 0, z], 1, [0, 0, 0], true); [["#FFFDF9", 14, 62, 42, 38], ["#E4574C", 62, 108, 38, 34.5], ["#FFFDF9", 108, 152, 34.5, 31], ["#E4574C", 152, 194, 31, 28], ["#FFFDF9", 194, 232, 28, 25]].forEach(([c, a, h, p, q]) => M.pon(torno([[p, a], [q, h]], 24), c, [x, 0, z], 1));
+    M.pon(torno([[25, 232], [42, 236], [42, 241], [.001, 241]], 24), "#4B505A", [x, 0, z], 1); for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; palo("#4B505A", x + Math.sin(a) * 39, 241, z + Math.cos(a) * 39, 1, 15); } M.pon(new T.TorusGeometry(39, 1.2, 5, 30), "#4B505A", [x, 256, z], 1, [PI / 2, 0, 0]); palo("#FFE9A8", x, 241, z, 15, 32); for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; palo("#4B505A", x + Math.sin(a) * 19, 241, z + Math.cos(a) * 19, 1.4, 34); } M.pon(torno([[25, 275], [15, 292], [.001, 300]], 20), "#E4574C", [x, 0, z], 1); palo("#4B505A", x, 298, z, 1.2, 46); for (const [u, y] of [[13, 318], [9, 328], [5, 338]]) cubo("#4B505A", x, y, z, u * 2, 1.6, 1.6);
+    cubo("#5E4031", x, 36, z + 38, 27, 46, 9); M.pon(tubo(16), "#5E4031", [x, 59, z + 34], [13.5, 9, 13.5], [PI / 2, 0, 0]); M.pon(B, "#FFC247", [x + 8, 36, z + 43.5], 2); for (const y of [92, 140, 186]) { const q = 41 - y * .07; cubo("#4B505A", x, y, z + q - 2.4, 14, 19, 4); cubo("#FFE58A", x, y, z + q - .8, 9, 14, 3); } M.pon = entero; }
 
   // --- El claro ---
   { const { x, z } = LUGARES.claro; M.pon(D, "#A4D690", [x, 1, z + 20], [176, 1, 150]); M.pon(D, "#B9E09C", [x, 1.4, z + 24], [130, 1, 106]); for (let i = 0; i < 11; i++) { const a = PI * .44 + i / 10 * PI * 1.12, X = x + Math.sin(a) * 168, Z = z + 20 + Math.cos(a) * 138, h = 22 + r() * 46; palo("#F5EADB", X, 0, Z, 5, h); M.pon(torno([[1, 0], [.9, .4], [.55, .75], [.001, .9]], 14), ["#FF7A5C", "#B394E6", "#FFC247", "#2FA8A2", "#F7A8BC"][i % 5], [X, h - 3, Z], 17 + r() * 14); } for (let i = 0; i < 60; i++) { const a = r() * 7, R = 105 + r() * 60; flor(x + Math.sin(a) * R, z + 20 + Math.cos(a) * R * .84); } }
