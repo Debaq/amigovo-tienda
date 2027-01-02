@@ -1,9 +1,9 @@
 // Lo que tienen en común todos los lugares de la isla: su canción, la rocola y el camino de vuelta.
 import * as M from "./musica.js";
 import { suena, alternarSonido, voz } from "./sonido.js";
-import { cargarSuya } from "./cancion.js"; import { lee } from "./comun.js"; import { decodificar } from "./diseno.js";
+import { cargarSuya } from "./cancion.js"; import { ponerDisco } from "./banda-datos.js"; import { lee } from "./comun.js"; import { decodificar } from "./diseno.js";
 const { CANCIONES, MUSICOS } = M, PADS = ["#FF7A5C", "#FFC247", "#8FD6A6", "#7DB3E8", "#B394E6", "#F7A8BC"];
-let caja; cargarSuya(decodificar(lee("amigovo.diseno", "") || ""));
+let caja; cargarSuya(decodificar(lee("amigovo.diseno", "") || "")); ponerDisco();
 function pintar() {
   if (!caja) return; const c = M.cual(), f = document.activeElement?.dataset, foco = f && Object.entries(f)[0], faltan = Object.keys(MUSICOS).length - M.banda.size;
   caja.innerHTML = `<div class="ro-t"><h2 tabindex="-1" autofocus>La música</h2><button class="ro-x" data-ro="cerrar" aria-label="Cerrar">×</button></div>

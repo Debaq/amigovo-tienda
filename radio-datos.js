@@ -62,7 +62,7 @@ export function anotar(f, pts) { const g = estado(); g.mejor = Math.max(g.mejor,
 // ---- Los enlaces. Las frases solo se agregan al final ----
 export const FRASES = ["Para quien se quedó despierto conmigo.", "Para quien siempre llega tarde y siempre llega.", "Para alguien que hoy tuvo un día largo.", "Para quien me debe una visita.", "Para quien cumple un año más y no lo anda diciendo.", "Para quien baila solo en la cocina.", "Para quien dijo que no iba a llorar.", "Porque sí. No hace falta más."];
 export const mias = () => [...(suya() ? ["suya"] : []), ...aprendidas().map((_, i) => "ap" + i)];
-const delCatalogo = k => Object.keys(CANCIONES).includes(k) && !/^(suya|ap\d+|reves|dedicada|fiesta)$/.test(k);
+const delCatalogo = k => Object.keys(CANCIONES).includes(k) && !/^(suya|ap\d+|reves|dedicada|fiesta|disco)$/.test(k);
 export const dedicables = () => [...mias(), ...Object.keys(CANCIONES).filter(delCatalogo)];
 export function empacarDedica(k, f, d) { const x = k === "suya" ? { t: suya(), de: quienEs(d) } : /^ap/.test(k) ? aprendidas()[+k.slice(2)] : null; return `${x ? `m${x.t}-${encodeURIComponent(x.de)}` : "k" + k}/${f}/${codificar(d)}`; }
 export function leerDedica(t) {

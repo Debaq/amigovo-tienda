@@ -119,7 +119,7 @@ function tocarCompas(S, M, n, t0, seg, est) { // escribe un compás completo
   if (!est.van || c.j === 0 || recien) turnar(est, S.sola); const fuera = est.van.flatMap(k => OCUPA[k]);
   const suena = (voz, i, t, m, d, v) => dar(i, t, m, d, v * hum(), M.de(i, PAN[voz] ?? 0));
   for (const q of c.con) {
-    const v = S.voces[q]; if (!v || fuera.includes(q)) continue; const i = timbre[q] && INST[timbre[q]] ? timbre[q] : v.i, o = (v.o || 0) + S.tono;
+    const v = S.voces[q]; if (!v || fuera.includes(q)) continue; if (v.pads) { for (const [p, i, d] of v.pads[c.j] || []) capa(v, i, acEn(p), S, en(p), d * seg, M); continue; } const i = timbre[q] && INST[timbre[q]] ? timbre[q] : v.i, o = (v.o || 0) + S.tono;
     if (q === "mel") rep(sec.mel[c.j], (p, s, d) => suena(q, i, en(p), notaDe(s) + o, d * seg, v.v));
     if (q === "mel2") { const junta = c.con.includes("mel"); rep(sec.mel[c.j], (p, s, d) => { if (junta && d < 2) return; const m = notaDe(s) + o; let x = m; if (junta) { const t = acEn(p).t.map(y => (acEn(p).r + y + S.tono) % 12), f = y => t.includes(((y % 12) + 12) % 12); x = m - 3; while (!f(x)) x--; } suena(q, i, en(p), x, d * seg, v.v); }); } // con la melodía hace segunda voz, sola la canta
     if (q === "arp") rep(v.l, (p, s, d) => { const l = vEn(p), k = +s; suena(q, i, en(p), l[k % l.length] + 12 * Math.floor(k / l.length) + (v.o || 0), d * seg, v.v * (p % S.div ? .8 : 1)); });
@@ -139,6 +139,14 @@ function tocarCompas(S, M, n, t0, seg, est) { // escribe un compás completo
   if (hay("marimba")) for (let b = 0; b < B; b++) { const l = vEn(b * S.div); dar("marimba", t0 + b * pulso, l[b % l.length], .2, .34, M.de("marimba", -.35)); }
   if (hay("silbido") && canta && c.j % 4 > 1) rep(sec.mel[c.j], (p, s, d) => { if (d > 1) dar("silbo", en(p), notaDe(s) + S.tono, d * seg, .2, M.de("silbo", .3)); });
 }
+
+// ---- Las capas de la banda: seis notas que siempre calzan con el acorde, o seis golpes ----
+function capa(v, i, a, S, t, d, M) {
+  if (v.bate) return dar(v.bate[i], t, 0, 0, v.v, M.de("bat", v.pan || 0)); const l = a.t.slice(0, 3).map(x => (a.r + x + S.tono + 120) % 12).sort((x, y) => x - y); dar(v.i, t, 60 + l[i % 3] + 12 * Math.floor(i / 3) + (v.o || 0), d, v.v, M.de(v.i, v.pan || 0));
+}
+export function paso() { if (!C || !ahora || !activa || C.state !== "running") return null; return (C.currentTime - Math.min(.25, C.outputLatency || C.baseLatency || 0) - ahora.ini) / segDe(ahora.S); } // en qué paso va la canción, contando desde que partió
+export function tocarCapa(i, v, p = paso()) { despertar(); if (!C || C.state !== "running" || !ahora) return; const S = ahora.S, n = Math.max(0, Math.round(p ?? 0)), c = S.comp[Math.floor(n / S.P) % S.comp.length], ac = S.sec[c.s].ac[c.j]; capa(v, i, ac[Math.min(ac.length - 1, Math.floor(n % S.P / S.P * ac.length))], S, C.currentTime + .005, 2 * segDe(S), ahora.M); }
+export function desdeCero(k) { deseo = k; fijada = null; delete LISTAS[k]; if (C?.state === "running" && activa) empezar(k); else despertar(); for (const f of oyentes) f(); }
 
 // ---- El reloj ----
 let ahora = null, reloj = 0, oyentes = new Set(), deseo = null, fijada = null;
