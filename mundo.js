@@ -1,5 +1,6 @@
 // La entrada de la web: una isla que se recorre con tu amigovo. Cada sección es un lugar.
 import * as T from "./lib/three.js";
+import { actual as filmada, cartelera } from "./cine-datos.js";
 import { LUGARES, PERDIDOS, RADIO, ARBOLES, terreno, nota, nube, disco } from "./isla.js";
 import { monton, engranaje, bola, torno } from "./formas.js";
 import { cargarLiviano, hacerPersonaje } from "./personaje.js";
@@ -135,6 +136,7 @@ const TARJETAS = {
   veterinario: () => `<h2>El veterinario</h2><p>Una vez al mes le toca control. Él no te avisa: si se te olvida, se resfría. Hoy atiendes tú.</p><div class="ta-b">${ir("veterinario.html?turno", "Tomar un turno")}${ir("veterinario.html", "Atender con calma", 0)}</div>`,
   piezas: () => `<h2>La Desarmaduría</h2><p>Un Amigovo desarmado sobre el mesón. Te llevas la pieza que necesites, hasta los tornillos, o inventas una tú.</p><div class="ta-b">${ir("piezas.html", "Entrar")}${ir("taller.html", "Taller de inventos", 0)}</div>`,
   feria: () => `<h2>La feria</h2><div class="ta-p">${Object.entries(FORMATOS).map(([k, f]) => `<article><h3>${f.nombre}</h3><b>${pesos(f.precio)}</b><p>${f.resumen}</p>${ir(`crear.html?nuevo&formato=${k}`, "Elegir", k === "listo")}</article>`).join("")}</div><p class="ta-n"><a href="pagina.html#precios">Ver qué trae cada uno</a></p>`,
+  cine: () => { const p = filmada(), n = cartelera().length; return `<h2>El cine</h2><p>${n ? `En cartelera hay ${n === 1 ? "una película tuya" : `${n} películas tuyas`}.` : "Función al aire libre todas las noches. Falta la película."}</p><div class="ta-b">${ir("cine.html", p ? "Seguir filmando" : "Hacer una película")}</div>`; },
   agencia: () => { const n = semana(), { cosa } = caso(n), g = anotado(n); return `<h2>La agencia</h2><p>${g.fin ? `Caso ${n} resuelto: ${cosa.n} volvió a su lugar. El próximo llega ${faltan() === 1 ? "mañana" : `en ${faltan()} días`}.` : `Caso ${n}: desapareció ${cosa.n} ${cosa.de}. Hay cinco sospechosos y uno de ellos miente.`}</p><div class="ta-b">${ir("misterio.html", g.fin ? "Entrar" : g.v.length ? "Seguir el caso" : "Tomar el caso")}</div>`; },
   faro: () => `<h2>El faro</h2><p>Arriba hay una radio. Cada estación tiene su locutor, y entre dos de ellas se cuela algo que nadie ha podido identificar.</p><div class="ta-b">${ir("radio.html", "Subir a la radio")}</div>`,
   lago: () => simon ? `<h2>${simon.t}</h2><p>${simon.q}</p><div class="ta-s">${BOTONES.map((b, i) => `<button data-s="${i}" style="background:${b.c}">${b.n}</button>`).join("")}</div>` : `<h2>El embarcadero</h2><p>Hay un submarino amarrado. Abajo vive gente que solo sale si le gusta lo que tocas.</p><div class="ta-f"><img class="px" src="img/pantalla/${DIA[cosa][0]}.gif" width="252" height="252" alt=""><div><h3>${DIA[cosa][1]}</h3><p>${DIA[cosa][2]}</p></div></div><div class="ta-b">${ir("mar.html", "Bajar en submarino")}${bot("simon", "Jugar Simón con él", 0)}${bot("otra", "¿Qué más hace?", 0)}</div>`,

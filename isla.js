@@ -21,6 +21,7 @@ export const LUGARES = {
   epoca: { n: E.obra, x: -195, z: -335, r: 60, p: [-195, -222], a: E.tipo === "navidad" ? 236 : E.tipo === "patrias" ? 176 : 190, can: E.can, cielo: ["#4C9BE0", "#9FD4F5", "#FFE9C4"] },
   faro: { n: "El faro", x: 345, z: 850, r: 42, p: [262, 930], a: 262, can: "radio", cielo: ["#3B4C9A", "#B88BC0", "#FFD7A8"] },
   agencia: { n: "La agencia", x: 492, z: -200, r: 62, p: [492, -80], a: 222, can: "misterio", cielo: ["#3A5F86", "#9C93BC", "#F6D2A2"] },
+  cine: { n: "El cine", x: -350, z: 700, r: 104, p: [-350, 838], a: 262, can: "cine", cielo: ["#232355", "#8A5A94", "#F2A57E"] },
   claro: { n: "El claro", x: -560, z: -590, r: 0, p: [-540, -540], a: 130, can: "claro", cielo: ["#4E9F8C", "#A8DAA8", "#FDF0BE"] },
 };
 // Los músicos perdidos: dónde están y qué dice quien los vio
@@ -92,6 +93,11 @@ export function terreno() {
     M.pon(torno([[20, 98], [88, 96], [93, 101], [86, 106], [60, 108], [59, 112]], 30), "#4A3D5C", [x, 0, z], 1, [.04, 0, 0]); M.pon(torno([[59, 108], [60, 122], [58, 124]], 30), "#F2645A", [x, 0, z], 1, [.04, 0, 0]); M.pon(torno([[58, 122], [55, 146], [44, 164], [24, 172], [.001, 170]], 30), "#57496B", [x, 0, z], 1, [.04, 0, 0]);
     c("#5E4031", -18, 36, 55, 36, 62, 6); M.pon(tubo(18), "#5E4031", [x - 18, 66, z + 52], [18, 6, 18], [PI / 2, 0, 0]); c("#C7553F", -18, 35, 58, 28, 56, 2); M.pon(B, "#FFC247", [x - 9, 36, z + 60], 2.4); M.pon(new T.TorusGeometry(15, 3, 7, 26), "#7A5038", [x + 25, 62, z + 50], 1, [0, .42, 0]); M.pon(tubo(20), "#FFE58A", [x + 24, 62, z + 47], [14, 3, 14], [PI / 2, 0, -.42]); M.pon(Tb, "#7A5038", [x + 35, 51, z + 46], [2.8, 26, 2.8], [0, 0, -2.35]);
     for (let i = 0; i < 5; i++) M.pon(b, "#3A3350", [x - 6 + i * 15, 2, z + 92 + i % 2 * 9], [5.5, 1, 8], [0, 1.3, 0]); }
+
+  // --- El cine: una pantalla que se ve desde lejos ---
+  { const { x, z } = LUGARES.cine, c = (q, ...a) => cubo(q, x + a[0], a[1], z + a[2], ...a.slice(3)); c("#B97A4A", 0, 13, -30, 270, 26, 52); c("#D9A970", 0, 27, -30, 276, 4, 58); for (const s of [-1, 1]) { c("#7A5038", s * 124, 138, -34, 11, 230, 11); M.pon(B, "#FFC247", [x + s * 124, 258, z - 34], 10); for (let i = 0; i < 3; i++) M.pon(torno([[11, 29], [8, 240]], 8), i % 2 ? "#C7453F" : "#E4574C", [x + s * (112 - i * 11), 0, z - 20 + i % 2 * 5], [1, 1, .6]); } c("#7A5038", 0, 248, -34, 262, 12, 12); c("#2B2640", 0, 142, -32, 226, 164, 5); c("#FFF6E0", 0, 142, -28.6, 206, 146, 2);
+    c("#FF7A5C", 0, 118, -27, 206, 98, 1); M.pon(tubo(28), "#FFE58A", [x + 44, 150, z - 27.4], [30, 2, 30], [PI / 2, 0, 0]); for (let i = 0; i < 5; i++) c(i % 2 ? "#3A3566" : "#2B2A5A", -82 + i * 41, 84 + i * 13 % 22, -25.6, 40, 32 + i * 26 % 44, 1); M.pon(B, "#FFC247", [x - 34, 128, z - 25], [17, 22, 4]); c("#14112A", -34, 130, -20.6, 17, 15, 1); for (const s of [-1, 1]) M.pon(b, "#7CF0E0", [x - 34 + s * 4, 131, z - 20], [2, 3, 1]); for (let i = 0; i < 9; i++) M.pon(B, "#FFE9A8", [x - 112 + i * 28, 18, z - 2], 4.6);
+    for (const k of [0, 1]) for (const s of [-1, 1]) { c("#A86B3C", s * 60, 13, 46 + k * 36, 92, 5, 18); for (const q of [-1, 1]) c("#7A5038", s * 60 + q * 36, 6, 46 + k * 36, 6, 12, 15); } }
 
   // --- El claro ---
   { const { x, z } = LUGARES.claro; M.pon(D, "#A4D690", [x, 1, z + 20], [176, 1, 150]); M.pon(D, "#B9E09C", [x, 1.4, z + 24], [130, 1, 106]); for (let i = 0; i < 11; i++) { const a = PI * .44 + i / 10 * PI * 1.12, X = x + Math.sin(a) * 168, Z = z + 20 + Math.cos(a) * 138, h = 22 + r() * 46; palo("#F5EADB", X, 0, Z, 5, h); M.pon(torno([[1, 0], [.9, .4], [.55, .75], [.001, .9]], 14), ["#FF7A5C", "#B394E6", "#FFC247", "#2FA8A2", "#F7A8BC"][i % 5], [X, h - 3, Z], 17 + r() * 14); } for (let i = 0; i < 60; i++) { const a = r() * 7, R = 105 + r() * 60; flor(x + Math.sin(a) * R, z + 20 + Math.cos(a) * R * .84); } }
