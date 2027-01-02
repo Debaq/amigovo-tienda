@@ -7,6 +7,7 @@ import { E, viene, estacion } from "./epoca.js";
 import { PERDIDOS } from "./isla.js";
 import { TESOROS, dia, vida } from "./vida.js";
 import { guardados } from "./suenos-datos.js";
+import { semana, caso, anotado } from "./misterio-datos.js";
 const K = "amigovo.radio";
 // f: décimas de MHz. loc: quién transmite. cielo: cómo se ve desde el faro mientras suena
 export const ESTACIONES = [
@@ -42,7 +43,7 @@ const CLIMA = { verano: "Sol toda la tarde. Se recomienda sombra y no discutir."
 const OTRAS = ["Encontraron el tornillo que sobraba. Ahora falta otro.", "La montaña sigue en su lugar. La medimos dos veces.", "Una nube con forma de tetera pasó sobre la feria y no quiso declarar.", "Pingu asegura que no fue. Nadie había preguntado.", "El kiosco cumple otro día sin que se caiga el trombón.", "Chispa dice que subió a la cumbre. Seguimos sin testigos.", "Se perdió una sombra cerca del nidal. Quien la encuentre, que la pise con cuidado.", "Brote pidió silencio en el claro. El claro no contestó.", "El tercer libro de la biblioteca volvió a amanecer abierto en la misma página.", "Vecinos reportan un olor a pan. Nadie está reclamando."];
 export function noticias(mio) {
   const l = [], v = vida(), r = azar(huella("noticias" + dia())), n = mio && quienEs(mio); for (let i = 0; i < 5; i++) r(); const g = guardados(), faltan = Object.keys(PERDIDOS).filter(k => !banda.has(k)), otras = baraja(OTRAS, r);
-  l.push([E.n, `${E.llega || E.cuenta} ${viene}`]); if (faltan.length) { const k = faltan[Math.floor(r() * faltan.length)]; l.push(["Se busca", `${MUSICOS[k].n}. ${PERDIDOS[k].pista}`]); } l.push(["De último minuto", otras[0]]);
+  l.push([E.n, `${E.llega || E.cuenta} ${viene}`]); if (faltan.length) { const k = faltan[Math.floor(r() * faltan.length)]; l.push(["Se busca", `${MUSICOS[k].n}. ${PERDIDOS[k].pista}`]); } l.push(["De último minuto", otras[0]]); const sem = semana(), { cosa } = caso(sem); l.push(["Policial", anotado(sem).fin ? `Apareció ${cosa.n} ${cosa.de}. La agencia no da nombres, pero todos miran al mismo.` : `Desapareció ${cosa.n} ${cosa.de}. Hay cinco sospechosos. La agencia recibe detectives sin experiencia.`]);
   if (mio && v?.diario?.length) l.push([`El diario de ${n}`, v.diario[0][1]]); l.push(["El tiempo", CLIMA[estacion]]); if (!captados().hoy) { const f = senal() / 10; l.push(["Interferencia", `Un auditor escuchó notas sueltas entre el ${Math.floor(f) - 1} y el ${Math.ceil(f) + 1}. Nadie se hizo cargo.`]); }
   if (mio && Object.keys(g.f).length) l.push(["Nocturnas", `${n} lleva ${Object.keys(g.f).length} ${Object.keys(g.f).length === 1 ? "mundo soñado" : "mundos soñados"} de seis. Las ovejas no quisieron dar cifras.`]); l.push(["Comunidad", otras[1]]);
   const q = v ? Object.keys(v.tesoros).length : 0; if (mio && q && q < TESOROS.length) l.push(["Economía", `${n} tiene ${q} de ${TESOROS.length} tesoros. El mercado de conchas sigue estable.`]); l.push(["Para terminar", otras[2]]); return l;

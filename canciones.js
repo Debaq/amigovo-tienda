@@ -131,6 +131,27 @@ export const CANCIONES = {
       B: { ac: "F F C C Dm7 G7 C C", mel: "6 - 6 - 8 - | 6 - - - 4 - | 5 - 5 - 8 - | 5 - - - 3 - | 4 - 4 - 6 - | 7 - 9 - 7 - | 8 - - - - - | 8 - . . . ." } },
     forma: ["A ac bajo", "A mel ac bajo", "A mel mel2 ac bajo bat", "B mel arp bajo bat pad", "B mel mel2 ac bajo bat pad", "A mel arp ac bajo bat"] },
 
+  misterio: { n: "¿Quién fue?", bpm: 108, tono: 0, div: 2, pulsos: 4, swing: .24,
+    voces: { mel: { i: "vibra", v: .9 }, mel2: { i: "flauta", v: .36 }, ac: { i: "piano", p: ". . x . . x . .", v: .4 }, bajo: { i: "bajo", p: "1 - 3 - 5 - 3 -", v: .9 }, pad: { i: "cuerdas", v: .28 }, bat: { r: "..x...x.", h: "x.xxx.xx", v: .5 } },
+    sec: {
+      A: { ac: "Am6 Am6 Dm7 Dm7 E7 E7 Am7 E7", mel: "6 - . 8 - 7 6 . | 5# - - - . . 3 . | 4 - . 6 - 5 4 . | 2 - - - . . . . | 3 - . 5# - 7 9 . | 8 - 7 - 5# - - . | 6 - 8 - 10 - - - | 7 - - - . . . ." },
+      B: { ac: "F E7 Am7 D7 F E7 Am7 Am7", mel: "8 - 8 - 10 - 8 - | 7 - - 5# - - . . | 8 - 6 - 3 - 6 - | 4# - - - 6 - . . | 8 - 8 - 10 - 11 - | 10 - 9 - 7 - 5# - | 6 - - - . 3 5# . | 6 - - - . . . ." } },
+    forma: ["A bajo bat", "A mel bajo bat", "A mel ac bajo bat", "B mel ac bajo bat pad", "A mel mel2 ac bajo bat", "B mel mel2 ac bajo bat pad"] },
+
+  sospecha: { n: "Sala de preguntas", bpm: 84, tono: 0, div: 2, pulsos: 4, swing: 0,
+    voces: { mel: { i: "flauta", v: .62 }, mel2: { i: "cajita", v: .4 }, arp: { i: "pizz", p: "0 . 2 . 1 . 2 .", v: .5 }, bajo: { i: "bajo", p: "1 - - . . . 1 .", v: .8 }, pad: { i: "cuerdas", v: .4 }, bat: { r: "x...x...", h: "..x...x.", v: .35 } },
+    sec: {
+      A: { ac: "Am7 Am7 F F Dm7 Dm7 E7 E7", mel: "3 - - - 6 - 5# - | 6 - - - - - . . | 4 - - - 8 - 7 - | 6 - - - - - . . | 6 - 5 - 4 - 2 - | 4 - - - 6 - . . | 5# - - - 7 - 9 - | 7 - - - - - . ." },
+      B: { ac: "Am7 G F E7 Am7 G F E7", mel: "8 - 7 - 6 - - . | 7 - 5 - 2 - - . | 6 - 4 - 1 - - . | 5# - - - 3 - - . | 8 - 9 - 10 - - . | 9 - 7 - 5 - - . | 8 - 6 - 4 - 6 - | 5# - - - - - . ." } },
+    forma: ["A arp bajo bat pad", "A mel arp bajo bat", "B mel arp bajo bat pad", "A mel2 arp bajo pad", "B mel mel2 arp bajo bat pad"] },
+
+  resuelto: { n: "Caso cerrado", bpm: 138, tono: 0, div: 2, pulsos: 4, swing: .2,
+    voces: { mel: { i: "acordeon", v: .6 }, mel2: { i: "vibra", v: .6 }, ac: { i: "cuerda", p: ". . x . . . x .", v: .5 }, bajo: { i: "bajo", p: "1 - - . 5 - - .", v: .9 }, pad: { i: "colchon", v: .3 }, bat: { k: "x...x...", s: "..x...x.", h: "x.xxx.xx", v: .5 } },
+    sec: {
+      A: { ac: "C A7 Dm7 G7 C A7 Dm7.G7 C", mel: "5 . 5 6 . 5 3 . | 5 - 3 - 1# - - . | 2 . 2 4 . 6 8 . | 7 - 6 - 5 - - . | 5 . 5 6 . 8 10 . | 9 - 8 - 6 - - . | 4 - 6 8 7 - 5 7 | 8 - - . 8 . . ." },
+      B: { ac: "F F C C D7 D7 G7 G7", mel: "6 - 8 - 10 - 8 6 | 8 - - - . . . . | 5 - 8 - 10 - 8 5 | 8 - - - . . . . | 6 - 9 - 4# - 6 - | 9 - 8 - 6 - - . | 7 - 9 - 11 - 9 - | 7 - 5 - 6 - 7 -" } },
+    forma: ["A mel ac bajo bat", "A mel mel2 ac bajo bat", "B mel ac bajo bat pad", "A mel2 ac bajo bat", "B mel mel2 ac bajo bat pad"] },
+
   verano: { n: "Verano", bpm: 116, tono: 5, div: 2, pulsos: 4, swing: .14,
     voces: { mel: { i: "marimba", v: .9 }, mel2: { i: "silbo", v: .42 }, ac: { i: "cuerda", p: ". . x . . . x .", v: .4 }, arp: { i: "kalimba", p: "0 . 2 1 . 2 3 .", v: .4 }, bajo: { i: "bajo", p: "1 - . 5 . 5 1 -", v: .85 }, pad: { i: "colchon", v: .28 }, bat: { k: "x...x...", r: "..x...x.", h: ".x.x.x.x", v: .5 } },
     sec: {
