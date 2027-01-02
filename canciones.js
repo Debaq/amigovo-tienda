@@ -95,6 +95,13 @@ export const CANCIONES = {
       B: { ac: "F C Dm7 Am7 F C Dm7 G7", mel: "6 . 8 . 11 - 10 . | 8 - 5 - . . 5 . | 6 . 8 . 9 - 8 . | 6 - 5 - . . . . | 6 . 8 . 11 - 10 . | 12 - 10 - 8 . . . | 9 . 8 . 6 . 4 . | 5 - 7 - 9 - . ." } },
     forma: ["A arp pad", "A mel arp bajo pad", "B mel ac bajo bat pad", "A mel mel2 arp bajo bat", "B mel mel2 arp ac bajo bat"] },
 
+  sueno: { n: "Lo que sueña", bpm: 72, tono: -3, div: 2, pulsos: 4, swing: 0,
+    voces: { mel: { i: "vibra", v: .72 }, mel2: { i: "cajita", v: .42 }, arp: { i: "arpa", p: "0 2 1 3 2 4 3 1", v: .4 }, bajo: { i: "bajo", p: "1 - - - 5 - - -", v: .5 }, pad: { i: "coro", v: .3 }, ac: { i: "kalimba", p: ". . . x . . x .", v: .2 } },
+    sec: {
+      A: { ac: "Cmaj7 D7 Cmaj7 D7 Am7 Em7 Fmaj7 G7", mel: "5 - - 7 - - 9 - | 8 - - 6 - - 4# - | 7 - - 5 - - 3 - | 4# - - - - . . . | 3 - - 5 - - 8 - | 7 - - 5 - - 2 - | 3 - - 6 - - 8 - | 7 - - - 5 - . ." },
+      B: { ac: "Fmaj7 Fm6 Em7 A7 Dm7 G7 Cmaj7 Cmaj7", mel: "8 - 10 - 12 - 10 - | 8 - 9 - 8 - 6b - | 7 - - - 5 - - - | 5 - 6 - 8# - - - | 8 - 6 - 4 - 6 - | 7 - 9 - 11 - - . | 10 - - 9 - - 7 - | 5 - - - - - . ." } },
+    forma: ["A arp pad", "A mel arp pad", "A mel arp pad bajo", "B mel arp pad bajo", "A mel2 arp pad bajo ac", "B mel mel2 arp pad bajo", "A mel mel2 pad bajo ac"] },
+
   // ---- Las de cada época ----
   verano: { n: "Verano", bpm: 116, tono: 5, div: 2, pulsos: 4, swing: .14,
     voces: { mel: { i: "marimba", v: .9 }, mel2: { i: "silbo", v: .42 }, ac: { i: "cuerda", p: ". . x . . . x .", v: .4 }, arp: { i: "kalimba", p: "0 . 2 1 . 2 3 .", v: .4 }, bajo: { i: "bajo", p: "1 - . 5 . 5 1 -", v: .85 }, pad: { i: "colchon", v: .28 }, bat: { k: "x...x...", r: "..x...x.", h: ".x.x.x.x", v: .5 } },
