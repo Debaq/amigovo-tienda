@@ -7,6 +7,7 @@ import { REGALOS, hacerRegalo } from "./regalos.js";
 import { TIPOS, deTipo, estacion } from "./epoca.js";
 import { obra } from "./fiestas.js";
 import { INVENTOS, hacerInvento } from "./inventos.js";
+import { HUNDIDOS } from "./mar-cosas.js";
 const PI = Math.PI, B = bola(14, 9), b = bola(8, 5), Tb = tubo(14), K = cono(14), C = new T.BoxGeometry(1, 1, 1), luz = (c, v) => ({ emissive: new T.Color(c), emissiveIntensity: v });
 export const CASILLA = 64, ANCHO = 7, HONDO = 6, FILAS = 3, ALTO = 308, TOPE = 34;
 export const MUROS = [["Crema", "#FFE8C6", "#FBDDB0"], ["Menta", "#CBEBD3", "#BCE2C7"], ["Celeste", "#CFE5F7", "#BFDAF1"], ["Lila", "#DDD0F2", "#D0C0EB"], ["Coral", "#FFC9B8", "#FBBAA6"], ["Noche", "#3D4380", "#474E91"]];
@@ -37,12 +38,13 @@ function voxeles(i) { const M = monton(), q = 6; [...DIBUJO[i].padEnd(64, ".")].
 export function ficha(id) {
   const k = id[0], i = parseInt(id.slice(1), k === "f" ? 10 : 36); if (k === "m" && MUEBLES[i]) return { ...MUEBLES[i], k, i }; if (k === "t" && TESOROS[i]) return { k, i, n: TESOROS[i].replace(/^una? /, "").replace(/^./, c => c.toUpperCase()), w: 1, d: 1, en: "a", dice: `Preguntó de dónde salió ${/^una /.test(TESOROS[i]) ? "esa" : "ese"} ${TESOROS[i].replace(/^una? /, "")}.` };
   if (k === "i" && INVENTOS[i]) return { k, i, n: INVENTOS[i].n, w: 1, d: 1, en: "p", dice: INVENTOS[i].dice };
+  if (k === "h" && HUNDIDOS[i]) return { ...HUNDIDOS[i], k, i };
   if (k === "r" && REGALOS[i]) return { k, i, n: REGALOS[i][1], w: 1, d: 1, en: "p", dice: `Le gustó ${REGALOS[i][0].replace(/^un /, "el ").replace(/^una /, "la ")}.` }; if (k === "e") { const [, t, a] = /^e(\w)\.(\d+)$/.exec(id) || []; const tipo = TIPOS[parseInt(t, 36)]; return tipo ? { k, tipo, anos: +a, n: tipo === "cumple" ? (a % 12 ? `${a} meses` : `${a / 12} ${a == 12 ? "año" : "años"}`) : `${deTipo(tipo).n.replace(" de Resurrección", "")} ${a}`, w: 1, d: 1, en: "p", dice: `Quiso saber todo de ${deTipo(tipo).con}.`.replace("de el ", "del ") } : null; }
   return k === "f" ? { k, f: i, n: "Foto", w: 1, d: 1, en: "m" } : null;
 }
 export function construir(id, foto) { // -> grupo centrado en sus casillas; en el muro mira hacia +z
   const F = ficha(id), n = new T.Group(), dentro = new T.Group(); n.add(dentro); n.userData.id = id;
-  if (F.k === "m") { const M = monton(); F.hacer(M, dentro); dentro.add(M.malla()); } if (F.k === "t") { const m = voxeles(F.i).malla(), P = monton(); P.pon(Tb, "#8A5A3C", [0, 0, 0], [20, 5, 20]); const base = P.malla(); dentro.add(m, base); dentro.userData.muro = v => { m.position.set(0, v ? 0 : 31, v ? 5 : 0); base.visible = !v; }; dentro.userData.muro(false); }
+  if (F.k === "m" || F.k === "h") { const M = monton(); F.hacer(M, dentro); dentro.add(M.malla()); } if (F.k === "t") { const m = voxeles(F.i).malla(), P = monton(); P.pon(Tb, "#8A5A3C", [0, 0, 0], [20, 5, 20]); const base = P.malla(); dentro.add(m, base); dentro.userData.muro = v => { m.position.set(0, v ? 0 : 31, v ? 5 : 0); base.visible = !v; }; dentro.userData.muro(false); }
   if (F.k === "i") { const r = hacerInvento(F.i); r.n.scale.setScalar(.95); dentro.add(r.n); dentro.userData.mueve = t => r.mueve(t); }
   if (F.k === "r") { const r = hacerRegalo(F.i); r.n.scale.setScalar(.82); dentro.add(r.n); dentro.userData.mueve = t => r.mover(t); }
   if (F.k === "e") { const E = deTipo(F.tipo, F.anos), o = obra(E); for (let i = 0; i < E.N; i++) o.pon(i, true); o.n.scale.setScalar(F.tipo === "patrias" ? .3 : F.tipo === "nuevo" ? .36 : .44); o.n.position.y = 8; const P = monton(); P.pon(Tb, "#8A5A3C", [0, 0, 0], [30, 5, 30]); P.pon(Tb, "#FFC247", [0, 5, 0], [27, 3, 27]); dentro.add(o.n, P.malla()); dentro.userData.mueve = (t, dt, q) => o.cuadro(t, dt, q); }
@@ -59,7 +61,7 @@ export function cuarto(muro, piso) {
 // ---- Guardar y mandar: id, x, y, giro y si va en el muro ----
 export const INICIO = { m: 0, p: 0, l: [["m0", 0, 0, 0, 0], ["m1", 2, 0, 0, 0], ["m2", 2, 3, 0, 0], ["m3", 3, 0, 0, 1], ["m4", 6, 0, 0, 0]] };
 export const empacar = c => `${c.m}${c.p}.${c.l.filter(x => x[0][0] !== "f").map(([id, x, y, r, w]) => { const e = id[0] === "e" ? id.split(".") : null; return `${e ? e[0] : id}${x}${y}${r + w * 4}${e ? (+e[1]).toString(36).padStart(3, "0") : ""}`; }).join("")}`;
-export function desempacar(t) { const m = /^([0-5])([0-3])\.((?:[mtri][0-9a-z][0-6][0-5][0-7]|e[0-9][0-6][0-5][0-7][0-9a-z]{3})*)$/.exec(t); if (!m) return null; const c = { m: +m[1], p: +m[2], l: [] }; for (const [, id, x, y, f, a] of m[3].matchAll(/([mtri][0-9a-z]|e[0-9])([0-6])([0-5])([0-7])((?<=e[0-9][0-6][0-5][0-7])[0-9a-z]{3})?/g)) pone(c, [a ? `${id}.${parseInt(a, 36)}` : id, +x, +y, f % 4, f >> 2]); return c; }
+export function desempacar(t) { const m = /^([0-5])([0-3])\.((?:[mtrih][0-9a-z][0-6][0-5][0-7]|e[0-9][0-6][0-5][0-7][0-9a-z]{3})*)$/.exec(t); if (!m) return null; const c = { m: +m[1], p: +m[2], l: [] }; for (const [, id, x, y, f, a] of m[3].matchAll(/([mtrih][0-9a-z]|e[0-9])([0-6])([0-5])([0-7])((?<=e[0-9][0-6][0-5][0-7])[0-9a-z]{3})?/g)) pone(c, [a ? `${id}.${parseInt(a, 36)}` : id, +x, +y, f % 4, f >> 2]); return c; }
 // ---- Dónde cabe cada cosa ----
 export const talla = (F, r) => r % 2 ? [F.d, F.w] : [F.w, F.d], casillas = ([id, x, y, r, w]) => { const F = ficha(id), [a, d] = talla(F, w ? 0 : r), l = []; for (let i = 0; i < a; i++) for (let j = 0; j < d; j++) l.push(`${w ? "m" : F.plano ? "a" : "p"}${x + i},${y + j}`); return l; };
 export function cabe(c, x) { const F = ficha(x[0]); if (!F || x[4] && F.en === "p" || !x[4] && F.en === "m") return false; const [a, d] = talla(F, x[4] ? 0 : x[3]); if (x[1] < 0 || x[2] < 0 || x[1] + a > ANCHO || x[2] + d > (x[4] ? FILAS : HONDO)) return false; const o = new Set(c.l.filter(q => q !== x && q[0] !== x[0]).flatMap(casillas)), mia = casillas(x); if (mia.some(k => o.has(k))) return false; if (x[4] || F.plano) return true; const p = [...o, ...mia].filter(k => k[0] === "p").length; return p <= ANCHO * HONDO - 8; } // siempre queda por donde caminar

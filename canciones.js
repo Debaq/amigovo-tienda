@@ -152,6 +152,27 @@ export const CANCIONES = {
       B: { ac: "F F C C D7 D7 G7 G7", mel: "6 - 8 - 10 - 8 6 | 8 - - - . . . . | 5 - 8 - 10 - 8 5 | 8 - - - . . . . | 6 - 9 - 4# - 6 - | 9 - 8 - 6 - - . | 7 - 9 - 11 - 9 - | 7 - 5 - 6 - 7 -" } },
     forma: ["A mel ac bajo bat", "A mel mel2 ac bajo bat", "B mel ac bajo bat pad", "A mel2 ac bajo bat", "B mel mel2 ac bajo bat pad"] },
 
+  mar: { n: "Bajo la bahía", bpm: 88, tono: 2, div: 2, pulsos: 3, swing: 0,
+    voces: { mel: { i: "vibra", v: .8 }, mel2: { i: "coro", v: .32 }, arp: { i: "arpa", p: "0 1 2 3 2 1", v: .55 }, bajo: { i: "bajo", p: "1 - - - 5 -", v: .7 }, pad: { i: "colchon", v: .42 }, bat: { b: "x.x.x.", v: .4 } },
+    sec: {
+      A: { ac: "Cmaj7 Am7 Fmaj7 G Cmaj7 Em7 Fmaj7 G7", mel: "5 - - - 3 5 | 8 - - - 7 - | 6 - - - 5 6 | 7 - - - - . | 5 - - - 3 5 | 10 - - - 9 - | 8 - - 6 - 8 | 9 - - - - ." },
+      B: { ac: "Am7 Em7 Fmaj7 C Dm7 Em7 Fmaj7 G7", mel: "10 - - 8 - 6 | 9 - - 7 - - | 8 - - 6 - 4 | 5 - - - - . | 6 - 8 - 10 - | 9 - 7 - 5 - | 6 - 8 - 9 - | 7 - - - - ." } },
+    forma: ["A arp pad", "A mel arp pad bajo", "B mel arp pad bajo bat", "A mel mel2 arp pad bajo bat", "B mel2 arp pad bajo", "A mel arp pad bajo bat"] },
+
+  hondo: { n: "Donde no llega la luz", bpm: 60, tono: -3, div: 2, pulsos: 4, swing: 0,
+    voces: { mel: { i: "cajita", v: .6 }, mel2: { i: "flauta", v: .42 }, arp: { i: "vibra", p: "0 - - 2 - - 1 -", v: .34 }, bajo: { i: "bajo", p: "1 - - - - - - -", v: .8 }, pad: { i: "cuerdas", v: .6 } },
+    sec: {
+      A: { ac: "Am7 Fmaj7 Cmaj7 G Am7 Fmaj7 Dm7 E7", mel: "6 - - - 10 - 9 - | 8 - - - - - . . | 5 - - - 10 - 7 - | 9 - - - - - . . | 6 - - - 10 - 12 - | 10 - - - 8 - . . | 9 - - - 8 - 6 - | 7 - - - 5# - . ." },
+      B: { ac: "Fmaj7 G Em7 Am7 Fmaj7 G Am7 Am7", mel: "8 - - 9 10 - - - | 9 - - 8 7 - - - | 7 - - 8 9 - - - | 8 - - - 6 - . . | 8 - - 9 10 - - - | 9 - - 10 11 - - - | 10 - - - - - - - | 6 - - - - - . ." } },
+    forma: ["A arp pad bajo", "A mel arp pad bajo", "B mel arp pad bajo", "A mel2 arp pad bajo", "B mel mel2 arp pad bajo"] },
+
+  ballena: { n: "La ballena", bpm: 72, tono: 0, div: 2, pulsos: 4, swing: 0,
+    voces: { mel: { i: "coro", v: .75 }, mel2: { i: "cajita", v: .5 }, arp: { i: "arpa", p: "0 1 2 3 4 3 2 1", v: .55 }, bajo: { i: "bajo", p: "1 - - - 5 - - -", v: .85 }, pad: { i: "cuerdas", v: .6 }, bat: { k: "x...x...", b: "..x...x.", v: .4 } },
+    sec: {
+      A: { ac: "C G Am7 F C G F.G C", mel: "3 - - - 5 - - - | 7 - - - 5 - - . | 8 - - - 7 - 6 - | 6 - - - - - . . | 5 - - - 8 - - - | 9 - - - 7 - - . | 8 - 6 - 7 - 9 - | 8 - - - - - . ." },
+      B: { ac: "F G Em7 Am7 F G C C", mel: "10 - - - 8 - - - | 9 - - - 7 - - - | 7 - - 8 9 - - - | 8 - - - 6 - - . | 10 - - - 8 - - - | 9 - - 10 11 - - - | 10 - - - 8 - - - | 8 - - - - - . ." } },
+    forma: ["A mel arp pad bajo", "A mel mel2 arp pad bajo bat", "B mel arp pad bajo bat", "B mel mel2 arp pad bajo bat"] },
+
   verano: { n: "Verano", bpm: 116, tono: 5, div: 2, pulsos: 4, swing: .14,
     voces: { mel: { i: "marimba", v: .9 }, mel2: { i: "silbo", v: .42 }, ac: { i: "cuerda", p: ". . x . . . x .", v: .4 }, arp: { i: "kalimba", p: "0 . 2 1 . 2 3 .", v: .4 }, bajo: { i: "bajo", p: "1 - . 5 . 5 1 -", v: .85 }, pad: { i: "colchon", v: .28 }, bat: { k: "x...x...", r: "..x...x.", h: ".x.x.x.x", v: .5 } },
     sec: {
